@@ -2,6 +2,8 @@
 
 Igra je napisana u običnom JS-u kroz ES module. Nema build koraka ni zavisnosti, samo canvas i Web Audio.
 
+Izgled je retro pixel art. Svet se crta u mali bafer, gde je 1 piksel igre = `RETRO.pixel` piksela ekrana, i onda se uvećava bez zamućenja. Sve boje su iz palete MAGNETKO-16 (`src/data/palette.js`). Preko svega ide CRT efekat sa linijama skeniranja, koji se uključuje i isključuje tasterom V.
+
 ## Pravilo broj jedan
 
 **Sadržaj ide u `src/data/`, brojevi u `src/config.js`, logika u `src/systems/`.**
@@ -27,7 +29,9 @@ src/
     junk.js           vrste otpada (+ kako se crtaju)
     enemies.js        vrste neprijatelja (+ ponašanje, crtanje, kada dolaze)
     upgrades.js       nadogradnje (+ kuke: stats, onFire, onHit, update...)
-    sounds.js         zvučni efekti
+    sounds.js         chiptune zvučni efekti
+    palette.js        paleta MAGNETKO-16 (slovo → boja)
+    player.js         pixel mreža magneta
 
   systems/            pravila igre
     player.js         kretanje, nišan, okidanje
@@ -38,13 +42,16 @@ src/
     waves.js          talasi i prelaz na izbor nadogradnje
     upgrades.js       računa statistike i poziva kuke nadogradnji
     fx.js             čestice, prstenovi, tekst, tresenje, natpisi
+    music.js          bas ritam koji ubrzava sa brojem neprijatelja
 
   gfx/                samo crtanje, bez logike
-    render.js         slojevi sveta
-    entities.js       otpad, neprijatelj, igrač
-    hud.js            HUD na platnu
-    sprites.js        pravi slike otpada iz data/junk.js
-    ground.js         asfalt i oznake
+    render.js         bafer niske rezolucije, slojevi sveta, uvećanje
+    entities.js       otpad, neprijatelj (2 frejma + zenice), igrač
+    hud.js            arkadni HUD pixel fontom
+    sprites.js        pravi sve sprajtove na startu
+    pixel.js          alati: mreža → slika, svođenje na paletu, obris, pixel tekst/linije/krugovi
+    ground.js         tlo, mreža tačaka, granica
+    crt.js            linije skeniranja i tamne ivice
 
   ui/screens.js       HTML ekrani (izbor nadogradnje, kraj igre)
   debug/debug.js      debug meni, lista tastera
@@ -64,12 +71,16 @@ Otvori http://localhost:5173. Za debug meni pritisni ` ili F2.
 ### Nov neprijatelj
 Dodaj unos u `src/data/enemies.js`:
 ```js
-magnetoder: { r: 16, hp: 50, s: 90, d: 12, bite: 2, c: '#aa44cc', c2: '#331144', drop: 2,
+magnetoder: { r: 16, hp: 50, s: 90, d: 12, bite: 2, c: PAL.p, c2: PAL.k, drop: 2,
   spawn: { from: 4, weight: w => 2 + w * .2 },        // od 4. talasa
-  behavior(e, dt, info) { /* info.d, info.nx, info.ny; promeni info.tx/ty za kretanje */ },
-  drawMid(ctx, e) { /* dodatni detalji preko tela */ } },
+  sprite: { scale: 2, eyes: [[3, 3]],                 // 1 piksel = 2 svetske jedinice
+    rows: ['....kkk', '..kkppp', '.kppppp', '.kpwwpp', 'kppwwpp', 'kpppppp', '.kppppp', '..kkkkk', '..k.k..', '.k...k.'],
+    alt:  ['...k.k.', '...k.k.'] },                   // frejm B: zamena za poslednja 2 reda
+  behavior(e, dt, info) { /* info.d, info.nx, info.ny; promeni info.tx/ty za kretanje */ } },
 ```
-To je sve. Spawn tabela, crtanje tela i očiju, sudari i plen rade sami.
+Redovi su **leva polovina + srednja kolona**, a desna strana se pravi kao ogledalo. Slova su boje iz `palette.js`, a `.` je providno.
+`eyes` je gornji levi ugao belog oka 2x2. Igra sama crta zenice koje gledaju ka igraču.
+Spawn tabela, animacija hoda, bela verzija na pogodak, zelena na otrov, sudari i plen rade sami.
 
 ### Nova nadogradnja
 Dodaj unos u `src/data/upgrades.js`. Izaberi kuku koja ti treba:
@@ -82,7 +93,7 @@ Nova statistika: dodaj je u `BASE_STATS`, pa je čitaj iz `S` u sistemu.
 Nova kuka: pozovi `emit('imeKuke', ...)` na mestu u sistemu gde se to dešava.
 
 ### Nova vrsta otpada
-Dodaj unos u `src/data/junk.js` na mesto po težini, sa funkcijom `draw(g, r)`. Sprite se pravi sam.
+Dodaj unos u `src/data/junk.js` na mesto po težini, sa funkcijom `draw(g, r)`. Crtaš običnim canvas komandama, a sprite se sam pikselizuje: svede se na paletu i dobije crni obris.
 Za više boja dodaj `variants: ['#...', '#...']`, pa `draw(g, r, boja)`.
 
 ### Nov zvuk
@@ -91,8 +102,11 @@ Dodaj funkciju u `src/data/sounds.js` i pozovi je sa `SFX.ime()`.
 ### Nova debug komanda
 Dodaj red u `DEBUG_KEYS` u `src/debug/debug.js`. Panel se sam ažurira.
 
-### Balans
-Sve je u `src/config.js`: brzina, domet magneta, nosivost, ispaljivanje, talasi, kamera.
+### Balans i izgled
+Sve je u `src/config.js`: brzina, domet magneta, nosivost, ispaljivanje, talasi, kamera, a tu su i `RETRO` (veličina piksela, jačina CRT linija) i `MUSIC` (note i tempo bas ritma).
+
+### Nova boja
+Dodaj slovo u `PAL` u `src/data/palette.js`. Odmah je dostupna u pixel mrežama, a otpad se automatski svodi i na nju.
 
 ## Kako stanje radi
 
