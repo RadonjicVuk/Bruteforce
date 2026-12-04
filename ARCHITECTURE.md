@@ -60,7 +60,8 @@ src/
     crt.js            linije skeniranja i tamne ivice
     sheets.js         učitava PNG sheetove i crta frejm animacije
 
-  ui/screens.js       HTML ekrani (izbor nadogradnje, kraj igre)
+  ui/screens.js       HTML ekrani (izbor nadogradnje, kraj igre, highscore lista)
+  services/           highscores.js (Firestore ili localStorage), firebase.config.js (vidi HIGHSCORES.md)
   debug/debug.js      debug meni, lista tastera
   util/math.js        rnd, clamp, wpick...
 tools/serve.mjs       lokalni server (moduli ne rade preko file://)

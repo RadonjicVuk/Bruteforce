@@ -26,6 +26,8 @@
   </div>
   <div class="blink">PRITISNI ENTER</div>
   <button id="play">Igraj</button><button id="cam" class="alt">Kamera: ruka</button>
+  <h3>NAJBOLJI</h3>
+  <ol id="scores" class="scores"></ol>
   <div class="small">Posle svakog talasa biraš 1 od 3 nadogradnje. Teže stvari (sanduci, šatlovi) možeš da podigneš tek kad ti gomila naraste.</div>
 </div></div>
 
@@ -41,6 +43,12 @@
 <div id="over" class="scr hid"><div class="box">
   <h2>PAO SI</h2>
   <div class="stats" id="ostats"></div>
+  <form id="hsForm" class="row">
+    <input id="hsName" maxlength="10" placeholder="TVOJE IME" autocomplete="off" spellcheck="false">
+    <button id="hsSave" class="alt">Upiši skor</button>
+  </form>
+  <p id="hsMsg" class="note"></p>
+  <ol id="overScores" class="scores"></ol>
   <button id="again">Ponovo (R)</button>
 </div></div>
 

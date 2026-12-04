@@ -141,3 +141,16 @@ export const MUSIC = {
   fast: 0.16,
   perEnemy: 0.004,
 };
+
+// Highscore lista (src/services/highscores.js). Firebase podaci su u src/services/firebase.config.js.
+export const HIGHSCORES = {
+  sdk: 'https://www.gstatic.com/firebasejs/13.4.0/', // Firebase JS SDK sa CDN-a, učitava se tek kad zatreba
+  collection: 'scores',
+  top: 10,           // koliko mesta prikazuje meni
+  nameMax: 10,       // najduže ime
+  localKey: 'magnetko.scores', // rezerva u pregledaču dok Firebase nije podešen
+  perKill: 10,       // skor = ubistva * perKill + pređeni talasi * perWave + najveća gomila * perPile
+  perWave: 250,
+  perPile: 5,
+  maxScore: 10000000, // isto ograničenje stoji i u firestore.rules
+};

@@ -60,3 +60,16 @@ button:focus-visible { outline: 4px solid var(--b); outline-offset: 6px }
 .card:after { content: ""; position: absolute; left: 0; bottom: 0; height: 6px; width: calc(var(--fill, 0) * 100%); background: var(--y) }
 .card.held { box-shadow: 0 0 0 4px var(--y) }
 #pickHand { min-height: 1.2em; color: var(--b) }
+
+/* highscore lista i unos imena */
+.row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center }
+.note { min-height: 1.4em; margin-top: 12px; color: var(--s); font-size: 14px }
+.scores { list-style: none; padding: 0; margin: 10px 0 18px; display: grid; gap: 4px; font: 12px/1.6 var(--pix) }
+.scores li { display: flex; gap: 10px; background: var(--k); padding: 4px 10px; color: var(--s) }
+.scores li span { margin-left: auto; color: var(--y) }
+.scores li.me { color: var(--k); background: var(--y) }
+.scores li.me span { color: var(--k) }
+.scores li.empty { color: var(--S) }
+#hsName { font: 14px var(--pix); background: var(--k); color: var(--y); border: 0; box-shadow: 0 0 0 4px var(--d); padding: 14px; width: 14em; text-transform: uppercase }
+#hsName:focus { outline: 4px solid var(--b) }
+button:disabled { opacity: .5; cursor: wait }

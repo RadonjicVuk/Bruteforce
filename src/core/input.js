@@ -26,6 +26,7 @@ function onKey(c) {
 export function setupInput() {
   const K = input.keys;
   addEventListener('keydown', e => {
+    if (e.target instanceof HTMLInputElement) return; // kucanje imena za highscore ne pokreće kontrole
     if (NO_SCROLL.includes(e.code)) e.preventDefault();
     K[e.code] = 1;
     initAudio();

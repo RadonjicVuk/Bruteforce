@@ -27,6 +27,10 @@ Može i dupli klik na `start.bat`. Igra se otvara na http://localhost:5173. Treb
 
 Taster F ili dugme "Kamera: ruka" u meniju. Prepoznavanje šake radi MediaPipe Hand Landmarker direktno u pregledaču, a model se učitava sa CDN-a tek kad uključiš kameru. Kamera radi samo na `localhost` ili `https`. Snimak ne izlazi iz pregledača.
 
+## Highscore
+
+Na kraju igre upišeš ime, a meni pokazuje top 10. Dok Firebase nije podešen, lista je samo u pregledaču. Podešavanje je u [HIGHSCORES.md](HIGHSCORES.md).
+
 ## Sprajtovi
 
 Igra koristi osam animiranih Star Wars neprijatelja i Anakinov sprite sheet. Vidi `SPRITES_README.txt` za redosled talasa, animacije i testiranje. `npm run sheets` sada samo proverava prisustvo PNG fajlova i ne prepisuje grafiku. U debug režimu (F2), Y poziva svih osam neprijatelja.

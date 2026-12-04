@@ -7,6 +7,6 @@
   "scripts": {
     "start": "node tools/serve.mjs",
     "sheets": "node tools/make-sheets.mjs",
-    "test": "node tests/objects.mjs"
+    "test": "node tests/objects.mjs && node tests/highscores.mjs"
   }
 }

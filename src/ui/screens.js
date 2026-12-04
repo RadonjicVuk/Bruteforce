@@ -4,6 +4,8 @@ import { HAND } from '../config.js';
 import { SFX } from '../data/sounds.js';
 import { rollChoices, applyUpgrade, level } from '../systems/upgrades.js';
 import { startWave } from '../systems/waves.js';
+import { HIGHSCORES } from '../config.js';
+import { scoreOf, submitScore, topScores, online, cleanName } from '../services/highscores.js';
 
 const $ = id => document.getElementById(id);
 const SCREENS = ['menu', 'over', 'pick', 'pause'];
@@ -47,15 +49,50 @@ export function choose(i) {
 
 export function showOver() {
   const t = Math.floor(G.t);
-  $('ostats').innerHTML = [['Talas', G.wave], ['Ubistava', G.kills], ['Najveća gomila', G.best + ' kom'], ['Vreme', Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0')]]
+  G.score = scoreOf(G);
+  $('ostats').innerHTML = [['Skor', G.score], ['Talas', G.wave], ['Ubistava', G.kills], ['Najveća gomila', G.best + ' kom'], ['Vreme', Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0')]]
     .map(([a, b]) => '<div>' + a + '<b>' + b + '</b></div>').join('');
+  try { $('hsName').value = localStorage.getItem('magnetko.name') || ''; } catch {}
+  $('hsForm').classList.remove('hid'); $('hsSave').disabled = false;
+  $('hsMsg').textContent = online() ? '' : 'Lista je samo u ovom pregledaču dok Firebase nije podešen.';
+  $('overScores').innerHTML = '';
   setTimeout(() => { if (app.mode === 'over') $('over').classList.remove('hid'); }, 700);
 }
 
 export function bindScreens({ onStart, onResume }) {
   $('play').onclick = onStart;
   $('again').onclick = onStart;
+  $('hsForm').onsubmit = e => { e.preventDefault(); saveScore(); };
+  refreshScores();
   $('resume').onclick = onResume;
   $('cam').onclick = () => import('../core/hand.js').then(m => m.toggleHand());
   $('cards').addEventListener('click', e => { const b = e.target.closest('.card'); if (b) choose(+b.dataset.i); });
+}
+
+// Highscore (src/services/highscores.js): lista u meniju i upis na kraju igre.
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+function renderScores(el, list, mark) {
+  el.innerHTML = list.length
+    ? list.map((s, i) => '<li' + (s === mark ? ' class="me"' : '') + '><b>' + (i + 1) + '.</b> ' + esc(s.name) + '<span>' + s.score + ' · T' + s.wave + '</span></li>').join('')
+    : '<li class="empty">još nema skorova</li>';
+}
+
+export async function refreshScores() {
+  renderScores($('scores'), await topScores());
+}
+
+async function saveScore() {
+  const btn = $('hsSave');
+  if (btn.disabled) return;
+  btn.disabled = true;
+  const name = cleanName($('hsName').value);
+  try { localStorage.setItem('magnetko.name', name); } catch {}
+  const entry = { name, score: G.score, wave: G.wave, kills: G.kills, time: G.t };
+  const r = await submitScore(entry);
+  $('hsForm').classList.add('hid');
+  const list = await topScores(HIGHSCORES.top);
+  const me = list.find(s => s.name === name && s.score === Math.floor(G.score));
+  $('hsMsg').textContent = (me ? 'Upisan si na ' + (list.indexOf(me) + 1) + '. mesto!' : 'Upisano, ali nisi u top ' + HIGHSCORES.top + '.') + (r.where === 'local' ? ' (lokalno)' : '');
+  renderScores($('overScores'), list, me);
+  renderScores($('scores'), list);
 }
