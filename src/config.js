@@ -13,9 +13,9 @@ export const PLAYER = {
 };
 
 export const PILE = {
-  max: 320,          // apsolutni maksimum komada na gomili
-  capStart: 20,      // kapacitet: koliko komada možeš da nosiš u 1. talasu
-  capPerWave: 15,    // ... i koliko više sa svakim sledećim talasom (do max)
+  max: 8,            // početna granica broja komada
+  slotsPerWave: 1,   // dodatni komad po završenom talasu
+  capPerWave: 6,     // dodatna nosivost po završenom talasu
   decayStart: 10,    // posle ovoliko sekundi na gomili komad počinje da se sabija
   compactTime: 12,   // za koliko sekundi se sabije do compactMin
   compactMin: 0.6,   // sabijen komad je ovoliki deo prvobitne veličine (ista masa, gušća gomila)
@@ -27,8 +27,8 @@ export const PILE = {
   follow: 16,        // koliko brzo komadi stižu na svoje mesto
   slowMassDiv: 220,  // koliko masa usporava kretanje
   minSlow: 0.36,
-  capBase: 4,        // nosivost = capBase + masa * capPerMass * pull
-  capPerMass: 0.32,
+  capBase: 32,       // početna ukupna masa
+  capPerLevel: 3,    // po nivou jače telekineze
   hitCooldown: 0.22, // koliko često jedan komad može da udari
   resist: 0.55,      // aura usporava neprijatelja na ovoliki deo brzine guranja nazad (< 1 = probije se)
   ramPush: 1.2,      // koliko jako gomila odgurne neprijatelja kad je nabiješ u njega
@@ -47,12 +47,22 @@ export const MAGNET = {
 };
 
 export const JUNK = {
-  max: 1100,
-  ambientEvery: 0.22,
-  ambientMaxLoose: 260,
-  ambientMin: 450,
-  ambientMax: 1100,
-  start: { loose: 320, carts: 26, cars: 14, starters: 16 },
+  max: 96,
+  // Veličine ambijentalnog otpada: faktor i relativna učestalost.
+  sizes: [{ pixels: 8, w: 25 }, { pixels: 12, w: 40 }, { pixels: 16, w: 25 }, { pixels: 21, w: 10 }],
+  giantPixels: 44, // tačno jedan početni kontejner; Anakin je visok oko 26 px
+  ambientEvery: 2.0, // jedan novi objekat na 2–3 s
+  ambientJitter: 1.0,
+  ambientMaxLoose: 14,
+  ambientMin: 160,
+  ambientMax: 360,
+  localRadius: 500,
+  ambientLife: 30,
+  debrisLife: 18,
+  farDistance: 850,
+  farLife: 4,
+  warnTime: 3,
+  start: { loose: 20, starters: 8 },
 };
 
 export const FIRE = {

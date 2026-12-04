@@ -2,19 +2,14 @@
 //   SPR[ključ]   otpad iz data/junk.js: { n: normalna, w: bela (blic kad se zakači) }
 //   ESPR[vrsta]  neprijatelji iz data/enemies.js: 2 frejma, svaki sa belom (pogodak) i zelenom (otrov) verzijom
 //   PSPR         magnet iz data/player.js
-import { JUNK_TYPES } from '../data/junk.js';
+import { ALL_OBJECTS, OBJECT_DIR } from '../data/junk.js';
 import { ENEMIES } from '../data/enemies.js';
 import { PLAYER_ART } from '../data/player.js';
-import { mirrorRows, gridCanvas, whiteOf, poisonOf } from './pixel.js';
+import { canvas, mirrorRows, gridCanvas, whiteOf, poisonOf } from './pixel.js';
 
 export const SPR = {};
 export const ESPR = {};
 export const PSPR = {};
-
-function junkSprite(key, t, rows) {
-  const n = gridCanvas(t.mirror ? mirrorRows(rows) : rows);
-  SPR[key] = { n, w: whiteOf(n) };
-}
 
 function enemySprite(k, sp) {
   const expand = rows => (sp.mirror !== false ? mirrorRows(rows) : rows);
@@ -24,12 +19,14 @@ function enemySprite(k, sp) {
   ESPR[k] = { frames, scale: sp.scale || 1 };
 }
 
-export function buildSprites() {
-  for (const t of JUNK_TYPES) {
-    if (t.variants) t.variants.forEach((v, i) => junkSprite(t.k + i, t, t.art(v)));
-    else junkSprite(t.k, t, t.art);
-  }
-  for (const [k, t] of Object.entries(ENEMIES)) enemySprite(k, t.sprite);
+export async function buildSprites() {
+  await Promise.all(ALL_OBJECTS.map(t=>new Promise((resolve,reject)=>{
+    const img=new Image(); img.onload=()=>{
+      const c=canvas(img.width,img.height); c.getContext('2d').drawImage(img,0,0);
+      SPR[t.k]={n:c,w:whiteOf(c)}; resolve();
+    }; img.onerror=()=>reject(new Error('Missing object sprite: '+t.file)); img.src=OBJECT_DIR+t.file;
+  })));
+  for (const [k, t] of Object.entries(ENEMIES)) if (t.sprite) enemySprite(k, t.sprite);
   const r = PLAYER_ART.rows, a = PLAYER_ART.alt || [];
   PSPR.frames = [r, r.slice(0, r.length - a.length).concat(a)].map(rows => { const c = gridCanvas(rows); return { c, w: whiteOf(c) }; });
 }

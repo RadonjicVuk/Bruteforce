@@ -16,7 +16,7 @@ import { hurtE, explode } from '../systems/combat.js';
 export const BASE_STATS = () => ({ pull: 1, range: MAGNET.range, dmg: 1, spin: 1, light: 1, armor: 0, fire: 1, recall: 0, regen: 0 });
 
 export const UPGRADES = [
-  { k: 'mag', n: 'Jača telekineza', d: '+35% domet i snaga privlačenja. Teške stvari podižeš ranije.', max: 5,
+  { k: 'mag', n: 'Jača telekineza', d: '+35% snaga, +30% domet i +3 ukupna nosivost po nivou.', max: 5,
     stats(s, lv) { s.pull += .35 * lv; s.range *= 1 + .3 * lv; } },
 
   { k: 'dmg', n: 'Kaljeni čelik', d: '+25% štete od svakog komada otpada.', max: 6,

@@ -1,15 +1,31 @@
 // Talasi: stvaranje neprijatelja, čišćenje talasa, prelaz na izbor nadogradnje.
 import { G, P, enemies } from '../core/state.js';
-import { WAVES, PLAYER } from '../config.js';
+import { WAVES, PILE, PLAYER } from '../config.js';
 import { ri, rnd, clamp } from '../util/math.js';
 import { SFX } from '../data/sounds.js';
 import { banner } from './fx.js';
 import { PAL } from '../data/palette.js';
 import { spawnAround, pickEnemyType } from './enemies.js';
 import { openPick } from '../ui/screens.js';
+import { refreshCapacity } from './pile.js';
+
+function rewardWave() {
+  if (G.wave <= G.rewardedWave) return;
+  G.rewardedWave = G.wave;
+  G.clearedWaves++;
+  refreshCapacity();
+}
+
+function finishWave(delay) {
+  rewardWave();
+  G.wState = 'clear'; G.clearT = delay;
+  banner('+' + PILE.capPerWave + ' MASA  +' + PILE.slotsPerWave + ' KOM', 1.6, PAL.b);
+  SFX.up();
+}
 
 export function startWave() {
   const w = ++G.wave;
+  refreshCapacity();
   if (w > 1) { P.mhp += PLAYER.hpPerWave; P.hp = Math.min(P.mhp, P.hp + PLAYER.hpPerWave); } // zdravlje raste sa talasima
   G.toSpawn = Math.round(WAVES.base + w * WAVES.perWave + w * w * WAVES.quad);
   G.spawnT = WAVES.firstSpawn; G.wState = 'fight';
@@ -26,13 +42,12 @@ export function updateWaves(dt) {
       G.spawnT -= dt;
       if (G.spawnT <= 0 && enemies.length < WAVES.maxAlive) {
         const n = Math.min(G.toSpawn, ri(2, 4 + Math.floor(G.wave / 2)));
-        spawnAround(pickEnemyType(G.wave), n);
+        for (let i = 0; i < n; i++) spawnAround(pickEnemyType(G.wave), 1);
         G.toSpawn -= n;
         G.spawnT = clamp(2.3 - G.wave * .12, .55, 2.3) * rnd(.7, 1.2);
       }
     } else if (!enemies.length) {
-      G.wState = 'clear'; G.clearT = WAVES.clearDelay;
-      banner('OČIŠĆENO', 1.6, PAL.b); SFX.up();
+      finishWave(WAVES.clearDelay);
     }
   } else if (G.wState === 'clear') {
     G.clearT -= dt;
@@ -44,5 +59,6 @@ export function updateWaves(dt) {
 export function skipWave() {
   for (const e of enemies) e.dead = 1;
   enemies.length = 0;
-  G.toSpawn = 0; G.bossQ = 0; G.wState = 'clear'; G.clearT = .2;
+  G.toSpawn = 0; G.bossQ = 0;
+  if (G.wState === 'fight') finishWave(.2);
 }

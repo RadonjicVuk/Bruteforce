@@ -1,29 +1,493 @@
-// Sprite sheetovi po ulozi. Ako PNG postoji u assets/sprites/, lik se crta iz njega; ako ne postoji, ostaje proceduralni crtež.
-// Jedan sheet = mreža frejmova iste veličine. Svaka animacija je jedan RED u sheetu, frejmovi idu s leva na desno.
-//   file: ime PNG-a u SHEET_DIR
-//   frame: [širina, visina] jednog frejma u pikselima
-//   scale: koliko piksela igre je jedan piksel sheeta (1 = isto kao ostali sprajtovi)
-//   anchor: [x, y] tačka frejma koja stoji na poziciji lika (0..1; [.5, .5] = sredina)
-//   faces: 'right' ili 'left' (u koju stranu lik gleda u sheetu; igra ga sama okreće)
-//   anims: ime → { row, frames, fps, loop }   (loop: false = pusti jednom i stani na poslednjem frejmu)
-// Imena animacija koje igra koristi: idle, walk, attack, hit, death. Ako neka fali:
-//   walk → idle, attack → walk, hit → beli blic preko trenutnog frejma, death → obična eksplozija od čestica.
-// Uloge vezuješ za neprijatelje poljem `role` u data/enemies.js, a 'player' je junak.
+// Sprite atlas configuration. Each animation is one uniform row.
 export const SHEET_DIR = 'assets/sprites/';
-
-const STD = (rows = {}) => ({
-  idle: { row: 0, frames: 2, fps: 3 },
-  walk: { row: 1, frames: 2, fps: 6 },
-  attack: { row: 2, frames: 2, fps: 10, loop: false },
-  hit: { row: 3, frames: 1, fps: 1 },
-  death: { row: 4, frames: 4, fps: 8, loop: false },
-  ...rows,
-});
-
 export const SHEETS = {
-  player:        { file: 'player.png',        frame: [14, 15], scale: 1, anchor: [.5, .5], faces: 'right', anims: STD() },
-  enemy_basic:   { file: 'enemy_basic.png',   frame: [15, 10], scale: 1, anchor: [.5, .5], faces: 'right', anims: STD() },
-  enemy_assault: { file: 'enemy_assault.png', frame: [13, 10], scale: 1, anchor: [.5, .5], faces: 'right', anims: STD() },
-  miniboss:      { file: 'miniboss.png',      frame: [23, 18], scale: 1, anchor: [.5, .5], faces: 'right', anims: STD() },
-  boss:          { file: 'boss.png',          frame: [33, 28], scale: 2, anchor: [.5, .5], faces: 'right', anims: STD() },
+  "battle_droid": {
+    "file": "battle_droid.png",
+    "frame": [
+      134,
+      85
+    ],
+    "scale": 0.43,
+    "anchor": [
+      0.5,
+      0.6529
+    ],
+    "faces": "left",
+    "anims": {
+      "idle": {
+        "row": 0,
+        "frames": 3,
+        "fps": 4,
+        "loop": true
+      },
+      "walk": {
+        "row": 1,
+        "frames": 9,
+        "fps": 12,
+        "loop": true
+      },
+      "attack": {
+        "row": 2,
+        "frames": 8,
+        "fps": 16,
+        "loop": false
+      },
+      "hit": {
+        "row": 3,
+        "frames": 8,
+        "fps": 16,
+        "loop": false
+      },
+      "death": {
+        "row": 4,
+        "frames": 10,
+        "fps": 12,
+        "loop": false
+      },
+      "knockdown": {
+        "row": 5,
+        "frames": 13,
+        "fps": 15,
+        "loop": false
+      }
+    }
+  },
+  "assault_droid": {
+    "file": "assault_droid.png",
+    "frame": [
+      116,
+      117
+    ],
+    "scale": 0.43,
+    "anchor": [
+      0.5,
+      0.6838
+    ],
+    "faces": "right",
+    "anims": {
+      "idle": {
+        "row": 0,
+        "frames": 3,
+        "fps": 4,
+        "loop": true
+      },
+      "walk": {
+        "row": 1,
+        "frames": 6,
+        "fps": 12,
+        "loop": true
+      },
+      "attack": {
+        "row": 2,
+        "frames": 13,
+        "fps": 18,
+        "loop": false
+      },
+      "shoot": {
+        "row": 3,
+        "frames": 7,
+        "fps": 14,
+        "loop": false
+      },
+      "hit": {
+        "row": 4,
+        "frames": 3,
+        "fps": 13,
+        "loop": false
+      },
+      "death": {
+        "row": 5,
+        "frames": 12,
+        "fps": 13,
+        "loop": false
+      },
+      "knockdown": {
+        "row": 6,
+        "frames": 15,
+        "fps": 15,
+        "loop": false
+      }
+    }
+  },
+  "super_battle_droid": {
+    "file": "super_battle_droid.png",
+    "frame": [
+      124,
+      88
+    ],
+    "scale": 0.48,
+    "anchor": [
+      0.5,
+      0.6591
+    ],
+    "faces": "left",
+    "anims": {
+      "idle": {
+        "row": 0,
+        "frames": 3,
+        "fps": 4,
+        "loop": true
+      },
+      "walk": {
+        "row": 1,
+        "frames": 8,
+        "fps": 12,
+        "loop": true
+      },
+      "attack": {
+        "row": 2,
+        "frames": 11,
+        "fps": 17,
+        "loop": false
+      },
+      "hit": {
+        "row": 3,
+        "frames": 8,
+        "fps": 15,
+        "loop": false
+      },
+      "death": {
+        "row": 4,
+        "frames": 11,
+        "fps": 12,
+        "loop": false
+      },
+      "knockdown": {
+        "row": 5,
+        "frames": 14,
+        "fps": 15,
+        "loop": false
+      }
+    }
+  },
+  "neimoidian_guard": {
+    "file": "neimoidian_guard.png",
+    "frame": [
+      128,
+      99
+    ],
+    "scale": 0.43,
+    "anchor": [
+      0.5,
+      0.702
+    ],
+    "faces": "right",
+    "anims": {
+      "idle": {
+        "row": 0,
+        "frames": 2,
+        "fps": 4,
+        "loop": true
+      },
+      "walk": {
+        "row": 1,
+        "frames": 8,
+        "fps": 11,
+        "loop": true
+      },
+      "run": {
+        "row": 2,
+        "frames": 8,
+        "fps": 13,
+        "loop": true
+      },
+      "attack": {
+        "row": 3,
+        "frames": 15,
+        "fps": 18,
+        "loop": false
+      },
+      "hit": {
+        "row": 4,
+        "frames": 5,
+        "fps": 13,
+        "loop": false
+      },
+      "death": {
+        "row": 5,
+        "frames": 10,
+        "fps": 11,
+        "loop": false
+      },
+      "knockdown": {
+        "row": 6,
+        "frames": 14,
+        "fps": 15,
+        "loop": false
+      }
+    }
+  },
+  "magnaguard": {
+    "file": "magnaguard.png",
+    "frame": [
+      228,
+      102
+    ],
+    "scale": 0.48,
+    "anchor": [
+      0.5,
+      0.6176
+    ],
+    "faces": "left",
+    "anims": {
+      "idle": {
+        "row": 0,
+        "frames": 4,
+        "fps": 5,
+        "loop": true
+      },
+      "walk": {
+        "row": 1,
+        "frames": 8,
+        "fps": 11,
+        "loop": true
+      },
+      "attack": {
+        "row": 2,
+        "frames": 7,
+        "fps": 13,
+        "loop": false
+      },
+      "heavy": {
+        "row": 3,
+        "frames": 7,
+        "fps": 13,
+        "loop": false
+      },
+      "hit": {
+        "row": 4,
+        "frames": 7,
+        "fps": 15,
+        "loop": false
+      },
+      "death": {
+        "row": 5,
+        "frames": 11,
+        "fps": 12,
+        "loop": false
+      },
+      "knockdown": {
+        "row": 6,
+        "frames": 16,
+        "fps": 16,
+        "loop": false
+      }
+    }
+  },
+  "destroyer_droid": {
+    "file": "destroyer_droid.png",
+    "frame": [
+      114,
+      92
+    ],
+    "scale": 0.54,
+    "anchor": [
+      0.5,
+      0.6793
+    ],
+    "faces": "left",
+    "anims": {
+      "idle": {
+        "row": 0,
+        "frames": 4,
+        "fps": 5,
+        "loop": true
+      },
+      "walk": {
+        "row": 1,
+        "frames": 3,
+        "fps": 12,
+        "loop": true
+      },
+      "deploy": {
+        "row": 2,
+        "frames": 2,
+        "fps": 12,
+        "loop": false
+      },
+      "attack": {
+        "row": 3,
+        "frames": 9,
+        "fps": 16,
+        "loop": false
+      },
+      "shield": {
+        "row": 4,
+        "frames": 5,
+        "fps": 12,
+        "loop": false
+      },
+      "hit": {
+        "row": 5,
+        "frames": 7,
+        "fps": 15,
+        "loop": false
+      },
+      "death": {
+        "row": 6,
+        "frames": 9,
+        "fps": 11,
+        "loop": false
+      }
+    }
+  },
+  "hailfire_droid": {
+    "file": "hailfire_droid.png",
+    "frame": [
+      140,
+      126
+    ],
+    "scale": 0.73,
+    "anchor": [
+      0.5,
+      0.5714
+    ],
+    "faces": "right",
+    "anims": {
+      "idle": {
+        "row": 0,
+        "frames": 1,
+        "fps": 4,
+        "loop": true
+      },
+      "walk": {
+        "row": 1,
+        "frames": 4,
+        "fps": 10,
+        "loop": true
+      },
+      "stop": {
+        "row": 2,
+        "frames": 4,
+        "fps": 10,
+        "loop": false
+      },
+      "attack": {
+        "row": 3,
+        "frames": 5,
+        "fps": 10,
+        "loop": false
+      },
+      "hit": {
+        "row": 4,
+        "frames": 4,
+        "fps": 12,
+        "loop": false
+      },
+      "death": {
+        "row": 5,
+        "frames": 9,
+        "fps": 10,
+        "loop": false
+      }
+    }
+  },
+  "vulture_droid": {
+    "file": "vulture_droid.png",
+    "frame": [
+      224,
+      139
+    ],
+    "scale": 0.51,
+    "anchor": [
+      0.5,
+      0.6043
+    ],
+    "faces": "right",
+    "anims": {
+      "idle": {
+        "row": 0,
+        "frames": 1,
+        "fps": 4,
+        "loop": true
+      },
+      "walk": {
+        "row": 1,
+        "frames": 6,
+        "fps": 10,
+        "loop": true
+      },
+      "attack": {
+        "row": 2,
+        "frames": 6,
+        "fps": 13,
+        "loop": false
+      },
+      "fly": {
+        "row": 3,
+        "frames": 1,
+        "fps": 6,
+        "loop": true
+      },
+      "fly_attack": {
+        "row": 4,
+        "frames": 3,
+        "fps": 12,
+        "loop": false
+      },
+      "fly_hit": {
+        "row": 5,
+        "frames": 8,
+        "fps": 14,
+        "loop": false
+      },
+      "hit": {
+        "row": 6,
+        "frames": 7,
+        "fps": 12,
+        "loop": false
+      },
+      "death": {
+        "row": 7,
+        "frames": 9,
+        "fps": 10,
+        "loop": false
+      }
+    }
+  },
+  "player": {
+    "file": "player.png",
+    "frame": [
+      110,
+      74
+    ],
+    "scale": 0.42,
+    "anchor": [
+      0.5,
+      0.5338
+    ],
+    "faces": "right",
+    "anims": {
+      "idle": {
+        "row": 0,
+        "frames": 5,
+        "fps": 5,
+        "loop": true
+      },
+      "walk": {
+        "row": 1,
+        "frames": 13,
+        "fps": 12,
+        "loop": true
+      },
+      "attack": {
+        "row": 2,
+        "frames": 13,
+        "fps": 28,
+        "loop": false
+      },
+      "hit": {
+        "row": 3,
+        "frames": 9,
+        "fps": 15,
+        "loop": false
+      },
+      "death": {
+        "row": 4,
+        "frames": 9,
+        "fps": 10,
+        "loop": false
+      }
+    }
+  }
 };

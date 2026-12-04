@@ -1,5 +1,6 @@
 // Efekti: čestice, prstenovi, leteći tekst, tresenje ekrana, natpisi.
 import { G, parts, texts, bolts, corpses, prune } from '../core/state.js';
+import { SHEETS } from '../data/sheets.js';
 import { rnd, TAU } from '../util/math.js';
 
 // k: 0 iskra (linija), 1 komadić, 2 prsten (s = poluprečnik), 3 dim/vatra
@@ -30,7 +31,7 @@ export function updateFx(dt) {
   for (const b of bolts) b.l -= dt;
   prune(bolts, b => b.l > 0);
   for (const c of corpses) c.t += dt;
-  prune(corpses, c => c.t < 2);
+  prune(corpses, c => { const a=SHEETS[c.role].anims.death; return c.t < a.frames/a.fps; });
   if (G.ban) { G.ban.t -= dt; if (G.ban.t <= 0) G.ban = null; }
   G.hurtF = Math.max(0, G.hurtF - dt);
 }

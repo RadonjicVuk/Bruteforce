@@ -1,0 +1,17 @@
+SPRITE ART / SOURCE ATTRIBUTION
+All graphics are adapted from the source sprite sheets supplied with this project.
+Star Wars Episode III: Revenge of the Sith (GBA) artwork remains the property of the respective rights holders.
+
+Battle Droid — ripped by Grim & United_Snakes; http://spritedatabase.net
+Super Battle Droid — ripped by Grim & United_Snakes; http://spritedatabase.net
+Assault Droid — ripped by Grim; http://sdb.neuropod.net
+Destroyer Droid (Droideka) — ripped by Grim; http://sdb.neuropod.net
+Nemoidian Guard (original sheet spelling) — ripped by United_Snakes53
+Magnaguard — ripped by United_Snakes53
+Hailfire Droid — ripped by United_Snakes53
+[IMPROVED] Vulture Droid — ripped by United_Snakes53
+Anakin Skywalker — ripped by Grim; http://sdb.neuropod.net
+
+Adaptation: background keying, selected frame extraction, uniform transparent PNG atlases, animation mapping and Hailfire destruction compositing using source missile explosion frames. Retain original source sheets and credits. Attribution is not a license; no permission from the rights holders is represented here.
+
+Salvage PNGs in assets/objects/ are crops from the same original enemy sheets; attribution above applies. Five environment props are newly drawn reference-based pixel art, not direct extractions from the backgrounds. Visual references: Stage 02 - Spaceship Corridors and Stage 11 - Mustafar Hangar (Anakin), contributed by Kimono on Sprite Database (https://spritedatabase.net/file/32326 and https://spritedatabase.net/file/32335). Original background PNG downloads could not be obtained in the development environment.

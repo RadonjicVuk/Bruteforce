@@ -32,7 +32,6 @@ function decayPile(dt) {
 
 export function updatePile(dt) {
   const C = PLAYER.core;
-  G.cap = Math.min(PILE.max, PILE.capStart + Math.max(0, G.wave - 1) * PILE.capPerWave);
   decayPile(dt);
   G.spin += dt * PILE.spinSpeed * S.spin / (1 + G.pileMass / PILE.spinMassDiv);
   let cum = 0, R = C, m = 0;
@@ -48,21 +47,33 @@ export function updatePile(dt) {
     m += it.m;
   }
   G.pileR = R; G.pileMass = m;
-  G.capM = PILE.capBase + G.pileMass * PILE.capPerMass * S.pull;
+  refreshCapacity();
 }
 
+// Nagrada za talas se sabira sa izabranom nadogradnjom.
+export function refreshCapacity() {
+  const cleared = G.clearedWaves || 0;
+  G.capN = PILE.max + PILE.slotsPerWave * cleared;
+  G.capM = PILE.capBase + PILE.capPerWave * cleared + PILE.capPerLevel * (G.lv.mag || 0);
+}
+
+export function canAttach(it) {
+  return !!it && it.st === 0 && pile.length < G.capN && pile.reduce((sum,o)=>sum+o.m,0)+it.m <= G.capM;
+}
 export function attach(it) {
+  if (!canAttach(it)) return false;
   it.age = it.age || 0; it.life = it.life || PILE.crumbleAt + rnd(0, PILE.crumbleJitter); // starost se pamti i kad ga ispališ
   it.st = 1; it.sa = G.slot++ * GA; it.hp = it.t.hp + S.armor; it.sc = 1.7; it.fired = 0; it.vx = it.vy = 0;
-  pile.push(it);
+  pile.push(it); G.pileMass += it.m;
   if (pile.length > G.best) G.best = pile.length;
   SFX.clink(it.m);
   if (it.m >= 10) { sparks(it.x, it.y, 10, 260, '#2cf0ff'); shake(.12 + it.m / 300); ftext(it.x, it.y - it.r, it.t.n.toUpperCase() + '!', '#2cf0ff', 18); }
+  return true;
 }
 
 export function detach(it, vx, vy, pt) {
   const i = pile.indexOf(it);
-  if (i >= 0) pile.splice(i, 1);
+  if (i >= 0) { pile.splice(i, 1); G.pileMass = Math.max(0,G.pileMass-it.m); }
   it.st = 0; it.vx = vx; it.vy = vy; it.va = rnd(-8, 8); it.pt = pt;
 }
 
@@ -80,8 +91,8 @@ export function fire() {
     it.st = 2; it.vx = Math.cos(a + dev) * sp + P.vx; it.vy = Math.sin(a + dev) * sp + P.vy;
     it.va = rnd(-22, 22); it.hits = new Set(); it.ex = 0; it.fired = 1; it.pt = 0;
   }
-  pile.length = 0;
-  G.fireCd = FIRE.cooldown / S.fire; G.fired++; G.firstFire = true; G.atk = .3;
+  pile.length = 0; G.pileMass = 0;
+  G.fireCd = FIRE.cooldown / S.fire; G.fired++; G.firstFire = true; G.atk = .47;
   const recoil = Math.min(FIRE.recoilMax, FIRE.recoilBase + m * FIRE.recoilPerMass);
   P.vx -= ca * recoil; P.vy -= sa * recoil;
   shake(Math.min(1, .25 + m / 350)); hitstop(Math.min(.12, .03 + m / 3000)); SFX.fire(m);
