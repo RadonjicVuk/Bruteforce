@@ -1,0 +1,44 @@
+// Deljeno stanje igre. Objekti i nizovi se nikad ne zamenjuju, samo menjaju u mestu,
+// pa ih svaki modul može bezbedno da importuje.
+import { PLAYER } from '../config.js';
+
+export const app = { mode: 'menu', debug: false, hitboxes: false, timeScale: 1, muted: false }; // mode: menu | play | pick | pause | over
+export const view = { cv: null, ctx: null, W: 0, H: 0, DPR: 1 };
+export const cam = { x: 0, y: 0, z: 1 };
+export const input = { keys: {}, mx: 0, my: 0, fire: 0 };
+
+export const G = {};      // stanje partije (talas, ubistva, gomila...)
+export const P = {};      // igrač
+export const S = {};      // izvedene statistike iz nadogradnji, računaju se svaki frejm
+
+export const junk = [];   // sav otpad: st 0 slobodan, 1 na gomili, 2 leti
+export const pile = [];   // otpad koji je trenutno na gomili, redom kako je zakačen
+export const enemies = [];
+export const bullets = [];
+export const parts = [];
+export const texts = [];
+export const bolts = [];
+
+// Filtriranje niza u mestu.
+export function prune(a, keep) {
+  let j = 0;
+  for (let i = 0; i < a.length; i++) if (keep(a[i])) a[j++] = a[i];
+  a.length = j;
+}
+
+export function resetState() {
+  for (const k in G) delete G[k];
+  Object.assign(G, {
+    t: 0, wave: 0, kills: 0, best: 0,
+    toSpawn: 0, spawnT: 0, wState: 'fight', clearT: 0, bossQ: 0,
+    lv: {},          // nivoi nadogradnji po ključu
+    vars: {},        // slobodan prostor za stanje nadogradnji (tajmeri i sl.)
+    god: false, spin: 0, slot: 0, fireCd: 0, fired: 0, firstFire: false,
+    tr: 0, hs: 0, hurtF: 0, ban: null, junkT: 0,
+    pileR: PLAYER.core, pileMass: 0, capM: 4,
+  });
+  Object.assign(P, { x: 0, y: 0, vx: 0, vy: 0, hp: PLAYER.hp, mhp: PLAYER.hp, inv: 0, face: 0 });
+  for (const a of [junk, pile, enemies, bullets, parts, texts, bolts]) a.length = 0;
+  cam.x = 0;
+  cam.y = 0;
+}

@@ -1,0 +1,30 @@
+/* VOICE: glasno, metalno, arkadno; otpad i iskre
+   IDEA: kućište automata na otpadu, žuto-crne trake upozorenja
+   PICTURE: sama igra preko celog ekrana
+   COLOUR and TYPE: asfalt, rđa, crveni magnet, plavo polje; Rubik Mono One + Chakra Petch
+   LAYOUT: platno preko celog prozora, meniji kao table u sredini */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0d0b0a;color:#f3ede4;overflow:hidden;font:16px/1.45 'Chakra Petch',system-ui,sans-serif}
+canvas{display:block;width:100vw;height:100vh;cursor:crosshair}
+.scr{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,8,7,.72);backdrop-filter:blur(2px)}
+.hid{display:none!important}
+.box{width:min(760px,100%);background:#1c1815;border:3px solid #f2c230;border-radius:6px;padding:clamp(20px,4vw,36px);box-shadow:0 0 0 6px #1c1815,0 0 0 9px #000,0 20px 60px #000;position:relative}
+.box:before{content:"";position:absolute;left:0;right:0;top:-3px;height:10px;background:repeating-linear-gradient(-45deg,#f2c230 0 12px,#111 12px 24px)}
+h1{font:clamp(40px,9vw,78px)/1 'Rubik Mono One',sans-serif;margin:8px 0 6px;color:#e8392b;text-shadow:4px 4px 0 #000,0 0 30px rgba(232,57,43,.35);letter-spacing:1px}
+h2{font:clamp(22px,4vw,32px)/1.1 'Rubik Mono One',sans-serif;margin:6px 0 14px;color:#f2c230}
+p{margin:0 0 12px;color:#d9cfc2}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:16px 0 22px;font-size:15px}
+.keys b{color:#7fc4ff;white-space:nowrap}
+button{font:700 18px 'Chakra Petch',sans-serif;background:#e8392b;color:#fff;border:0;border-radius:4px;padding:12px 26px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 #7d140c;text-transform:uppercase}
+button:hover{background:#ff4b3b}button:focus-visible{outline:3px solid #7fc4ff;outline-offset:3px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:640px){.cards{grid-template-columns:1fr}}
+.card{background:#28221d;border:2px solid #4a4038;border-radius:6px;padding:16px;text-align:left;color:#f3ede4;box-shadow:none;text-transform:none;font-weight:500;font-size:15px;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.card:hover{background:#342c25;border-color:#f2c230}
+.card .t{font:700 19px 'Chakra Petch';color:#f2c230}
+.card .n{font-size:13px;color:#9e938a}
+.pips{display:flex;gap:4px}.pips i{width:14px;height:6px;background:#4a4038;border-radius:2px}.pips i.on{background:#7fc4ff}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 22px}
+.stats div{background:#28221d;padding:10px 12px;border-radius:4px}.stats b{display:block;font-size:24px;color:#f2c230}
+.small{font-size:13px;color:#9e938a;margin-top:14px}
+#dbg{position:fixed;right:10px;bottom:10px;background:rgba(0,0,0,.8);border:1px solid #7fc4ff;padding:10px 12px;font:13px/1.5 ui-monospace,Consolas,monospace;color:#cfe8ff;border-radius:4px;pointer-events:none;white-space:pre}

@@ -1,0 +1,60 @@
+// Šteta, smrt neprijatelja, povreda igrača i eksplozije.
+import { G, P, S, enemies, junk } from '../core/state.js';
+import { JUNK, PLAYER } from '../config.js';
+import { JUNK_TYPES as JT, junkIndex } from '../data/junk.js';
+import { rnd, TAU } from '../util/math.js';
+import { SFX } from '../data/sounds.js';
+import { part, sparks, ring, ftext, shake, hitstop, banner } from './fx.js';
+import { emit } from './upgrades.js';
+import { jtype, mkJunk } from './junk.js';
+import { gameOver } from '../core/game.js';
+
+export function hurtE(e, dmg, nx, ny, kb) {
+  if (e.dead) return;
+  e.hp -= dmg; e.fl = .08;
+  e.kx += nx * kb / e.mass; e.ky += ny * kb / e.mass;
+  emit('onHit', e, dmg);
+  if (dmg >= 14) ftext(e.x + rnd(-8, 8), e.y - e.r, Math.round(dmg) + '', dmg >= 60 ? '#ff8a3c' : '#fff4d6', dmg >= 60 ? 22 : 15);
+  if (e.hp <= 0) killE(e);
+}
+
+export function killE(e) {
+  if (e.dead) return;
+  e.dead = 1; G.kills++;
+  const t = e.t, big = e.r >= 25;
+  for (let i = 0; i < 8 + e.r * .6; i++) { const a = rnd(0, TAU), v = rnd(60, big ? 420 : 260); part(e.x, e.y, Math.cos(a) * v, Math.sin(a) * v, rnd(.4, .9), Math.random() < .5 ? t.c : t.c2, rnd(2, big ? 7 : 4), 1); }
+  sparks(e.x, e.y, 10, 320, '#ffb04a'); ring(e.x, e.y, e.r * 2.4, t.c, .35);
+  shake(big ? .35 : .06);
+  if (big) hitstop(t.boss ? .2 : .06);
+  SFX.kill(big);
+  if (t.boss) banner('BOS UNIŠTEN', 1.8, '#ff8a3c');
+  dropLoot(e);
+}
+
+function dropLoot(e) {
+  const t = e.t;
+  if (junk.length >= JUNK.max) return;
+  for (let i = 0; i < t.drop; i++) {
+    const type = t.boss && i < 3 ? JT[junkIndex('car')] : jtype(t.boss ? junkIndex('cart') : Math.min(JT.length - 1, 4 + Math.floor(G.wave / 2)), G.wave * .06);
+    const a = rnd(0, TAU), v = rnd(80, t.boss ? 520 : 240);
+    const j = mkJunk(type, e.x + rnd(-5, 5), e.y + rnd(-5, 5));
+    j.vx = Math.cos(a) * v; j.vy = Math.sin(a) * v; j.va = rnd(-10, 10); j.pt = .3;
+  }
+}
+
+export function hurtP(dmg, fx, fy) {
+  if (G.god || P.inv > 0) return;
+  P.hp -= dmg; P.inv = PLAYER.invuln; G.hurtF = .5;
+  shake(.45); hitstop(.06); SFX.hurt();
+  const d = Math.hypot(P.x - fx, P.y - fy) || 1;
+  P.vx += (P.x - fx) / d * PLAYER.hurtKnockback; P.vy += (P.y - fy) / d * PLAYER.hurtKnockback;
+  ftext(P.x, P.y - 30, '-' + dmg, '#ff4b3b', 20);
+  if (P.hp <= 0) gameOver();
+}
+
+export function explode(x, y, R, dmg) {
+  ring(x, y, R, '#ffb04a', .3); ring(x, y, R * .6, '#fff1c4', .2);
+  for (let i = 0; i < 14; i++) { const a = rnd(0, TAU), v = rnd(80, R * 4); part(x, y, Math.cos(a) * v, Math.sin(a) * v, rnd(.25, .5), Math.random() < .5 ? '#ff7a2c' : '#ffd04a', rnd(3, 6), 3); }
+  shake(.18); SFX.boom();
+  for (const e of enemies) { const dx = e.x - x, dy = e.y - y, d = Math.hypot(dx, dy); if (d < R + e.r) hurtE(e, dmg, dx / (d || 1), dy / (d || 1), 260); }
+}

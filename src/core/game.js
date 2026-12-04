@@ -1,0 +1,49 @@
+// Tok partije: nova igra, start, pauza, kraj i redosled ažuriranja u jednom frejmu.
+import { app, G, resetState } from './state.js';
+import { initAudio } from './audio.js';
+import { SFX } from '../data/sounds.js';
+import { computeStats, emit } from '../systems/upgrades.js';
+import { seedJunk, updateJunk } from '../systems/junk.js';
+import { updatePlayer } from '../systems/player.js';
+import { updatePile } from '../systems/pile.js';
+import { updateEnemies, updateBullets } from '../systems/enemies.js';
+import { startWave, updateWaves } from '../systems/waves.js';
+import { hideAll, showPause, showOver } from '../ui/screens.js';
+
+export function newGame() {
+  resetState();
+  seedJunk();
+  computeStats();
+}
+
+export function start() {
+  initAudio();
+  newGame();
+  hideAll();
+  app.mode = 'play';
+  startWave();
+}
+
+export function setPause(on) {
+  app.mode = on ? 'pause' : 'play';
+  showPause(on);
+}
+
+export function gameOver() {
+  app.mode = 'over';
+  SFX.over();
+  showOver();
+}
+
+// Redosled je bitan: igrač → gomila → otpad → neprijatelji → projektili → nadogradnje → talasi.
+export function update(dt) {
+  G.t += dt;
+  computeStats();
+  updatePlayer(dt);
+  updatePile(dt);
+  updateJunk(dt);
+  updateEnemies(dt);
+  updateBullets(dt);
+  emit('update', dt);
+  updateWaves(dt);
+}

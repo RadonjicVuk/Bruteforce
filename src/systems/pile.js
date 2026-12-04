@@ -1,0 +1,65 @@
+// Gomila oko magneta: raspored, kačenje, otpadanje i ispaljivanje.
+import { G, P, S, pile } from '../core/state.js';
+import { PLAYER, PILE, FIRE } from '../config.js';
+import { GA, rnd } from '../util/math.js';
+import { SFX } from '../data/sounds.js';
+import { part, sparks, ring, ftext, shake, hitstop } from './fx.js';
+import { emit } from './upgrades.js';
+
+// Raspored "suncokret": svaki komad dobija stalni ugao, a poluprečnik raste sa ukupnom površinom.
+export function updatePile(dt) {
+  const C = PLAYER.core;
+  G.spin += dt * PILE.spinSpeed * S.spin / (1 + G.pileMass / PILE.spinMassDiv);
+  let cum = 0, R = C, m = 0;
+  const kk = 1 - Math.exp(-dt * PILE.follow);
+  for (const it of pile) {
+    cum += it.r * it.r;
+    const d = Math.sqrt(C * C + cum / PILE.packing) + it.r * .3, an = it.sa + G.spin;
+    it.x += P.vx * dt; it.y += P.vy * dt;
+    it.x += (P.x + Math.cos(an) * d - it.x) * kk;
+    it.y += (P.y + Math.sin(an) * d - it.y) * kk;
+    it.a = an + it.ao; it.cd -= dt; it.sc += (1 - it.sc) * kk;
+    if (d + it.r > R) R = d + it.r;
+    m += it.m;
+  }
+  G.pileR = R; G.pileMass = m;
+  G.capM = PILE.capBase + G.pileMass * PILE.capPerMass * S.pull;
+}
+
+export function attach(it) {
+  it.st = 1; it.sa = G.slot++ * GA; it.hp = it.t.hp + S.armor; it.sc = 1.7; it.fired = 0; it.vx = it.vy = 0;
+  pile.push(it);
+  if (pile.length > G.best) G.best = pile.length;
+  SFX.clink(it.m);
+  if (it.m >= 10) { sparks(it.x, it.y, 10, 260, '#bfe3ff'); shake(.12 + it.m / 300); ftext(it.x, it.y - it.r, it.t.n.toUpperCase() + '!', '#7fc4ff', 18); }
+}
+
+export function detach(it, vx, vy, pt) {
+  const i = pile.indexOf(it);
+  if (i >= 0) pile.splice(i, 1);
+  it.st = 0; it.vx = vx; it.vy = vy; it.va = rnd(-8, 8); it.pt = pt;
+}
+
+export function knockOff(it, fromX, fromY, sp) {
+  const dx = it.x - fromX, dy = it.y - fromY, d = Math.hypot(dx, dy) || 1;
+  detach(it, dx / d * sp, dy / d * sp, 1);
+  sparks(it.x, it.y, 5, 220); SFX.clank();
+}
+
+export function fire() {
+  if (!pile.length || G.fireCd > 0) return;
+  const a = P.face, ca = Math.cos(a), sa = Math.sin(a), m = G.pileMass, n = pile.length;
+  for (const it of pile) {
+    const sp = rnd(FIRE.speedMin, FIRE.speedMax) * S.fire / (1 + it.m * .006), dev = rnd(-FIRE.spread, FIRE.spread);
+    it.st = 2; it.vx = Math.cos(a + dev) * sp + P.vx; it.vy = Math.sin(a + dev) * sp + P.vy;
+    it.va = rnd(-22, 22); it.hits = new Set(); it.ex = 0; it.fired = 1; it.pt = 0;
+  }
+  pile.length = 0;
+  G.fireCd = FIRE.cooldown / S.fire; G.fired++; G.firstFire = true;
+  const recoil = Math.min(FIRE.recoilMax, FIRE.recoilBase + m * FIRE.recoilPerMass);
+  P.vx -= ca * recoil; P.vy -= sa * recoil;
+  shake(Math.min(1, .25 + m / 350)); hitstop(Math.min(.12, .03 + m / 3000)); SFX.fire(m);
+  for (let i = 0; i < 18 + Math.min(40, n / 3); i++) { const d = a + rnd(-.5, .5), v = rnd(200, 900); part(P.x + ca * 20, P.y + sa * 20, Math.cos(d) * v, Math.sin(d) * v, rnd(.15, .4), Math.random() < .6 ? '#ffe08a' : '#7fc4ff', rnd(1.5, 3), 0); }
+  ring(P.x, P.y, 60 + Math.min(200, n * 1.2), '#7fc4ff', .3);
+  emit('onFire');
+}

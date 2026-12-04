@@ -1,0 +1,10 @@
+{
+  "name": "magnetko",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "MAGNETKO: ti si magnet, otpad je tvoj oklop i oružje. Gamejam prototip.",
+  "scripts": {
+    "start": "node tools/serve.mjs"
+  }
+}
