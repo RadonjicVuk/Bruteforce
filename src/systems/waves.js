@@ -4,6 +4,7 @@ import { WAVES } from '../config.js';
 import { ri, rnd, clamp } from '../util/math.js';
 import { SFX } from '../data/sounds.js';
 import { banner } from './fx.js';
+import { PAL } from '../data/palette.js';
 import { spawnAround, pickEnemyType } from './enemies.js';
 import { openPick } from '../ui/screens.js';
 
@@ -13,7 +14,7 @@ export function startWave() {
   G.spawnT = WAVES.firstSpawn; G.wState = 'fight';
   G.bossQ = w % WAVES.bossEvery === 0 ? 1 : 0;
   if (G.bossQ) G.toSpawn = Math.round(G.toSpawn * .5);
-  banner(G.bossQ ? 'TALAS ' + w + ' · BOS' : 'TALAS ' + w, 2.2, G.bossQ ? '#ff5a3c' : '#f2c230');
+  banner(G.bossQ ? 'TALAS ' + w + ' · BOS' : 'TALAS ' + w, 2.2, G.bossQ ? PAL.r : PAL.y);
   SFX.wave();
 }
 
@@ -30,7 +31,7 @@ export function updateWaves(dt) {
       }
     } else if (!enemies.length) {
       G.wState = 'clear'; G.clearT = WAVES.clearDelay;
-      banner('OČIŠĆENO', 1.6, '#7fc4ff'); SFX.up();
+      banner('OČIŠĆENO', 1.6, PAL.b); SFX.up();
     }
   } else if (G.wState === 'clear') {
     G.clearT -= dt;

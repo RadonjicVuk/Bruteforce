@@ -80,3 +80,19 @@ export const CAMERA = {
   shake: 22,
   shakeDecay: 1.7,
 };
+
+// Retro izgled.
+export const RETRO = {
+  pixel: 2,          // koliko piksela ekrana je jedan piksel igre
+  pixelMobile: 2,
+  artPx: 2,          // koliko svetskih jedinica je jedan piksel sprajta otpada
+  scanline: 0.22,    // jačina CRT linija (V uključuje/isključuje)
+};
+
+// Bas ritam tokom talasa (frekvencije u Hz). Ubrzava sa brojem neprijatelja.
+export const MUSIC = {
+  notes: [110, 165, 110, 98, 110, 165, 131, 123],
+  slow: 0.42,
+  fast: 0.16,
+  perEnemy: 0.004,
+};

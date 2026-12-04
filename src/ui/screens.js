@@ -14,7 +14,7 @@ export function showPause(on) { $('pause').classList.toggle('hid', !on); }
 export function openPick() {
   G.wState = 'pick';
   choices = rollChoices(3);
-  $('pickT').textContent = 'Talas ' + G.wave + ' očišćen';
+  $('pickT').textContent = 'TALAS ' + G.wave + ' OČIŠĆEN';
   $('cards').innerHTML = choices.map((u, i) => {
     const l = level(u.k);
     const pips = u.max < 20 ? '<div class="pips">' + Array.from({ length: u.max }, (_, j) => '<i class="' + (j < l + 1 ? 'on' : '') + '"></i>').join('') + '</div>' : '';

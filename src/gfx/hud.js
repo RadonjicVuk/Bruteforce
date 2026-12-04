@@ -1,61 +1,51 @@
-// HUD na platnu: zdravlje, gomila, nosivost, talas, vreme, bos, natpisi.
-import { view, G, P, pile, enemies } from '../core/state.js';
+// Arkadni HUD, crta se u baferu niske rezolucije pixel fontom (8/16/24 px).
+import { G, P, pile, enemies } from '../core/state.js';
 import { JUNK_TYPES } from '../data/junk.js';
+import { PAL } from '../data/palette.js';
+import { prect, ptext } from './pixel.js';
 
-const F = (w, s, f = 'Chakra Petch') => w + ' ' + s + 'px "' + f + '",sans-serif';
+const pad = 6;
+const clock = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
 
-export function drawHud(ctx) {
-  const { W, H } = view;
-  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  // levo gore: zdravlje, gomila, nosivost
-  const x = 16, y = 16, bw = Math.min(240, W * .4);
-  ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x - 6, y - 6, bw + 12, 78);
-  ctx.fillStyle = '#3a1210'; ctx.fillRect(x, y, bw, 14);
-  ctx.fillStyle = P.hp / P.mhp < .3 && Math.floor(G.t * 6) % 2 ? '#ff8a7a' : '#e8392b';
-  ctx.fillRect(x, y, bw * Math.max(0, P.hp / P.mhp), 14);
-  ctx.font = F(700, 12); ctx.fillStyle = '#fff';
-  ctx.fillText('ZDRAVLJE ' + Math.ceil(Math.max(0, P.hp)) + '/' + P.mhp + (G.god ? '  [GOD]' : ''), x + 4, y + 11);
-  ctx.font = F(700, 15); ctx.fillStyle = '#f2c230';
-  ctx.fillText('GOMILA ' + pile.length + '  ·  MASA ' + Math.round(G.pileMass), x, y + 36);
+export function drawHud(b, bw, bh) {
+  b.setTransform(1, 0, 0, 1, 0, 0);
+  const narrow = bw < 420;
+
+  // levo gore: zdravlje u segmentima, gomila, nosivost
+  ptext(b, 'HP', pad, pad, PAL.w, 8, 'left');
+  const segs = 20, sw = narrow ? 3 : 5, filled = Math.ceil(segs * Math.max(0, P.hp / P.mhp)), low = P.hp / P.mhp < .3 && Math.floor(G.t * 6) % 2;
+  prect(b, pad + 19, pad - 1, segs * sw + 1, 10, PAL.k);
+  for (let i = 0; i < segs; i++) prect(b, pad + 20 + i * sw, pad, sw - 1, 8, i < filled ? (low ? PAL.y : PAL.r) : PAL.d);
+  if (G.god) ptext(b, 'GOD', pad + 24 + segs * sw, pad, PAL.b, 8, 'left');
+  ptext(b, 'GOMILA ' + pile.length + (narrow ? '' : '  MASA ' + Math.round(G.pileMass)), pad, pad + 14, PAL.y, 8, 'left');
   const nxt = JUNK_TYPES.find(t => t.m > G.capM);
-  ctx.font = F(500, 13); ctx.fillStyle = '#7fc4ff';
-  ctx.fillText('Nosivost ' + Math.floor(G.capM) + (nxt ? '  ·  sledeće: ' + nxt.n + ' (' + nxt.m + ')' : '  ·  diže sve'), x, y + 56);
+  ptext(b, 'NOSI ' + Math.floor(G.capM) + (nxt ? ' > ' + nxt.n.toUpperCase() + ' ' + nxt.m : ' SVE'), pad, pad + 26, PAL.b, 8, 'left');
 
-  // sredina gore: talas
-  ctx.textAlign = 'center'; ctx.font = (W < 600 ? '16px' : '22px') + ' "Rubik Mono One",sans-serif'; ctx.fillStyle = '#fff';
-  ctx.fillText('TALAS ' + G.wave, W / 2, 34);
-  ctx.font = F(500, 13); ctx.fillStyle = '#d9cfc2';
-  ctx.fillText(G.wState === 'fight' ? 'neprijatelja: ' + (enemies.length + G.toSpawn) : '', W / 2, 52);
+  // sredina: talas
+  ptext(b, 'TALAS ' + G.wave, bw / 2, pad, PAL.w, narrow ? 8 : 16);
+  if (G.wState === 'fight') ptext(b, 'NEPRIJATELJA ' + (enemies.length + G.toSpawn), bw / 2, pad + (narrow ? 12 : 20), PAL.s, 8);
 
-  // desno gore: vreme i ubistva
-  ctx.textAlign = 'right'; const t = Math.floor(G.t);
-  ctx.font = F(700, 18); ctx.fillStyle = '#fff'; ctx.fillText(Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'), W - 16, 30);
-  ctx.font = F(500, 13); ctx.fillStyle = '#d9cfc2'; ctx.fillText('ubistava ' + G.kills, W - 16, 48);
+  // desno: vreme i ubistva
+  ptext(b, clock(Math.floor(G.t)), bw - pad, pad, PAL.w, 8, 'right');
+  ptext(b, 'UBIJENO ' + G.kills, bw - pad, pad + 12, PAL.s, 8, 'right');
 
-  // traka bosa
+  // bos
   const boss = enemies.find(e => e.t.boss);
   if (boss) {
-    const w = Math.min(520, W * .7);
-    ctx.fillStyle = '#000'; ctx.fillRect(W / 2 - w / 2, 64, w, 12);
-    ctx.fillStyle = '#ff5a3c'; ctx.fillRect(W / 2 - w / 2, 64, w * Math.max(0, boss.hp / boss.mhp), 12);
-    ctx.textAlign = 'center'; ctx.font = F(700, 12); ctx.fillStyle = '#fff'; ctx.fillText(boss.t.name || 'BOS', W / 2, 90);
+    const w = Math.min(260, bw * .6), x = bw / 2 - w / 2, y = pad + 34;
+    prect(b, x - 1, y - 1, w + 2, 8, PAL.k); prect(b, x, y, w, 6, PAL.R); prect(b, x, y, w * Math.max(0, boss.hp / boss.mhp), 6, PAL.r);
+    ptext(b, boss.t.name || 'BOS', bw / 2, y + 10, PAL.w, 8);
   }
 
-  // dole: podsetnik za ispaljivanje
-  if (pile.length >= 5) {
-    ctx.textAlign = 'center'; const ready = G.fireCd <= 0;
-    ctx.font = F(700, G.firstFire ? 14 : 17);
-    ctx.fillStyle = ready ? (G.firstFire ? 'rgba(255,255,255,.55)' : '#fff') : 'rgba(255,255,255,.3)';
-    const pulse = G.firstFire ? 0 : Math.sin(G.t * 6) * 2;
-    ctx.fillText('DESNI KLIK / SPACE — ISPALI SVE (' + pile.length + ')', W / 2, H - 24 + pulse);
+  // dole: ispaljivanje, treperi dok ga prvi put ne iskoristiš
+  if (pile.length >= 5 && (G.firstFire || Math.floor(G.t * 3) % 2)) {
+    const ready = G.fireCd <= 0;
+    ptext(b, (narrow ? 'ISPALI ' : 'DESNI KLIK / SPACE: ISPALI ') + pile.length, bw / 2, bh - 16, ready ? (G.firstFire ? PAL.s : PAL.w) : PAL.d, 8);
   }
 
-  // veliki natpis (TALAS 3, OČIŠĆENO...)
+  // veliki natpis, treperi pred kraj
   if (G.ban) {
-    const b = G.ban, a = Math.min(1, b.t * 2, (b.ml - b.t) * 6), sc = 1 + Math.max(0, (b.t - (b.ml - .15)) * 3);
-    ctx.save(); ctx.globalAlpha = a; ctx.translate(W / 2, H * .3); ctx.scale(sc, sc); ctx.textAlign = 'center';
-    ctx.font = Math.min(60, W / 11) + 'px "Rubik Mono One",sans-serif';
-    ctx.lineWidth = 8; ctx.strokeStyle = '#000'; ctx.strokeText(b.txt, 0, 0); ctx.fillStyle = b.col; ctx.fillText(b.txt, 0, 0);
-    ctx.restore();
+    const bn = G.ban;
+    if (!(bn.t < .4 && Math.floor(bn.t * 16) % 2)) ptext(b, bn.txt, bw / 2, Math.round(bh * .28), bn.col, bw >= 520 ? 24 : 16);
   }
 }

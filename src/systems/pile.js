@@ -31,7 +31,7 @@ export function attach(it) {
   pile.push(it);
   if (pile.length > G.best) G.best = pile.length;
   SFX.clink(it.m);
-  if (it.m >= 10) { sparks(it.x, it.y, 10, 260, '#bfe3ff'); shake(.12 + it.m / 300); ftext(it.x, it.y - it.r, it.t.n.toUpperCase() + '!', '#7fc4ff', 18); }
+  if (it.m >= 10) { sparks(it.x, it.y, 10, 260, '#46d9f0'); shake(.12 + it.m / 300); ftext(it.x, it.y - it.r, it.t.n.toUpperCase() + '!', '#46d9f0', 18); }
 }
 
 export function detach(it, vx, vy, pt) {
@@ -59,7 +59,7 @@ export function fire() {
   const recoil = Math.min(FIRE.recoilMax, FIRE.recoilBase + m * FIRE.recoilPerMass);
   P.vx -= ca * recoil; P.vy -= sa * recoil;
   shake(Math.min(1, .25 + m / 350)); hitstop(Math.min(.12, .03 + m / 3000)); SFX.fire(m);
-  for (let i = 0; i < 18 + Math.min(40, n / 3); i++) { const d = a + rnd(-.5, .5), v = rnd(200, 900); part(P.x + ca * 20, P.y + sa * 20, Math.cos(d) * v, Math.sin(d) * v, rnd(.15, .4), Math.random() < .6 ? '#ffe08a' : '#7fc4ff', rnd(1.5, 3), 0); }
-  ring(P.x, P.y, 60 + Math.min(200, n * 1.2), '#7fc4ff', .3);
+  for (let i = 0; i < 18 + Math.min(40, n / 3); i++) { const d = a + rnd(-.5, .5), v = rnd(200, 900); part(P.x + ca * 20, P.y + sa * 20, Math.cos(d) * v, Math.sin(d) * v, rnd(.15, .4), Math.random() < .6 ? '#ffd23f' : '#46d9f0', rnd(1.5, 3), 0); }
+  ring(P.x, P.y, 60 + Math.min(200, n * 1.2), '#46d9f0', .3);
   emit('onFire');
 }

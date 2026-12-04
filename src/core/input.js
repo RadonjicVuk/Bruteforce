@@ -10,6 +10,7 @@ const NO_SCROLL = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', '
 function onKey(c) {
   if (c === 'Backquote' || c === 'F2') return toggleDebug();
   if (c === 'KeyM') { app.muted = !app.muted; return; }
+  if (c === 'KeyV') { app.crt = !app.crt; return; }
   const m = app.mode;
   if (m === 'menu' && (c === 'Enter' || c === 'Space')) return start();
   if (m === 'over' && (c === 'KeyR' || c === 'Enter')) return start();

@@ -13,7 +13,8 @@ export function initAudio() {
       MG.connect(AC.destination);
       NB = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
       const d = NB.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      let v = 0;
+      for (let i = 0; i < d.length; i++) { if (i % 6 === 0) v = Math.random() * 2 - 1; d[i] = v; } // krckav 8-bit šum
     } catch (e) { AC = null; }
   }
   if (AC && AC.state === 'suspended') AC.resume().catch(() => {});

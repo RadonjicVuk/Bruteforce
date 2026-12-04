@@ -1,37 +1,47 @@
-// Podloga otpada: asfalt (ponavljajuća šara) i nasumične oznake po tlu.
-import { view } from '../core/state.js';
+// Tlo arene u pikselima: tamna podloga, mreža tačaka, oznake i žuto-crna granica.
 import { WORLD } from '../config.js';
-import { rnd, ri, TAU } from '../util/math.js';
+import { PAL, WORLD_COLORS as WC } from '../data/palette.js';
+import { rnd, ri } from '../util/math.js';
+import { prect } from './pixel.js';
 
-export const ground = { pattern: null, decals: [] };
+const decals = [];
 
 export function buildGround() {
-  const s = 256, c = document.createElement('canvas');
-  c.width = c.height = s;
-  const g = c.getContext('2d');
-  g.fillStyle = '#29241f'; g.fillRect(0, 0, s, s);
-  for (let i = 0; i < 1500; i++) { g.fillStyle = Math.random() < .5 ? 'rgba(255,236,210,' + rnd(.02, .06) + ')' : 'rgba(0,0,0,' + rnd(.05, .12) + ')'; g.fillRect(rnd(0, s), rnd(0, s), rnd(1, 3), rnd(1, 3)); }
-  const og = g.createRadialGradient(70, 180, 0, 70, 180, 46); og.addColorStop(0, 'rgba(0,0,0,.35)'); og.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = og; g.fillRect(0, 0, s, s);
-  g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.2; g.beginPath(); let x = 150, y = 20; g.moveTo(x, y); for (let i = 0; i < 8; i++) { x += rnd(-14, 14); y += rnd(8, 18); g.lineTo(x, y); } g.stroke();
-  g.strokeStyle = 'rgba(255,255,255,.035)'; g.lineWidth = 2; g.strokeRect(0, 0, s, s);
-  ground.pattern = view.ctx.createPattern(c, 'repeat');
   const H = WORLD.half;
-  ground.decals = Array.from({ length: 70 }, () => ({ x: rnd(-H, H), y: rnd(-H, H), k: ri(0, 2), a: rnd(0, TAU), s: rnd(.7, 1.4) }));
+  decals.length = 0;
+  for (let i = 0; i < 90; i++) decals.push({ x: rnd(-H, H), y: rnd(-H, H), k: ri(0, 2), s: rnd(.7, 1.4) });
 }
 
-export function drawGround(ctx, x0, y0, x1, y1, vis) {
-  const H = WORLD.half;
-  const gx0 = Math.max(x0, -H), gy0 = Math.max(y0, -H), gx1 = Math.min(x1, H), gy1 = Math.min(y1, H);
-  ctx.fillStyle = ground.pattern; ctx.fillRect(gx0, gy0, gx1 - gx0, gy1 - gy0);
-  for (const d of ground.decals) {
-    if (!vis(d.x, d.y, 120)) continue;
-    ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.a); ctx.scale(d.s, d.s);
-    if (d.k === 0) { ctx.fillStyle = 'rgba(242,194,48,.16)'; for (let i = 0; i < 3; i++) ctx.fillRect(-60 + i * 45, -30, 6, 60); }
-    else if (d.k === 1) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(0, 0, 46, 28, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(30, 14, 16, 10, 0, 0, TAU); ctx.fill(); }
-    else { ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(-90, -8); ctx.quadraticCurveTo(0, -30, 90, -6); ctx.moveTo(-90, 18); ctx.quadraticCurveTo(0, -4, 90, 20); ctx.stroke(); }
-    ctx.restore();
+export function drawGround(b, V, vis) {
+  const { Z, ox, oy, bw, bh } = V, H = WORLD.half;
+  b.fillStyle = WC.outside; b.fillRect(0, 0, bw, bh);
+  const x0 = Math.round(-H * Z + ox), y0 = Math.round(-H * Z + oy), x1 = Math.round(H * Z + ox), y1 = Math.round(H * Z + oy);
+  const cx0 = Math.max(0, x0), cy0 = Math.max(0, y0), cx1 = Math.min(bw, x1), cy1 = Math.min(bh, y1);
+  if (cx1 > cx0 && cy1 > cy0) { b.fillStyle = WC.inside; b.fillRect(cx0, cy0, cx1 - cx0, cy1 - cy0); }
+
+  // mreža tačaka
+  const step = 48, wx0 = Math.ceil(((cx0 - ox) / Z) / step) * step, wy0 = Math.ceil(((cy0 - oy) / Z) / step) * step;
+  b.fillStyle = WC.dots;
+  for (let wx = wx0; wx * Z + ox < cx1; wx += step) for (let wy = wy0; wy * Z + oy < cy1; wy += step) {
+    const x = Math.round(wx * Z + ox), y = Math.round(wy * Z + oy);
+    if (wx % (step * 4) === 0 && wy % (step * 4) === 0) { b.fillRect(x - 1, y, 3, 1); b.fillRect(x, y - 1, 1, 3); }
+    else b.fillRect(x, y, 1, 1);
   }
-  // granica arene: žuto-crna traka
-  ctx.lineWidth = 14; ctx.strokeStyle = '#111'; ctx.strokeRect(-H - 7, -H - 7, H * 2 + 14, H * 2 + 14);
-  ctx.setLineDash([26, 26]); ctx.strokeStyle = '#f2c230'; ctx.strokeRect(-H - 7, -H - 7, H * 2 + 14, H * 2 + 14); ctx.setLineDash([]);
+
+  // oznake na tlu
+  for (const d of decals) {
+    if (!vis(d.x, d.y, 100)) continue;
+    const x = d.x * Z + ox, y = d.y * Z + oy, s = d.s * Z;
+    if (d.k === 0) for (let i = 0; i < 3; i++) prect(b, x + (-60 + i * 45) * s, y - 30 * s, 6 * s, 60 * s, WC.stripe);
+    else if (d.k === 1) { prect(b, x - 40 * s, y - 18 * s, 80 * s, 36 * s, WC.oil); prect(b, x - 26 * s, y - 28 * s, 52 * s, 56 * s, WC.oil); prect(b, x + 22 * s, y + 8 * s, 30 * s, 22 * s, WC.oil); }
+    else for (let i = -90; i < 90; i += 16) { prect(b, x + i * s, y - 10 * s, 10 * s, 4 * s, WC.track); prect(b, x + i * s, y + 14 * s, 10 * s, 4 * s, WC.track); }
+  }
+
+  // granica: žuto-crni blokovi
+  const bs = 24 * Z, th = Math.max(2, Math.round(12 * Z)), n = Math.ceil(2 * H / 24);
+  for (let i = 0; i < n; i++) {
+    const c = i % 2 ? PAL.y : PAL.k, p = i * bs;
+    if (x0 + p + bs >= 0 && x0 + p <= bw) { prect(b, x0 + p, y0 - th, bs, th, c); prect(b, x0 + p, y1, bs, th, c); }
+    if (y0 + p + bs >= 0 && y0 + p <= bh) { prect(b, x0 - th, y0 + p, th, bs, c); prect(b, x1, y0 + p, th, bs, c); }
+  }
 }

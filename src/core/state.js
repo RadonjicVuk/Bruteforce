@@ -2,7 +2,7 @@
 // pa ih svaki modul može bezbedno da importuje.
 import { PLAYER } from '../config.js';
 
-export const app = { mode: 'menu', debug: false, hitboxes: false, timeScale: 1, muted: false }; // mode: menu | play | pick | pause | over
+export const app = { mode: 'menu', debug: false, hitboxes: false, timeScale: 1, muted: false, crt: true }; // mode: menu | play | pick | pause | over
 export const view = { cv: null, ctx: null, W: 0, H: 0, DPR: 1 };
 export const cam = { x: 0, y: 0, z: 1 };
 export const input = { keys: {}, mx: 0, my: 0, fire: 0 };

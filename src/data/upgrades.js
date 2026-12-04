@@ -51,7 +51,7 @@ export const UPGRADES = [
         if (!best) break;
         hit.add(best);
         bolts.push({ a: { x: from.x, y: from.y }, b: { x: best.x, y: best.y }, l: .18 });
-        sparks(best.x, best.y, 6, 250, '#bfe3ff');
+        sparks(best.x, best.y, 6, 250, '#46d9f0');
         hurtE(best, dmg, 0, 0, 0);
         from = best; R = 220;
       }
@@ -64,7 +64,7 @@ export const UPGRADES = [
   { k: 'shock', n: 'Udarni talas', d: 'Kad ispališ, talas odbaci i povredi sve oko tebe.', max: 3,
     onFire(lv) {
       const R = 240 + G.pileR;
-      ring(P.x, P.y, R, '#bfe3ff', .4);
+      ring(P.x, P.y, R, '#46d9f0', .4);
       for (const e of enemies) { const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy); if (d < R) hurtE(e, 15 * lv * S.dmg, dx / d, dy / d, 700); }
     } },
 

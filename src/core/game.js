@@ -8,6 +8,7 @@ import { updatePlayer } from '../systems/player.js';
 import { updatePile } from '../systems/pile.js';
 import { updateEnemies, updateBullets } from '../systems/enemies.js';
 import { startWave, updateWaves } from '../systems/waves.js';
+import { updateMusic } from '../systems/music.js';
 import { hideAll, showPause, showOver } from '../ui/screens.js';
 
 export function newGame() {
@@ -35,7 +36,7 @@ export function gameOver() {
   showOver();
 }
 
-// Redosled je bitan: igrač → gomila → otpad → neprijatelji → projektili → nadogradnje → talasi.
+// Redosled je bitan: igrač → gomila → otpad → neprijatelji → projektili → nadogradnje → talasi → muzika.
 export function update(dt) {
   G.t += dt;
   computeStats();
@@ -46,4 +47,5 @@ export function update(dt) {
   updateBullets(dt);
   emit('update', dt);
   updateWaves(dt);
+  updateMusic(dt);
 }
