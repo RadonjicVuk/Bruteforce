@@ -71,7 +71,7 @@ export const WAVES = {
 export const CAMERA = {
   follow: 7,
   zoomSpeed: 2.5,
-  lead: 0.12,
+  lead: 40,          // koliko svetskih jedinica kamera gleda ispred igrača, u pravcu gde je okrenut
   zoomMax: 1,        // 1 = sprajtovi u punoj veličini
   zoomMin: 0.5,
   zoomPileDiv: 500,  // što veće, to se kamera manje odmiče kad gomila raste
@@ -84,8 +84,9 @@ export const HAND = {
   wasm: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm',
   lib: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/vision_bundle.mjs',
   model: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
+  pickHold: 5,       // koliko sekundi držiš 1, 2 ili 3 prsta da izabereš nadogradnju
+  pickGrace: 0.3,    // kraće treperenje od ovoga (u sekundama) ne poništava brojanje izbora
   confirm: 0.12,     // koliko sekundi pokret mora da traje da bi se prihvatio (protiv treperenja)
-  aimDead: 0.08,     // koliko dlan mora da se pomeri od sredine kadra da bi nišanio rukom
 };
 
 // Arkadni izgled: igra se crta u malom baferu (~320x180) i uvećava celim brojem.

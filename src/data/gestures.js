@@ -11,7 +11,7 @@ export const GESTURES = [
   { k: 'fist', n: 'Stisnuta šaka', d: 'Telekineza drži i privlači sav otpad oko tebe.', unlocked: true, hold: true,
     detect: h => h.fingers <= 1 },
 
-  { k: 'open', n: 'Otvoren dlan', d: 'Pusti sve: otpad odleti u pravcu gde je ruka.', unlocked: true, hold: false,
+  { k: 'open', n: 'Otvoren dlan', d: 'Pusti sve: otpad odleti u pravcu gde si okrenut.', unlocked: true, hold: false,
     detect: h => h.fingers >= 4,
     onStart() { fire(); } },
 

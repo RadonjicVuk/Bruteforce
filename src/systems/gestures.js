@@ -21,9 +21,3 @@ export function updateGestures(dt) {
   if (act && act.onHold) act.onHold(dt);
 }
 
-// Nišan rukom: pravac od sredine kadra ka dlanu. Vraća null ako je ruka blizu sredine.
-export function handAim() {
-  if (!hand.on || !hand.seen) return null;
-  const dx = hand.x - .5, dy = hand.y - .5;
-  return Math.hypot(dx, dy) < HAND.aimDead ? null : Math.atan2(dy, dx);
-}

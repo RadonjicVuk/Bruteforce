@@ -1,9 +1,8 @@
 // Kretanje igrača, nišanjenje i ispaljivanje.
-import { G, P, S, input, cam, view } from '../core/state.js';
+import { G, P, S, input } from '../core/state.js';
 import { WORLD, PLAYER, PILE } from '../config.js';
 import { clamp } from '../util/math.js';
 import { fire } from './pile.js';
-import { handAim } from './gestures.js';
 
 export function updatePlayer(dt) {
   const K = input.keys, C = PLAYER.core, H = WORLD.half;
@@ -18,10 +17,8 @@ export function updatePlayer(dt) {
   if (Math.abs(P.y) > H - C) { P.y = Math.sign(P.y) * (H - C); P.vy *= -.3; }
   P.inv -= dt;
   if (S.regen) P.hp = Math.min(P.mhp, P.hp + S.regen * dt);
-  // nišan: miš u koordinatama sveta
-  const mx = (input.mx - cam.sx) / cam.ppu + cam.x, my = (input.my - cam.sy) / cam.ppu + cam.y;
-  const ha = handAim();
-  P.face = ha !== null ? ha : Math.atan2(my - P.y, mx - P.x);
+  // nišan: pravac u koji se krećeš; kad staneš, ostaješ okrenut kao poslednji put
+  if (ix || iy) P.face = Math.atan2(iy, ix);
   P.walk = Math.hypot(P.vx, P.vy) > 30;
   G.fireCd -= dt; G.atk = (G.atk || 0) - dt;
   if (input.fire) { input.fire = 0; fire(); }

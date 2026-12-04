@@ -54,3 +54,9 @@ button:focus-visible { outline: 4px solid var(--b); outline-offset: 6px }
 .small { font-size: 19px; color: var(--S); margin-top: 14px }
 #debugPanel { position: fixed; right: 10px; bottom: 10px; background: rgba(0, 0, 0, .92); padding: 10px 12px; font: 18px/1.05 var(--txt); color: var(--b);
   pointer-events: none; white-space: pre; box-shadow: 0 0 0 3px var(--k), 0 0 0 6px var(--b) }
+
+/* izbor rukom (systems/handpick.js): kartica koju držiš prstima se puni odozdo */
+.card { position: relative }
+.card:after { content: ""; position: absolute; left: 0; bottom: 0; height: 6px; width: calc(var(--fill, 0) * 100%); background: var(--y) }
+.card.held { box-shadow: 0 0 0 4px var(--y) }
+#pickHand { min-height: 1.2em; color: var(--b) }

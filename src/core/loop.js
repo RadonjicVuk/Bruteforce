@@ -1,9 +1,10 @@
 // Glavna petlja: vreme, hit-stop, kamera, crtanje.
-import { app, cam, G, P, input } from './state.js';
+import { app, cam, G, P } from './state.js';
 import { CAMERA } from '../config.js';
 import { clamp } from '../util/math.js';
 import { update } from './game.js';
 import { readHand } from './hand.js';
+import { updateHandPick } from '../systems/handpick.js';
 import { updateFx } from '../systems/fx.js';
 import { render } from '../gfx/render.js';
 import { updateDebugPanel } from '../debug/debug.js';
@@ -14,7 +15,7 @@ function updateCamera(raw) {
   const tz = clamp(CAMERA.zoomMax - G.pileR / CAMERA.zoomPileDiv, CAMERA.zoomMin, CAMERA.zoomMax);
   cam.z += (tz - cam.z) * (1 - Math.exp(-raw * CAMERA.zoomSpeed));
   const play = app.mode === 'play';
-  const lx = play ? (input.mx - cam.sx) * CAMERA.lead / cam.ppu : 0, ly = play ? (input.my - cam.sy) * CAMERA.lead / cam.ppu : 0;
+  const lx = play ? Math.cos(P.face) * CAMERA.lead : 0, ly = play ? Math.sin(P.face) * CAMERA.lead : 0;
   const kc = 1 - Math.exp(-raw * CAMERA.follow);
   cam.x += (P.x + lx - cam.x) * kc;
   cam.y += (P.y + ly - cam.y) * kc;
@@ -34,6 +35,7 @@ function frame(now) {
   if (app.mode !== 'pause' && app.mode !== 'pick') G.tr = Math.max(0, G.tr - raw * CAMERA.shakeDecay);
 
   readHand();
+  updateHandPick(raw);
   updateCamera(raw);
   render();
   updateDebugPanel(fps);
