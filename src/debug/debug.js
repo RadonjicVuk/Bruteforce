@@ -16,7 +16,7 @@ import { openPick } from '../ui/screens.js';
 const onOff = v => (v ? 'ON' : 'off');
 
 export const DEBUG_KEYS = [
-  { code: 'KeyG', label: () => 'god mode: ' + onOff(G.god), run() { G.god = !G.god; ftext(P.x, P.y - 40, G.god ? 'GOD ON' : 'GOD OFF', '#46d9f0', 18); } },
+  { code: 'KeyG', label: () => 'god mode: ' + onOff(G.god), run() { G.god = !G.god; ftext(P.x, P.y - 40, G.god ? 'GOD ON' : 'GOD OFF', '#2cf0ff', 18); } },
   { code: 'KeyN', label: () => 'preskoči talas', run: skipWave },
   { code: 'KeyK', label: () => 'ubij sve', run() { for (const e of enemies.slice()) killE(e); } },
   { code: 'KeyU', label: () => 'odmah nadogradnja', run() { if (G.wState === 'fight') openPick(); } },

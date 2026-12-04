@@ -2,7 +2,7 @@
 
 Ti si magnet. Nemaš oružje. Sav otpad se lepi za tebe, kruži oko tebe i melje sve što ti priđe. Što je gomila veća, jači si, ali sporiji. Desni klik ispaljuje celu gomilu kao top.
 
-Gamejam prototip, napravljen za 48 sati. Retro pixel art, chiptune zvuk, CRT ekran.
+Gamejam prototip, napravljen za 48 sati. Izgleda kao automat s početka 80-ih: 320x180 piksela, crna pozadina, jarke boje, chiptune zvuk i CRT ekran.
 
 ## Pokretanje
 

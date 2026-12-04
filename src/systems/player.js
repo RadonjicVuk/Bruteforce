@@ -18,7 +18,7 @@ export function updatePlayer(dt) {
   P.inv -= dt;
   if (S.regen) P.hp = Math.min(P.mhp, P.hp + S.regen * dt);
   // nišan: miš u koordinatama sveta
-  const mx = (input.mx - view.W / 2) / cam.z + cam.x, my = (input.my - view.H / 2) / cam.z + cam.y;
+  const mx = (input.mx - cam.sx) / cam.ppu + cam.x, my = (input.my - cam.sy) / cam.ppu + cam.y;
   P.face = Math.atan2(my - P.y, mx - P.x);
   G.fireCd -= dt;
   if (input.fire) { input.fire = 0; fire(); }

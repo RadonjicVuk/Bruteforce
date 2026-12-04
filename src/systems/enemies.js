@@ -23,7 +23,7 @@ export function spawnEnemy(k, x, y) {
 
 // Grupa neprijatelja tik van ekrana.
 export function spawnAround(k, count) {
-  const a = rnd(0, TAU), d = Math.max(view.W, view.H) / (2 * cam.z) + 80;
+  const a = rnd(0, TAU), d = Math.max(cam.viewW, cam.viewH) / 2 + 80;
   for (let i = 0; i < count; i++) { const [x, y] = inWorld(P.x + Math.cos(a) * d + rnd(-60, 60), P.y + Math.sin(a) * d + rnd(-60, 60), 30); spawnEnemy(k, x, y); }
 }
 
@@ -40,7 +40,7 @@ export function updateEnemies(dt) {
     const t = e.t;
     if (e.pt > 0) { // otrov
       e.pt -= dt; e.hp -= e.pd * dt;
-      if (Math.random() < dt * 8) part(e.x + rnd(-e.r, e.r), e.y + rnd(-e.r, e.r), 0, -30, .5, '#7ac74f', 2.5, 1);
+      if (Math.random() < dt * 8) part(e.x + rnd(-e.r, e.r), e.y + rnd(-e.r, e.r), 0, -30, .5, '#3cf04a', 2.5, 1);
       if (e.hp <= 0) { killE(e); continue; }
     }
     e.fl -= dt; e.zap -= dt; e.rot += dt * (t.boss ? 1.5 : .6);
@@ -98,7 +98,7 @@ export function updateBullets(dt) {
     if (q < G.pileR + 6 && pile.length) {
       let best = null, bd = 1e9;
       for (const it of pile) { const z = (it.x - b.x) ** 2 + (it.y - b.y) ** 2; if (z < bd) { bd = z; best = it; } }
-      if (best && bd < (best.r + 8) ** 2) { knockOff(best, P.x, P.y, 300); b.l = 0; sparks(b.x, b.y, 6, 200, '#7ac74f'); }
+      if (best && bd < (best.r + 8) ** 2) { knockOff(best, P.x, P.y, 300); b.l = 0; sparks(b.x, b.y, 6, 200, '#3cf04a'); }
     }
     if (b.l > 0 && q < PLAYER.core + 6) { hurtP(8, b.x, b.y); b.l = 0; }
   }

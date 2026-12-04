@@ -2,7 +2,7 @@
 
 Igra je napisana u običnom JS-u kroz ES module. Nema build koraka ni zavisnosti, samo canvas i Web Audio.
 
-Izgled je retro pixel art. Svet se crta u mali bafer, gde je 1 piksel igre = `RETRO.pixel` piksela ekrana, i onda se uvećava bez zamućenja. Sve boje su iz palete MAGNETKO-16 (`src/data/palette.js`). Preko svega ide CRT efekat sa linijama skeniranja, koji se uključuje i isključuje tasterom V.
+Izgled je arkadni automat s početka 80-ih. Igra se crta u mali bafer od oko 320x180 piksela (kraća strana ekrana ima `RETRO.rows` piksela) i uvećava se **celim brojem**, pa nema polu-piksela ni zamućenja. Sprajtovi su ručno crtane pixel mreže, crtaju se 1:1 i okreću samo u koracima od 90°. Pozadina je crna, boje su iz palete ARKADA-16 (`src/data/palette.js`), a sav tekst u igri ide bitmap fontom 3x5 (`gfx/font.js`). Preko svega je CRT efekat sa jednom linijom skeniranja po pikselu igre, a uključuje se i isključuje tasterom V.
 
 ## Pravilo broj jedan
 
@@ -26,11 +26,11 @@ src/
     audio.js          sintisajzer (tone, nz)
 
   data/               SADRŽAJ: ovde dodaješ nove stvari
-    junk.js           vrste otpada (+ kako se crtaju)
+    junk.js           vrste otpada (+ pixel mreže)
     enemies.js        vrste neprijatelja (+ ponašanje, crtanje, kada dolaze)
     upgrades.js       nadogradnje (+ kuke: stats, onFire, onHit, update...)
     sounds.js         chiptune zvučni efekti
-    palette.js        paleta MAGNETKO-16 (slovo → boja)
+    palette.js        paleta ARKADA-16 (slovo → boja)
     player.js         pixel mreža magneta
 
   systems/            pravila igre
@@ -45,17 +45,18 @@ src/
     music.js          bas ritam koji ubrzava sa brojem neprijatelja
 
   gfx/                samo crtanje, bez logike
-    render.js         bafer niske rezolucije, slojevi sveta, uvećanje
-    entities.js       otpad, neprijatelj (2 frejma + zenice), igrač
-    hud.js            arkadni HUD pixel fontom
+    render.js         bafer ~320x180, slojevi sveta, celobrojno uvećanje
+    entities.js       otpad, neprijatelj (2 frejma), igrač; okretanje u koracima od 90°
+    hud.js            arkadni HUD
+    font.js           bitmap font 3x5 (btext)
     sprites.js        pravi sve sprajtove na startu
-    pixel.js          alati: mreža → slika, svođenje na paletu, obris, pixel tekst/linije/krugovi
+    pixel.js          alati: mreža → slika, bela/otrovna verzija, pixel linije i krugovi
     ground.js         tlo, mreža tačaka, granica
     crt.js            linije skeniranja i tamne ivice
 
   ui/screens.js       HTML ekrani (izbor nadogradnje, kraj igre)
   debug/debug.js      debug meni, lista tastera
-  util/               math.js (rnd, clamp, wpick), canvas.js (pomoć za crtanje)
+  util/math.js        rnd, clamp, wpick...
 tools/serve.mjs       lokalni server (moduli ne rade preko file://)
 ```
 
@@ -73,13 +74,13 @@ Dodaj unos u `src/data/enemies.js`:
 ```js
 magnetoder: { r: 16, hp: 50, s: 90, d: 12, bite: 2, c: PAL.p, c2: PAL.k, drop: 2,
   spawn: { from: 4, weight: w => 2 + w * .2 },        // od 4. talasa
-  sprite: { scale: 2, eyes: [[3, 3]],                 // 1 piksel = 2 svetske jedinice
-    rows: ['....kkk', '..kkppp', '.kppppp', '.kpwwpp', 'kppwwpp', 'kpppppp', '.kppppp', '..kkkkk', '..k.k..', '.k...k.'],
-    alt:  ['...k.k.', '...k.k.'] },                   // frejm B: zamena za poslednja 2 reda
+  sprite: { scale: 1,                                 // 1 piksel mreže = 1 piksel igre = 2 svetske jedinice
+    rows: ['....ppp', '..ppppp', '.pppwpp', 'ppppppp', 'pp.pp.p', 'ppppppp', '..p.p..', '.p...p.'],
+    alt:  ['..p.p..', '...p.p.'] },                   // frejm B: zamena za poslednja 2 reda (koraci)
   behavior(e, dt, info) { /* info.d, info.nx, info.ny; promeni info.tx/ty za kretanje */ } },
 ```
 Redovi su **leva polovina + srednja kolona**, a desna strana se pravi kao ogledalo. Slova su boje iz `palette.js`, a `.` je providno.
-`eyes` je gornji levi ugao belog oka 2x2. Igra sama crta zenice koje gledaju ka igraču.
+Bez obrisa: pozadina je crna, pa sprajt treba da bude od jarkih boja. Neka bude približno `r` piksela širok (r = poluprečnik u svetskim jedinicama).
 Spawn tabela, animacija hoda, bela verzija na pogodak, zelena na otrov, sudari i plen rade sami.
 
 ### Nova nadogradnja
@@ -93,8 +94,8 @@ Nova statistika: dodaj je u `BASE_STATS`, pa je čitaj iz `S` u sistemu.
 Nova kuka: pozovi `emit('imeKuke', ...)` na mestu u sistemu gde se to dešava.
 
 ### Nova vrsta otpada
-Dodaj unos u `src/data/junk.js` na mesto po težini, sa funkcijom `draw(g, r)`. Crtaš običnim canvas komandama, a sprite se sam pikselizuje: svede se na paletu i dobije crni obris.
-Za više boja dodaj `variants: ['#...', '#...']`, pa `draw(g, r, boja)`.
+Dodaj unos u `src/data/junk.js` na mesto po težini, sa pixel mrežom u `art` (oko `r` piksela širine). `mirror: true` znači da crtaš samo levu polovinu.
+Za više boja dodaj `variants: ['r', 'b']` i napiši `art` kao funkciju koja od slova boje pravi redove (pogledaj `carArt`). Bela verzija za blic se pravi sama.
 
 ### Nov zvuk
 Dodaj funkciju u `src/data/sounds.js` i pozovi je sa `SFX.ime()`.
@@ -103,10 +104,10 @@ Dodaj funkciju u `src/data/sounds.js` i pozovi je sa `SFX.ime()`.
 Dodaj red u `DEBUG_KEYS` u `src/debug/debug.js`. Panel se sam ažurira.
 
 ### Balans i izgled
-Sve je u `src/config.js`: brzina, domet magneta, nosivost, ispaljivanje, talasi, kamera, a tu su i `RETRO` (veličina piksela, jačina CRT linija) i `MUSIC` (note i tempo bas ritma).
+Sve je u `src/config.js`: brzina, domet magneta, nosivost, ispaljivanje, talasi, kamera, a tu su i `RETRO` (koliko piksela ima ekran, svetskih jedinica po pikselu, jačina CRT linija) i `MUSIC` (note i tempo bas ritma).
 
 ### Nova boja
-Dodaj slovo u `PAL` u `src/data/palette.js`. Odmah je dostupna u pixel mrežama, a otpad se automatski svodi i na nju.
+Dodaj slovo u `PAL` u `src/data/palette.js`. Odmah je dostupna u svim pixel mrežama.
 
 ## Kako stanje radi
 

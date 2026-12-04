@@ -1,4 +1,4 @@
-// CRT efekat preko celog ekrana: linije skeniranja, tamne ivice, blago treperenje. Uključi/isključi sa V.
+// CRT efekat preko celog ekrana: jedna linija skeniranja po pikselu igre, tamne ivice, blago treperenje. V uključuje/isključuje.
 import { app, view } from '../core/state.js';
 import { RETRO } from '../config.js';
 import { canvas } from './pixel.js';
@@ -10,17 +10,17 @@ function scanlines(ctx, period) {
   if (key !== patternKey) {
     const c = canvas(1, period), g = c.getContext('2d');
     g.fillStyle = 'rgba(0,0,0,' + RETRO.scanline + ')';
-    g.fillRect(0, period - Math.max(1, Math.round(period / 3)), 1, Math.max(1, Math.round(period / 3)));
+    const t = period < 3 ? 1 : Math.max(1, Math.round(period / 3));
+    g.fillRect(0, period - t, 1, t);
     pattern = ctx.createPattern(c, 'repeat'); patternKey = key;
   }
   return pattern;
 }
 
 export function drawCrt(ctx, PX) {
-  const { cv, DPR } = view, w = cv.width, h = cv.height;
+  const { cv } = view, w = cv.width, h = cv.height;
   if (app.crt) {
-    ctx.fillStyle = scanlines(ctx, Math.max(2, Math.round(PX * DPR)));
-    ctx.fillRect(0, 0, w, h);
+    if (PX >= 2) { ctx.fillStyle = scanlines(ctx, PX); ctx.fillRect(0, 0, w, h); }
     ctx.fillStyle = 'rgba(255,255,255,' + (Math.random() * .012) + ')';
     ctx.fillRect(0, 0, w, h);
   }

@@ -4,7 +4,8 @@ import { PLAYER } from '../config.js';
 
 export const app = { mode: 'menu', debug: false, hitboxes: false, timeScale: 1, muted: false, crt: true }; // mode: menu | play | pick | pause | over
 export const view = { cv: null, ctx: null, W: 0, H: 0, DPR: 1 };
-export const cam = { x: 0, y: 0, z: 1 };
+// ppu: CSS piksela po svetskoj jedinici, sx/sy: centar kamere na ekranu, viewW/H: koliko sveta se vidi (računa gfx/render.js)
+export const cam = { x: 0, y: 0, z: 1, ppu: 1, sx: 0, sy: 0, viewW: 640, viewH: 360 };
 export const input = { keys: {}, mx: 0, my: 0, fire: 0 };
 
 export const G = {};      // stanje partije (talas, ubistva, gomila...)

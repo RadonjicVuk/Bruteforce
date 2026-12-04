@@ -1,33 +1,28 @@
-// MAGNETKO-16: ograničena paleta. Sve slike se svode na ove boje.
-// Slovo = boja u pixel mrežama (data/enemies.js, data/player.js). '.' je providno.
+// ARKADA-16: tvrda paleta automata s početka 80-ih. Crna pozadina, jarke boje, bez obrisa.
+// Slovo = boja u pixel mrežama (data/junk.js, data/enemies.js, data/player.js). '.' je providno.
 export const PAL = {
-  k: '#0d0e17', // crna, obris
-  d: '#373e52', // tamni čelik
-  S: '#6b7590', // čelik
-  s: '#c2c9d6', // svetli čelik
-  w: '#f4f1e8', // bela
-  R: '#8e1f24', // tamno crvena
-  r: '#e8403a', // crvena
-  o: '#f58a2c', // narandžasta
-  y: '#ffd23f', // žuta
-  N: '#5b2a1c', // tamna rđa
-  n: '#a9552d', // rđa
-  G: '#2f6b3b', // tamno zelena
-  g: '#7ac74f', // zelena
-  B: '#3a5fd6', // plava
-  b: '#46d9f0', // cijan
-  p: '#c25aa0', // ljubičasta
+  k: '#000000', // crna (na crnoj pozadini = rupa)
+  w: '#ffffff', // bela
+  s: '#b8b8c8', // svetli čelik
+  S: '#6c6c80', // čelik
+  d: '#30304a', // tamni čelik
+  r: '#ff2c2c', // crvena
+  R: '#a01818', // tamno crvena
+  o: '#ff8a1c', // narandžasta
+  y: '#ffe02c', // žuta
+  g: '#3cf04a', // zelena
+  G: '#18902c', // tamno zelena
+  b: '#2cf0ff', // cijan
+  B: '#2c5cff', // plava
+  p: '#ff3cf0', // ljubičasta
+  n: '#c8641c', // rđa
+  N: '#7a3a10', // tamna rđa
 };
 
-// Boje na koje se svode automatski pikselizovani sprajtovi (otpad).
-export const QUANT = Object.values(PAL);
-
-// Boje sveta koje nisu u paleti slika (tlo, mrak).
+// Boje tla (van palete sprajtova).
 export const WORLD_COLORS = {
-  outside: '#07080d',
-  inside: '#141725',
-  dots: '#262b40',
-  stripe: '#3a3420',
-  oil: '#10121d',
-  track: '#191b28',
+  outside: '#000000',
+  inside: '#05060d',
+  dots: '#1c1e30',
+  debris: '#14162a',
 };

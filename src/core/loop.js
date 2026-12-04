@@ -1,5 +1,5 @@
 // Glavna petlja: vreme, hit-stop, kamera, crtanje.
-import { app, view, cam, G, P, input } from './state.js';
+import { app, cam, G, P, input } from './state.js';
 import { CAMERA } from '../config.js';
 import { clamp } from '../util/math.js';
 import { update } from './game.js';
@@ -10,12 +10,10 @@ import { updateDebugPanel } from '../debug/debug.js';
 let last = performance.now(), fps = 60, fpsT = 0, fpsN = 0;
 
 function updateCamera(raw) {
-  const { W, H } = view;
-  const base = W < CAMERA.mobileWidth ? CAMERA.mobileZoom : 1;
-  const tz = base * clamp(CAMERA.zoomMax - G.pileR / CAMERA.zoomPileDiv, CAMERA.zoomMin, CAMERA.zoomMax);
+  const tz = clamp(CAMERA.zoomMax - G.pileR / CAMERA.zoomPileDiv, CAMERA.zoomMin, CAMERA.zoomMax);
   cam.z += (tz - cam.z) * (1 - Math.exp(-raw * CAMERA.zoomSpeed));
   const play = app.mode === 'play';
-  const lx = play ? (input.mx - W / 2) * CAMERA.lead / cam.z : 0, ly = play ? (input.my - H / 2) * CAMERA.lead / cam.z : 0;
+  const lx = play ? (input.mx - cam.sx) * CAMERA.lead / cam.ppu : 0, ly = play ? (input.my - cam.sy) * CAMERA.lead / cam.ppu : 0;
   const kc = 1 - Math.exp(-raw * CAMERA.follow);
   cam.x += (P.x + lx - cam.x) * kc;
   cam.y += (P.y + ly - cam.y) * kc;

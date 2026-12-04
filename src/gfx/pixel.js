@@ -1,38 +1,10 @@
-// Alati za pixel art: mreže u sliku, svođenje na paletu, obris, crtanje kockicama u baferu.
-import { PAL, QUANT } from '../data/palette.js';
+// Alati za pixel art: mreže u sliku, bela/otrovna verzija, crtanje kockicama u baferu.
+import { PAL } from '../data/palette.js';
 import { TAU } from '../util/math.js';
-
-export const FONT = '"Press Start 2P"';
 
 export function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 
 const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-const QRGB = QUANT.map(hex);
-function nearest(r, g, b) {
-  let best = QRGB[0], bd = Infinity;
-  for (const c of QRGB) { const d = (c[0] - r) ** 2 * .3 + (c[1] - g) ** 2 * .59 + (c[2] - b) ** 2 * .11; if (d < bd) { bd = d; best = c; } }
-  return best;
-}
-
-// Vektorski crtež → pravi pixel art: tvrde ivice, boje iz palete, obris od 1 piksela.
-export function pixelize(c, outline = true) {
-  const g = c.getContext('2d'), w = c.width, h = c.height, im = g.getImageData(0, 0, w, h), d = im.data, solid = new Uint8Array(w * h);
-  for (let i = 0; i < w * h; i++) {
-    if (d[i * 4 + 3] < 100) { d[i * 4 + 3] = 0; continue; }
-    const q = nearest(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]);
-    d[i * 4] = q[0]; d[i * 4 + 1] = q[1]; d[i * 4 + 2] = q[2]; d[i * 4 + 3] = 255; solid[i] = 1;
-  }
-  if (outline) {
-    const k = hex(PAL.k);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const i = y * w + x;
-      if (solid[i]) continue;
-      if ((x > 0 && solid[i - 1]) || (x < w - 1 && solid[i + 1]) || (y > 0 && solid[i - w]) || (y < h - 1 && solid[i + w])) { d[i * 4] = k[0]; d[i * 4 + 1] = k[1]; d[i * 4 + 2] = k[2]; d[i * 4 + 3] = 255; }
-    }
-  }
-  g.putImageData(im, 0, 0);
-  return c;
-}
 
 // Polovina reda + ogledalo: "..kn" → "..knk.." (srednja kolona se ne ponavlja).
 export const mirrorRows = rows => rows.map(r => r + [...r.slice(0, -1)].reverse().join(''));
@@ -52,15 +24,15 @@ function recolor(src, fn) {
   return c;
 }
 export const whiteOf = c => recolor(c, () => [255, 255, 255]);
-export const poisonOf = c => recolor(c, (r, g, b) => { const l = (r * .3 + g * .59 + b * .11) / 255; return l < .15 ? hex(PAL.k) : l < .4 ? hex(PAL.G) : l < .7 ? hex(PAL.g) : [200, 245, 140]; });
+export const poisonOf = c => recolor(c, (r, g, b) => { const l = (r * .3 + g * .59 + b * .11) / 255; return l < .1 ? [0, 0, 0] : l < .45 ? hex(PAL.G) : hex(PAL.g); });
 
 // --- crtanje u baferu niske rezolucije (koordinate su pikseli bafera) ---
 export function prect(b, x, y, w, h, c) { b.fillStyle = c; b.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); }
 
-// Isprekidan krug od kockica; gap = razmak tačaka u pikselima.
+// Isprekidan krug od tačaka; gap = razmak tačaka u pikselima.
 export function pring(b, cx, cy, R, c, gap = 2, phase = 0) {
   if (R < 1) return;
-  const n = Math.max(8, Math.round(TAU * R / gap));
+  const n = Math.max(6, Math.round(TAU * R / gap));
   b.fillStyle = c;
   for (let i = 0; i < n; i++) { const a = i / n * TAU + phase; b.fillRect(Math.round(cx + Math.cos(a) * R), Math.round(cy + Math.sin(a) * R), 1, 1); }
 }
@@ -69,13 +41,4 @@ export function pline(b, x0, y0, x1, y1, c) {
   const dx = x1 - x0, dy = y1 - y0, n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy))));
   b.fillStyle = c;
   for (let i = 0; i <= n; i++) { const t = i / n; b.fillRect(Math.round(x0 + dx * t), Math.round(y0 + dy * t), 1, 1); }
-}
-
-// Pixel tekst sa tvrdim crnim obrisom. size treba da bude 8, 16 ili 24.
-export function ptext(b, txt, x, y, c, size = 8, align = 'center') {
-  b.font = size + 'px ' + FONT; b.textAlign = align; b.textBaseline = 'top';
-  x = Math.round(x); y = Math.round(y);
-  b.fillStyle = PAL.k;
-  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]]) b.fillText(txt, x + dx, y + dy);
-  b.fillStyle = c; b.fillText(txt, x, y);
 }

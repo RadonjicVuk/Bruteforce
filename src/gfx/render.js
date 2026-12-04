@@ -1,32 +1,43 @@
-// Crta svet u mali bafer (1 piksel bafera = RETRO.pixel piksela ekrana), pa ga uveća bez zamućenja.
+// Crta svet u mali bafer (~320x180 piksela igre), pa ga uvećava CELIM brojem, bez zamućenja i polu-piksela.
 // Slojevi: tlo → polje magneta → otpad → neprijatelji → gomila i igrač → efekti → HUD → CRT.
 import { app, view, cam, G, P, S, junk, pile, enemies, bullets, parts, texts, bolts } from '../core/state.js';
 import { CAMERA, RETRO } from '../config.js';
 import { PAL } from '../data/palette.js';
 import { rnd } from '../util/math.js';
-import { canvas, prect, pring, pline, ptext } from './pixel.js';
+import { canvas, prect, pring, pline } from './pixel.js';
+import { btext } from './font.js';
 import { drawGround } from './ground.js';
 import { drawItem, drawEnemy, drawPlayer } from './entities.js';
 import { drawHud } from './hud.js';
 import { drawCrt } from './crt.js';
 
 const buf = canvas(1, 1), b = buf.getContext('2d');
-const V = { Z: 1, ox: 0, oy: 0, bw: 1, bh: 1 };
+const V = { Z: 1, ox: 0, oy: 0, bw: 1, bh: 1, ss: 1, PX: 1 };
 const toB = (x, y) => [Math.round(x * V.Z + V.ox), Math.round(y * V.Z + V.oy)];
 
-export function render() {
-  const { ctx, W, H, DPR } = view, PX = W < CAMERA.mobileWidth ? RETRO.pixelMobile : RETRO.pixel;
-  const bw = Math.ceil(W / PX), bh = Math.ceil(H / PX);
+// Veličina bafera i uvećanje: kraća strana ekrana ima ~RETRO.rows piksela igre.
+function layout() {
+  const { cv, DPR } = view, PX = Math.max(1, Math.floor(Math.min(cv.width, cv.height) / RETRO.rows));
+  const bw = Math.ceil(cv.width / PX), bh = Math.ceil(cv.height / PX);
   if (buf.width !== bw || buf.height !== bh) { buf.width = bw; buf.height = bh; }
-  b.imageSmoothingEnabled = false;
-  const Z = cam.z / PX, tr = G.tr * G.tr, sh = tr * CAMERA.shake / PX;
-  Object.assign(V, { Z, bw, bh,
-    ox: Math.round(bw / 2 - cam.x * Z + (Math.random() * 2 - 1) * sh),
-    oy: Math.round(bh / 2 - cam.y * Z + (Math.random() * 2 - 1) * sh) });
+  const Z = cam.z / RETRO.unitsPerPx;
+  Object.assign(V, { PX, bw, bh, Z, ss: cam.z >= RETRO.halfBelow ? 1 : .5 });
+  // kamera zna koliko CSS piksela je jedna svetska jedinica (za miš) i koliko sveta se vidi
+  cam.ppu = Z * PX / DPR; cam.sx = (bw >> 1) * PX / DPR; cam.sy = (bh >> 1) * PX / DPR;
+  cam.viewW = bw / Z; cam.viewH = bh / Z;
+}
+
+export function render() {
+  const { ctx, cv } = view;
+  layout();
+  const { bw, bh, Z } = V, sh = Math.round(G.tr * G.tr * CAMERA.shake);
+  V.ox = (bw >> 1) - Math.round(cam.x * Z) + (sh ? Math.round(rnd(-sh, sh)) : 0);
+  V.oy = (bh >> 1) - Math.round(cam.y * Z) + (sh ? Math.round(rnd(-sh, sh)) : 0);
   const vis = (x, y, r) => { const sx = x * Z + V.ox, sy = y * Z + V.oy, m = r * Z + 8; return sx > -m && sx < bw + m && sy > -m && sy < bh + m; };
   const playing = app.mode !== 'menu';
 
   b.setTransform(1, 0, 0, 1, 0, 0);
+  b.imageSmoothingEnabled = false;
   drawGround(b, V, vis);
   if (playing) drawField();
   drawLooseJunk(vis);
@@ -37,25 +48,26 @@ export function render() {
   b.setTransform(1, 0, 0, 1, 0, 0);
   drawEffects();
   if (app.hitboxes) drawHitboxes();
-  if (G.hurtF > 0) { b.fillStyle = 'rgba(232,64,58,' + G.hurtF * .45 + ')'; b.fillRect(0, 0, bw, bh); }
+  if (G.hurtF > 0) { const t = Math.ceil(G.hurtF * 6); prect(b, 0, 0, bw, t, PAL.r); prect(b, 0, bh - t, bw, t, PAL.r); prect(b, 0, 0, t, bh, PAL.r); prect(b, bw - t, 0, t, bh, PAL.r); }
   if (playing) drawHud(b, bw, bh);
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(buf, 0, 0, bw * PX * DPR, bh * PX * DPR);
-  drawCrt(ctx, PX);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(buf, 0, 0, bw * V.PX, bh * V.PX);
+  drawCrt(ctx, V.PX);
 }
 
 // Polje magneta: tačkasti prstenovi koji putuju ka igraču i "mravlje" linije do komada koje vuče.
 function drawField() {
   const [px, py] = toB(P.x, P.y), R0 = G.pileR * V.Z, R2 = (G.pileR + S.range) * V.Z;
-  for (let i = 0; i < 3; i++) { const f = 1 - ((G.t * .55 + i / 3) % 1); pring(b, px, py, R0 + (R2 - R0) * f, 'rgba(70,217,240,' + (.25 * (1 - f) + .06) + ')', 4, G.t * .3); }
-  b.fillStyle = 'rgba(70,217,240,.5)';
-  const off = (G.t * 40) % 6;
+  for (let i = 0; i < 3; i++) { const f = 1 - ((G.t * .55 + i / 3) % 1); pring(b, px, py, R0 + (R2 - R0) * f, f > .66 ? PAL.d : PAL.B, 5, G.t * .3); }
+  b.fillStyle = PAL.B;
+  const off = Math.floor(G.t * 20) % 4;
   for (const it of junk) {
     if (it.st !== 0 || it.hv !== 1) continue;
     const [x, y] = toB(it.x, it.y), dx = px - x, dy = py - y, L = Math.hypot(dx, dy);
-    for (let s = off; s < L; s += 6) b.fillRect(Math.round(x + dx * s / L), Math.round(y + dy * s / L), 1, 1);
+    for (let s = off; s < L; s += 4) b.fillRect(Math.round(x + dx * s / L), Math.round(y + dy * s / L), 1, 1);
   }
 }
 
@@ -64,26 +76,25 @@ function drawLooseJunk(vis) {
     if (it.st === 1 || !vis(it.x, it.y, it.r * 2)) continue;
     const [x, y] = toB(it.x, it.y);
     b.setTransform(1, 0, 0, 1, 0, 0);
-    if (it.st === 0 && it.hv === 2) pring(b, x, y, (it.r + 6) * V.Z, PAL.r, 3, G.t); // preteško
-    if (it.st === 2) { b.fillStyle = 'rgba(255,210,63,.55)'; for (let k = 1; k < 4; k++) b.fillRect(Math.round(x - it.vx * .012 * k * V.Z), Math.round(y - it.vy * .012 * k * V.Z), 2, 2); }
-    drawItem(b, it, V, it.st !== 2);
+    if (it.st === 0 && it.hv === 2 && Math.floor(G.t * 4) % 2) pring(b, x, y, (it.r + 5) * V.Z, PAL.R, 3); // preteško
+    if (it.st === 2) { b.fillStyle = PAL.o; for (let k = 1; k < 4; k++) b.fillRect(Math.round(x - it.vx * .012 * k * V.Z), Math.round(y - it.vy * .012 * k * V.Z), 1, 1); }
+    drawItem(b, it, V);
   }
 }
 
 function drawBullets() {
   for (const bl of bullets) {
-    const [x, y] = toB(bl.x, bl.y), s = Math.max(2, Math.round(6 * V.Z));
-    prect(b, x - s / 2 - 1, y - s / 2 - 1, s + 2, s + 2, PAL.k);
-    prect(b, x - s / 2, y - s / 2, s, s, PAL.g);
-    prect(b, x - s / 2, y - s / 2, s / 3, s / 3, '#c8f58c');
+    const [x, y] = toB(bl.x, bl.y), f = Math.floor(G.t * 10) % 2;
+    prect(b, x - 1, y - 1, 3, 3, f ? PAL.g : PAL.G);
+    prect(b, x, y, 1, 1, PAL.w);
   }
 }
 
 function drawPileAndPlayer() {
   const [px, py] = toB(P.x, P.y);
   b.setTransform(1, 0, 0, 1, 0, 0);
-  pring(b, px, py, (G.pileR + 5) * V.Z, 'rgba(70,217,240,.35)', 3, -G.spin);
-  for (const it of pile) drawItem(b, it, V, true);
+  pring(b, px, py, (G.pileR + 5) * V.Z, PAL.d, 4, -G.spin);
+  for (const it of pile) drawItem(b, it, V);
   b.setTransform(1, 0, 0, 1, 0, 0);
   drawPlayer(b, V);
 }
@@ -98,24 +109,23 @@ function zigzag(x0, y0, x1, y1, n, amp, col) {
 
 function drawEffects() {
   for (const bo of bolts) {
-    const [ax, ay] = toB(bo.a.x, bo.a.y), [bx, by] = toB(bo.b.x, bo.b.y), amp = 14 * V.Z;
-    zigzag(ax + 1, ay, bx + 1, by, 7, amp, PAL.b);
-    zigzag(ax, ay, bx, by, 7, amp, PAL.w);
+    const [ax, ay] = toB(bo.a.x, bo.a.y), [bx, by] = toB(bo.b.x, bo.b.y), amp = 10 * V.Z;
+    zigzag(ax, ay, bx, by, 6, amp, Math.floor(G.t * 30) % 2 ? PAL.b : PAL.w);
   }
-  for (const e of enemies) if (e.zap > 0) { const [ex, ey] = toB(e.x, e.y), [px, py] = toB(P.x, P.y); zigzag(ex, ey, px, py, 6, 12 * V.Z, PAL.b); }
+  for (const e of enemies) if (e.zap > 0) { const [ex, ey] = toB(e.x, e.y), [px, py] = toB(P.x, P.y); zigzag(ex, ey, px, py, 5, 8 * V.Z, PAL.b); }
   for (const p of parts) {
     const a = p.l / p.ml;
-    if (Math.random() > a + .3) continue; // gašenje "treperenjem" umesto providnosti
+    if (Math.random() > a + .3) continue; // gašenje treperenjem, bez providnosti
     const [x, y] = toB(p.x, p.y);
-    if (p.k === 0) { const s = Math.max(1, Math.round(p.s * V.Z)); prect(b, x, y, s, s, p.c); prect(b, x - p.vx * .025 * V.Z, y - p.vy * .025 * V.Z, 1, 1, p.c); }
-    else if (p.k === 1) { const s = Math.max(1, Math.round(p.s * V.Z)); prect(b, x - s / 2, y - s / 2, s, s, p.c); }
-    else if (p.k === 2) pring(b, x, y, (p.s * (1 - a * a) + 4) * V.Z, p.c, 2);
-    else { const s = Math.max(1, Math.round(p.s * (2 - a) * V.Z)); prect(b, x - s / 2, y - s / 2, s, s, p.c); }
+    if (p.k === 0) { prect(b, x, y, 1, 1, p.c); if (a > .5) prect(b, x - p.vx * .02 * V.Z, y - p.vy * .02 * V.Z, 1, 1, p.c); }
+    else if (p.k === 1) { const s = p.s * V.Z > 1.5 ? 2 : 1; prect(b, x, y, s, s, p.c); }
+    else if (p.k === 2) pring(b, x, y, (p.s * (1 - a * a) + 4) * V.Z, p.c, 3);
+    else { const s = Math.min(3, Math.max(1, Math.round(p.s * (2 - a) * V.Z * .5))); prect(b, x - (s >> 1), y - (s >> 1), s, s, a > .5 ? p.c : PAL.d); }
   }
   for (const t of texts) {
     if (t.l < .25 && Math.floor(t.l * 24) % 2) continue;
     const [x, y] = toB(t.x, t.y);
-    ptext(b, t.txt, x, y - 4, t.c, t.s >= 20 ? 16 : 8);
+    btext(b, t.txt, x, y - 3, t.c, t.s >= 20 ? 2 : 1, 'center');
   }
 }
 

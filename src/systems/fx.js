@@ -8,16 +8,16 @@ export function part(x, y, vx, vy, l, c, s, k) {
   parts.push({ x, y, vx, vy, l, ml: l, c, s, k });
 }
 export function sparks(x, y, n, sp, c) {
-  for (let i = 0; i < n; i++) { const a = rnd(0, TAU), v = rnd(.3, 1) * sp; part(x, y, Math.cos(a) * v, Math.sin(a) * v, rnd(.15, .4), c || '#ffd23f', rnd(1, 2.2), 0); }
+  for (let i = 0; i < n; i++) { const a = rnd(0, TAU), v = rnd(.3, 1) * sp; part(x, y, Math.cos(a) * v, Math.sin(a) * v, rnd(.15, .4), c || '#ffe02c', rnd(1, 2.2), 0); }
 }
-export const ring = (x, y, R, c, l) => part(x, y, 0, 0, l || .35, c || '#f4f1e8', R, 2);
+export const ring = (x, y, R, c, l) => part(x, y, 0, 0, l || .35, c || '#ffffff', R, 2);
 export function ftext(x, y, txt, c, s) {
   if (texts.length > 60) texts.shift();
   texts.push({ x, y, txt, c, s: s || 16, l: .7 });
 }
 export const shake = v => { G.tr = Math.min(1, G.tr + v); };
 export const hitstop = t => { G.hs = Math.max(G.hs, t); };
-export const banner = (txt, t, col) => { G.ban = { txt, t, ml: t, col: col || '#f2c230' }; };
+export const banner = (txt, t, col) => { G.ban = { txt, t, ml: t, col: col || '#ffe02c' }; };
 
 export function updateFx(dt) {
   for (const p of parts) {

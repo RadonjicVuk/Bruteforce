@@ -72,20 +72,18 @@ export const CAMERA = {
   follow: 7,
   zoomSpeed: 2.5,
   lead: 0.12,
-  mobileWidth: 760,
-  mobileZoom: 0.78,
-  zoomMax: 1.12,
-  zoomMin: 0.48,
-  zoomPileDiv: 620,
-  shake: 22,
+  zoomMax: 1,        // 1 = sprajtovi u punoj veličini
+  zoomMin: 0.5,
+  zoomPileDiv: 500,  // što veće, to se kamera manje odmiče kad gomila raste
+  shake: 6,          // u pikselima igre
   shakeDecay: 1.7,
 };
 
-// Retro izgled.
+// Arkadni izgled: igra se crta u malom baferu (~320x180) i uvećava celim brojem.
 export const RETRO = {
-  pixel: 2,          // koliko piksela ekrana je jedan piksel igre
-  pixelMobile: 2,
-  artPx: 2,          // koliko svetskih jedinica je jedan piksel sprajta otpada
+  rows: 180,         // koliko piksela igre ima kraća strana ekrana
+  unitsPerPx: 2,     // svetskih jedinica po pikselu igre kad je zoom 1
+  halfBelow: 0.75,   // ispod ovog zooma sprajtovi se crtaju u pola veličine
   scanline: 0.22,    // jačina CRT linija (V uključuje/isključuje)
 };
 
