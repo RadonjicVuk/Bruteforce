@@ -1,108 +1,81 @@
-// Vrste neprijatelja. Nov neprijatelj = nov unos ovde, ništa drugo ne treba menjati.
-//   r: veličina  hp: zdravlje  s: brzina  d: šteta igraču  bite: koliko obija komad gomile
-//   drop: koliko otpada ispušta   c, c2: boje za čestice kad pogine
-//   spawn: { from: prvi talas, weight: w => težina u talasu w }  (bez spawn = ne dolazi sam)
-//   sprite: pixel mreža u stilu automata s početka 80-ih (slova iz data/palette.js, '.' providno)
-//     scale: koliko piksela igre je jedan piksel mreže (1 = 2 svetske jedinice)
-//     mirror: redovi su leva polovina + srednja kolona (default true)
-//     rows: frejm A   alt: zamena za poslednje redove u frejmu B (koraci, kao kod svemirskih osvajača)
-//   role: (opciono) uloga iz data/sheets.js; ako postoji PNG za tu ulogu, crta se iz sheeta umesto iz `sprite`
-//   Opcione oznake: bar (traka zdravlja), boss
-//   Opcione kuke (dobijaju v = { b, e, cx, cy, sc, ss, Z }, crtaju se u pikselima bafera):
-//     behavior(e, dt, info)  info = { d, nx, ny, tx, ty }; promeni info.tx/ty da skreneš kretanje
-//     drawBack(v) ispod sprajta   drawMid(v) preko sprajta   drawFront(v) preko očiju
+// Star Wars roster: only the eight supplied enemy characters can spawn.
 import { G, P, pile, bullets } from '../core/state.js';
-import { rnd, TAU } from '../util/math.js';
+import { rnd } from '../util/math.js';
 import { SFX } from './sounds.js';
 import { PAL } from './palette.js';
 import { part, ring, shake } from '../systems/fx.js';
-import { detach, knockOff } from '../systems/pile.js';
+import { knockOff } from '../systems/pile.js';
 import { spawnEnemy } from '../systems/enemies.js';
-import { pring } from '../gfx/pixel.js';
+import { SHEETS } from './sheets.js';
 
+export function playAction(e, name = 'attack') {
+  if (e.at > 0 || e.hitT > 0) return false;
+  const a = SHEETS[e.t.role].anims[name];
+  if (!a) return false;
+  e.action = name; e.at = a.frames / a.fps; e.actionT = 0;
+  return true;
+}
+function shoot(e, i, speed, color, damage, spread = 0) {
+  const a = Math.atan2(i.ny,i.nx) + spread, nx = Math.cos(a), ny = Math.sin(a);
+  bullets.push({ x: e.x + nx * e.r * .7, y: e.y + ny * e.r * .7, vx: nx * speed, vy: ny * speed, l: 3, color, damage });
+  part(e.x + nx * e.r, e.y + ny * e.r, nx * 70, ny * 70, .18, color, 3, 3);
+}
+function ranged({range, cooldown, speed=270, color=PAL.r, damage=8, action='attack', count=1}) {
+  return (e,dt,i) => {
+    const R = range + Math.min(G.pileR*.35,100);
+    if (i.d < R*.65) { i.tx = -i.nx*e.sp*.45; i.ty = -i.ny*e.sp*.45; }
+    else if (i.d < R*.92) { i.tx = 0; i.ty = 0; }
+    if (e.at > 0) { i.tx *= .15; i.ty *= .15; }
+    e.cd -= dt;
+    if (e.cd <= 0 && i.d < R && playAction(e,action)) {
+      e.cd = rnd(cooldown*.85,cooldown*1.2);
+      for(let n=0;n<count;n++) shoot(e,i,speed,color,damage,(n-(count-1)/2)*.13);
+    }
+  };
+}
 export const ENEMIES = {
-  // Dron: osnovni neprijatelj, okrugao robot sa crvenim okom i mlaznikom.
-  grunt: { role: 'enemy_basic', r: 14, hp: 28, s: 88, d: 10, bite: 1, c: PAL.s, c2: PAL.r, drop: 1,
-    spawn: { from: 1, weight: () => 10 },
-    sprite: { scale: 1,
-      rows: ['ss.....', 'sss..SS', '.s.SSss', '..SSsss', '.SSsrrr', '.SSsrwr', '..SSsss', '...SSSS', '......o'],
-      alt: ['...SSSS', '......y'] } },
-
-  // Izviđač: mali brzi robot-pauk.
-  runner: { r: 10, hp: 14, s: 158, d: 7, bite: 1, c: PAL.y, c2: PAL.o, drop: 1,
-    spawn: { from: 2, weight: w => 3 + w },
-    sprite: { scale: 1,
-      rows: ['....y', '..yyy', '.yyyy', 'yyyyr', 'y.yyy', '..y.y', '.y...'],
-      alt: ['..y.y', '..y..'] } },
-
-  // Teški mek: hodajući oklopni robot, spor i tvrd, obija po 3 komada sa gomile.
-  brute: { role: 'miniboss', r: 27, hp: 170, s: 52, d: 22, bite: 3, c: PAL.S, c2: PAL.d, drop: 4, bar: 1,
-    spawn: { from: 3, weight: w => 1 + w * .4 },
-    sprite: { scale: 1,
-      rows: ['......SSSSS', '....SSsssss', '...Ssssssss', '..Sssrrrrrr', '..SssRRRRRR', '...Ssssssss', 'oSSSSSSSSSS', 'SsssSdddddd',
-        'SsssSdSSSSS', 'SsssSdSssss', 'SSSSSdSssss', '.Sss.dddddd', '....SSSSSSS', '....Sss....', '...SSss....', '...SSSS....', '..SSSSS....'],
-      alt: ['...Sss.....', '...SSss....', '..SSSSS....'] } },
-
-  // Strelac: vojnik u zelenom oklopu sa narandžastim vizirom. Drži odstojanje i puca, pogodak u gomilu obija komad.
-  spitter: { role: 'enemy_assault', r: 15, hp: 38, s: 62, d: 8, bite: 1, c: PAL.g, c2: PAL.G, drop: 2, range: 340,
-    spawn: { from: 3, weight: w => 2 + w * .3 },
-    sprite: { scale: 1,
-      rows: ['...GGG', '..Gggg', '..Gooo', '...ggg', 'GGgggg', 'Gg.Ggg', 'g..ggg', '...g..', '...g..'],
-      alt: ['..g...', '....g.'] },
-    behavior(e, dt, i) {
-      const sp = e.sp, R = e.t.range;
-      if (i.d < R * .8) { i.tx = -i.ny * sp * .7 - i.nx * sp * .3; i.ty = i.nx * sp * .7 - i.ny * sp * .3; }
-      e.cd -= dt;
-      if (e.cd <= 0 && i.d < R + G.pileR) {
-        e.cd = rnd(1.8, 2.6);
-        bullets.push({ x: e.x, y: e.y, vx: i.nx * 270, vy: i.ny * 270, l: 3 }); e.at = .3;
-        part(e.x + i.nx * e.r, e.y + i.ny * e.r, i.nx * 80, i.ny * 80, .25, PAL.g, 4, 3);
-      }
-    } },
-
-  // Ometač: ljubičasti robot sa antenom, kida najbliže komade sa tvoje gomile.
-  demag: { r: 18, hp: 80, s: 74, d: 10, bite: 1, c: PAL.p, c2: PAL.b, drop: 3, bar: 1,
-    spawn: { from: 5, weight: w => 1 + w * .25 },
-    sprite: { scale: 1,
-      rows: ['......w', '......p', '...pppp', '..ppSSS', '.ppSbbb', '.ppSbwb', '.ppSbbb', '..ppSSS', '...pppp', '..p...p', '.p.....'],
-      alt: ['..p..p.', '...p...'] },
-    behavior(e, dt, i) {
-      e.cd -= dt;
-      if (e.cd > 0 || i.d >= 250 + G.pileR * .5 || !pile.length) return;
-      e.cd = 2.2;
-      const n = Math.min(pile.length, 3 + Math.floor(G.wave / 3));
-      const srt = pile.slice().sort((a, b) => ((a.x - e.x) ** 2 + (a.y - e.y) ** 2) - ((b.x - e.x) ** 2 + (b.y - e.y) ** 2));
-      for (let k = 0; k < n; k++) { const it = srt[k], dx = e.x - it.x, dy = e.y - it.y, dd = Math.hypot(dx, dy) || 1; detach(it, dx / dd * 420, dy / dd * 420, 1.4); }
-      e.zap = .3; e.at = .4; SFX.rip(); ring(e.x, e.y, 90, PAL.b, .3);
-    },
-    drawMid(v) { const e = v.e; if (e.cd < .6) pring(v.b, v.cx, v.cy, (e.r * 1.6 - e.cd * 20) * v.Z, PAL.b, 3, e.cd * 4); } },
-
-  // Bos: Gvozdeni kolos, ogromna glava ratne mašine. Udarni talas obija komade i doziva dronove. Dolazi na svaki WAVES.bossEvery talas.
-  boss: { role: 'boss', name: 'GVOZDENI KOLOS', r: 62, hp: 2600, s: 46, d: 35, bite: 4, c: PAL.s, c2: PAL.r, drop: 30, bar: 1, boss: 1,
-    sprite: { scale: 2,
-      rows: ['..........dddddd', '.......dddSSSSSS', '.....ddSSSSSSSSS', '....dSSSSSSSSSSS', '...dSSSSSSSSSSSS', '..dSSSSSSSSSSSSS',
-        '..dSSSSRRRRSSSSS', '.dSSSSRrrrrRSSSS', '.dSSSSRryyrRSSSS', '.dSSSSRryyrRSSSS', 'dSSSSSRrrrrRSSSS', 'dSSSSSSRRRRSSSSS', 'dSSSSSSSSSSSSSSS',
-        'dSssssssssssssss', 'dSsrsrsrsrsrsrsr', 'dSssssssssssssss', 'dSSSSSSSSSSSSSSS', 'dSSSSRRRRRRRRRRR', 'dSSSSRwRwRwRwRwR', 'dSSSSRRRRRRRRRRR',
-        'dSSSSSSSSSSSSSSS', '.dSSSSSSSSSSSSSS', '.ddSSSSSSSSSSSSS', '..ddSSSSSSSSSSSS', '...dddSSSSSSSSSS', '.....ddddddddddd', '........dddddddd'],
-      alt: ['.....ddddddddddd', '.......ddddddddd'] },
-    behavior(e, dt, i) {
-      e.cd -= dt;
-      if (e.cd > 0 || i.d >= 520) return;
-      e.cd = 5; e.at = .5; SFX.slam(); shake(.6);
-      ring(e.x, e.y, 320, PAL.o, .5); ring(e.x, e.y, 200, PAL.y, .35);
-      for (const it of pile.slice().sort(() => Math.random() - .5).slice(0, 12)) knockOff(it, P.x, P.y, 380);
-      if (i.d < 320) { P.vx += i.nx * 500; P.vy += i.ny * 500; }
-      for (let k = 0; k < 3; k++) spawnEnemy('grunt', e.x + rnd(-80, 80), e.y + rnd(-80, 80));
-    },
-    // Zupci burgije koji se vrte oko tela: kockice od 1-2 piksela.
-    drawBack(v) {
-      const { b, e, cx, cy } = v, k = v.ss;
-      for (let i = 0; i < 12; i++) {
-        const a = e.rot + i / 12 * TAU;
-        for (const [rad, size, col] of [[.9, 3, PAL.S], [1.04, 2, PAL.s], [1.16, 1, PAL.w]]) {
-          const s = Math.max(1, Math.round(size * k)), R = e.r * rad * v.Z;
-          b.fillStyle = col; b.fillRect(Math.round(cx + Math.cos(a) * R - s / 2), Math.round(cy + Math.sin(a) * R - s / 2), s, s);
+  battle: { role:'battle_droid', name:'B1 BATTLE DROID', r:16,hp:28,s:88,d:9,bite:1,drop:1,c:PAL.o,c2:PAL.y,spawn:{from:1,weight:()=>10},
+    behavior:ranged({range:230,cooldown:3.2,damage:5}) },
+  guard: { role:'neimoidian_guard',name:'NEIMOIDIAN GUARD',r:16,hp:36,s:142,d:9,bite:1,drop:1,c:PAL.y,c2:PAL.n,spawn:{from:2,weight:w=>3+w*.3},run:true, behavior(e,dt,i) { if (i.d < G.pileR+75) {i.tx*=.55; i.ty*=.55;} } },
+  super: { role:'super_battle_droid',name:'SUPER BATTLE DROID',r:20,hp:75,s:65,d:13,bite:2,drop:2,c:PAL.b,c2:PAL.S,spawn:{from:2,weight:w=>3+w*.35},
+    behavior:ranged({range:260,cooldown:2.9,damage:8,speed:280}) },
+  assault: { role:'assault_droid',name:'ASSAULT DROID',r:21,hp:95,s:82,d:16,bite:2,drop:3,c:PAL.r,c2:PAL.S,spawn:{from:3,weight:w=>2+w*.35},
+    behavior:ranged({range:290,cooldown:3.1,action:'shoot',damage:8}) },
+  destroyer: { role:'destroyer_droid',name:'DROIDEKA',r:22,hp:115,s:104,d:12,bite:2,drop:3,bar:1,c:PAL.r,c2:PAL.b,spawn:{from:3,weight:w=>2+w*.22},
+    behavior(e,dt,i) {
+      const R=285+Math.min(G.pileR*.35,100), close=i.d<R;
+      e.cd-=dt;
+      if(close) {
+        i.tx=0;i.ty=0;
+        if(!e.deployed && playAction(e,'deploy')) e.deployed=true;
+        if(e.deployed && e.cd<=0 && e.at<=0) {
+          if(e.shieldNext) { playAction(e,'shield'); e.shieldNext=false; e.cd=.8; }
+          else if(playAction(e,'attack')) { e.shieldNext=true;e.cd=2.0; shoot(e,i,310,PAL.r,7,-.06);shoot(e,i,310,PAL.r,7,.06); }
         }
+      } else if(e.at<=0) e.deployed=false;
+    } },
+  vulture: { role:'vulture_droid',name:'VULTURE DROID',r:25,hp:120,s:118,d:15,bite:2,drop:4,c:PAL.o,c2:PAL.r,spawn:{from:4,weight:w=>2+w*.25},
+    behavior(e,dt,i) {
+      if(e.at<=0 && e.hitT<=0) e.flying=i.d>G.pileR+125;
+      e.cd-=dt;
+      if(e.flying && i.d<370+G.pileR*.4 && e.cd<=0 && playAction(e,'fly_attack')) { e.cd=2.7; shoot(e,i,330,PAL.r,9); }
+      if(!e.flying && i.d<G.pileR+e.r+26 && playAction(e,'attack')) { i.tx*=.5;i.ty*=.5; }
+    } },
+  magna: { role:'magnaguard',name:'MAGNAGUARD',r:29,hp:180,s:66,d:23,bite:3,drop:5,bar:1,c:PAL.s,c2:PAL.r,spawn:{from:4,weight:w=>1+w*.3},
+    behavior(e,dt,i) {
+      e.cd-=dt;
+      if(e.cd<=0 && i.d<G.pileR+e.r+45 && playAction(e,'heavy')) { e.cd=3; ring(e.x,e.y,65,PAL.r,.25); }
+    } },
+  boss: { role:'hailfire_droid',name:'HAILFIRE DROID',r:62,hp:1800,s:46,d:35,bite:4,drop:30,bar:1,boss:1,c:PAL.o,c2:PAL.p,
+    behavior(e,dt,i) {
+      e.cd-=dt;
+      if(i.d<390+G.pileR*.25){i.tx=0;i.ty=0; if(e.moving && e.at<=0) playAction(e,'stop'); e.moving=false;}
+      else e.moving=true;
+      if(e.cd<=0 && i.d<520 && playAction(e,'attack')) {
+        e.cd=5; SFX.slam(); shake(.35); ring(e.x,e.y,180,PAL.o,.4);
+        for(let k=0;k<5;k++) shoot(e,i,235,PAL.p,12,(k-2)*.19);
+        for(const it of pile.slice().sort(()=>Math.random()-.5).slice(0,8)) if(i.d<320) knockOff(it,P.x,P.y,380);
+        for(let k=0;k<3;k++) spawnEnemy('battle',e.x+rnd(-80,80),e.y+rnd(-80,80));
       }
     } },
 };

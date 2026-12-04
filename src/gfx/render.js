@@ -1,7 +1,7 @@
 // Crta svet u mali bafer (~320x180 piksela igre), pa ga uvećava CELIM brojem, bez zamućenja i polu-piksela.
 // Slojevi: tlo → polje magneta → otpad → neprijatelji → gomila i igrač → efekti → HUD → CRT.
 import { app, view, cam, G, P, S, junk, pile, enemies, bullets, parts, texts, bolts, corpses } from '../core/state.js';
-import { CAMERA, RETRO } from '../config.js';
+import { CAMERA, RETRO, JUNK } from '../config.js';
 import { PAL } from '../data/palette.js';
 import { rnd } from '../util/math.js';
 import { canvas, prect, pring, pline } from './pixel.js';
@@ -44,7 +44,7 @@ export function render() {
   b.setTransform(1, 0, 0, 1, 0, 0);
   drawBullets();
   for (const c of corpses) drawCorpse(b, c, V);
-  for (const e of enemies) if (vis(e.x, e.y, e.r * 1.5)) drawEnemy(b, e, V);
+  for (const e of enemies) if (vis(e.x, e.y, e.r * 2.5)) drawEnemy(b, e, V);
   if (playing || pile.length) drawPileAndPlayer();
   b.setTransform(1, 0, 0, 1, 0, 0);
   drawEffects();
@@ -80,6 +80,7 @@ function drawLooseJunk(vis) {
     b.setTransform(1, 0, 0, 1, 0, 0);
     if (it.st === 0 && it.hv === 2 && Math.floor(G.t * 4) % 2) pring(b, x, y, (it.r + 5) * V.Z, PAL.R, 3); // preteško
     if (it.st === 2) { b.fillStyle = PAL.o; for (let k = 1; k < 4; k++) b.fillRect(Math.round(x - it.vx * .012 * k * V.Z), Math.round(y - it.vy * .012 * k * V.Z), 1, 1); }
+    if(it.st===0 && it.life<JUNK.warnTime && Math.floor(G.t*8)%2) continue;
     drawItem(b, it, V);
   }
 }
@@ -87,7 +88,9 @@ function drawLooseJunk(vis) {
 function drawBullets() {
   for (const bl of bullets) {
     const [x, y] = toB(bl.x, bl.y), f = Math.floor(G.t * 10) % 2;
-    prect(b, x - 1, y - 1, 3, 3, f ? PAL.g : PAL.G);
+    const d=Math.hypot(bl.vx,bl.vy)||1, dx=bl.vx/d,dy=bl.vy/d;
+    pline(b,x-dx*5,y-dy*5,x,y,bl.color||PAL.r);
+    prect(b,x-1,y-1,3,3,bl.color||PAL.r);
     prect(b, x, y, 1, 1, PAL.w);
   }
 }

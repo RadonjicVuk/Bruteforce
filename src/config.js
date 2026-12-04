@@ -12,15 +12,17 @@ export const PLAYER = {
 };
 
 export const PILE = {
-  max: 320,          // maksimalno komada na gomili
+  max: 8,            // početna granica broja komada
+  slotsPerWave: 1,   // dodatni komad po završenom talasu
+  capPerWave: 6,     // dodatna nosivost po završenom talasu
   packing: 0.78,     // veće = gušća lopta
   spinSpeed: 2.4,
   spinMassDiv: 320,  // što veće, to manje masa usporava vrtnju
   follow: 16,        // koliko brzo komadi stižu na svoje mesto
   slowMassDiv: 220,  // koliko masa usporava kretanje
   minSlow: 0.36,
-  capBase: 4,        // nosivost = capBase + masa * capPerMass * pull
-  capPerMass: 0.32,
+  capBase: 32,       // početna ukupna masa
+  capPerLevel: 3,    // po nivou jače telekineze
   hitCooldown: 0.22, // koliko često jedan komad može da udari
 };
 
@@ -34,12 +36,22 @@ export const MAGNET = {
 };
 
 export const JUNK = {
-  max: 1100,
-  ambientEvery: 0.22,
-  ambientMaxLoose: 260,
-  ambientMin: 450,
-  ambientMax: 1100,
-  start: { loose: 320, carts: 26, cars: 14, starters: 16 },
+  max: 96,
+  // Veličine ambijentalnog otpada: faktor i relativna učestalost.
+  sizes: [{ pixels: 8, w: 25 }, { pixels: 12, w: 40 }, { pixels: 16, w: 25 }, { pixels: 21, w: 10 }],
+  giantPixels: 44, // tačno jedan početni kontejner; Anakin je visok oko 26 px
+  ambientEvery: 2.0, // jedan novi objekat na 2–3 s
+  ambientJitter: 1.0,
+  ambientMaxLoose: 14,
+  ambientMin: 160,
+  ambientMax: 360,
+  localRadius: 500,
+  ambientLife: 30,
+  debrisLife: 18,
+  farDistance: 850,
+  farLife: 4,
+  warnTime: 3,
+  start: { loose: 20, starters: 8 },
 };
 
 export const FIRE = {
