@@ -1,7 +1,7 @@
 // Otpad na zemlji i u letu: privlačenje magnetom, ispaljeni komadi, stvaranje novog otpada.
 import { G, P, S, junk, pile, enemies, prune } from '../core/state.js';
 import { WORLD, JUNK, MAGNET, FIRE } from '../config.js';
-import { JUNK_TYPES as JT } from '../data/junk.js';
+import { JUNK_TYPES as JT, junkIndex } from '../data/junk.js';
 import { rnd, ri, clamp, wpick, TAU } from '../util/math.js';
 import { attach, canAttach } from './pile.js';
 import { hurtE } from './combat.js';
@@ -78,7 +78,7 @@ function updateLoose(it, dt, R2) {
   const f = Math.exp(-dt * 4);
   it.vx *= f; it.vy *= f; it.x += it.vx * dt; it.y += it.vy * dt; it.a += it.va * dt; it.va *= f; it.hv = 0;
   [it.x,it.y]=inWorld(it.x,it.y,it.r);
-  if (it.pt > 0 || !G.hold) return; // otvoren dlan: telekineza ne vuče
+  if (it.pt > 0 || pile.length >= G.capN || !G.hold) return; // pun kapacitet ili ruka nije u pesnici: ne vuče
   const dx = P.x - it.x, dy = P.y - it.y, q = dx * dx + dy * dy, rng = it.fired && S.recall ? MAGNET.recallRange : R2;
   if (q >= rng * rng) return;
   if (!canAttach(it)) { it.hv = 2; return; } // preteško, crta se crveni krug

@@ -38,14 +38,14 @@ src/
     sheets.js         config sprite sheetova po ulozi (frejm, animacije, fps, skala, anchor)
 
   systems/            pravila igre
-    player.js         kretanje, nišan, okidanje
+    player.js         kretanje, okretanje (nišan = pravac kretanja), okidanje
     pile.js           raspored gomile, kačenje, otpadanje, ispaljivanje
     junk.js           privlačenje magnetom, leteći otpad, novi otpad
     enemies.js        kretanje, sudar sa gomilom, razdvajanje, projektili
     combat.js         šteta, smrt, povreda igrača, eksplozije, plen
     waves.js          talasi i prelaz na izbor nadogradnje
     upgrades.js       računa statistike i poziva kuke nadogradnji
-    gestures.js       pretvara ruku u pokrete, G.hold, nišan rukom
+    gestures.js       pretvara ruku u pokrete, G.hold
     fx.js             čestice, prstenovi, tekst, tresenje, natpisi
     music.js          bas ritam koji ubrzava sa brojem neprijatelja
 
