@@ -5,8 +5,8 @@
   "type": "module",
   "description": "MAGNETKO: ti si magnet, otpad je tvoj oklop i oru\u017eje. Gamejam prototip.",
   "scripts": {
-    "start": "node tools/serve.mjs",
+    "start": "node --env-file-if-exists=.env tools/serve.mjs",
     "sheets": "node tools/make-sheets.mjs",
-    "test": "node tests/objects.mjs"
+    "test": "node tests/objects.mjs && node tests/payments.mjs"
   }
 }

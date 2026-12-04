@@ -60,3 +60,9 @@ button:focus-visible { outline: 4px solid var(--b); outline-offset: 6px }
 .card:after { content: ""; position: absolute; left: 0; bottom: 0; height: 6px; width: calc(var(--fill, 0) * 100%); background: var(--y) }
 .card.held { box-shadow: 0 0 0 4px var(--y) }
 #pickHand { min-height: 1.2em; color: var(--b) }
+
+/* ekran kraja: revive i demo plaćanje */
+.row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center }
+.note { min-height: 1.4em; margin-top: 14px; color: var(--s); font-size: 14px }
+button:disabled { opacity: .5; cursor: wait }
+#payDemo { z-index: 50 }

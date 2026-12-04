@@ -4,6 +4,9 @@ import { HAND } from '../config.js';
 import { SFX } from '../data/sounds.js';
 import { rollChoices, applyUpgrade, level } from '../systems/upgrades.js';
 import { startWave } from '../systems/waves.js';
+import { REVIVE } from '../config.js';
+import { canRevive, revive } from '../systems/revive.js';
+import { buyRevive } from '../payments/index.js';
 
 const $ = id => document.getElementById(id);
 const SCREENS = ['menu', 'over', 'pick', 'pause'];
@@ -49,13 +52,30 @@ export function showOver() {
   const t = Math.floor(G.t);
   $('ostats').innerHTML = [['Talas', G.wave], ['Ubistava', G.kills], ['Najveća gomila', G.best + ' kom'], ['Vreme', Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0')]]
     .map(([a, b]) => '<div>' + a + '<b>' + b + '</b></div>').join('');
+  const rb = $('revive');
+  rb.textContent = 'Oživi · ' + REVIVE.label;
+  rb.disabled = false;
+  rb.classList.toggle('hid', !canRevive());
+  $('reviveMsg').textContent = '';
   setTimeout(() => { if (app.mode === 'over') $('over').classList.remove('hid'); }, 700);
 }
 
 export function bindScreens({ onStart, onResume }) {
   $('play').onclick = onStart;
   $('again').onclick = onStart;
+  $('revive').onclick = buyAndRevive;
   $('resume').onclick = onResume;
   $('cam').onclick = () => import('../core/hand.js').then(m => m.toggleHand());
   $('cards').addEventListener('click', e => { const b = e.target.closest('.card'); if (b) choose(+b.dataset.i); });
+}
+
+// Revive se kupuje (src/payments/), a tek posle potvrde igra nastavlja.
+async function buyAndRevive() {
+  const rb = $('revive');
+  if (rb.disabled || !canRevive()) return;
+  rb.disabled = true; $('again').disabled = true; app.paying = true;
+  const res = await buyRevive(t => { $('reviveMsg').textContent = t; });
+  app.paying = false; $('again').disabled = false;
+  if (res.ok && canRevive()) { $('over').classList.add('hid'); revive(); return; }
+  rb.disabled = false;
 }

@@ -46,6 +46,7 @@ src/
     waves.js          talasi i prelaz na izbor nadogradnje
     upgrades.js       računa statistike i poziva kuke nadogradnji
     gestures.js       pretvara ruku u pokrete, G.hold
+    revive.js         oživljavanje posle kupljenog revive-a (gomila i talas ostaju)
     fx.js             čestice, prstenovi, tekst, tresenje, natpisi
     music.js          bas ritam koji ubrzava sa brojem neprijatelja
 
@@ -60,10 +61,12 @@ src/
     crt.js            linije skeniranja i tamne ivice
     sheets.js         učitava PNG sheetove i crta frejm animacije
 
-  ui/screens.js       HTML ekrani (izbor nadogradnje, kraj igre)
+  ui/screens.js       HTML ekrani (izbor nadogradnje, kraj igre, dugme za revive)
+  payments/           plaćanja: index.js (buyRevive), mock.js (demo), payten.js (Payten u novom prozoru), config.js
   debug/debug.js      debug meni, lista tastera
   util/math.js        rnd, clamp, wpick...
 tools/serve.mjs       lokalni server (moduli ne rade preko file://)
+tools/payten.mjs      serverski deo Payten plaćanja, ključevi iz .env (vidi PAYMENTS.md)
 tools/make-sheets.mjs pravi placeholder sheetove iz pixel mreža (npm run sheets)
 ```
 
