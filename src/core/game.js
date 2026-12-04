@@ -10,6 +10,7 @@ import { updatePile } from '../systems/pile.js';
 import { updateEnemies, updateBullets } from '../systems/enemies.js';
 import { startWave, updateWaves } from '../systems/waves.js';
 import { updateMusic } from '../systems/music.js';
+import { updateSuper } from '../systems/super.js';
 import { hideAll, showPause, showOver } from '../ui/screens.js';
 
 export function newGame() {
@@ -49,6 +50,7 @@ export function update(dt) {
   updateEnemies(dt);
   updateBullets(dt);
   emit('update', dt);
+  updateSuper(dt);
   updateWaves(dt);
   updateMusic(dt);
 }

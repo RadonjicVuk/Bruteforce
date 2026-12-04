@@ -8,6 +8,7 @@ import { part, sparks, ring, ftext, shake, hitstop, banner } from './fx.js';
 import { emit } from './upgrades.js';
 import { jtype, mkJunk } from './junk.js';
 import { gameOver } from '../core/game.js';
+import { gainEnergy } from './super.js';
 
 export function hurtE(e, dmg, nx, ny, kb) {
   if (e.dead) return;
@@ -30,6 +31,7 @@ export function killE(e) {
   SFX.kill(big);
   if (t.boss) banner('BOS UNIŠTEN', 1.8, '#ff8a1c');
   dropLoot(e);
+  gainEnergy(e);
 }
 
 function dropLoot(e) {

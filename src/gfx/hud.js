@@ -1,5 +1,6 @@
 // Arkadni HUD u baferu niske rezolucije, bitmap fontom 3x5 (gfx/font.js).
 import { G, P, pile, enemies, hand } from '../core/state.js';
+import { ENERGY } from '../config.js';
 import { GESTURES } from '../data/gestures.js';
 import { JUNK_TYPES } from '../data/junk.js';
 import { PAL } from '../data/palette.js';
@@ -17,10 +18,16 @@ export function drawHud(b, bw, bh) {
   btext(b, 'HP', pad, pad, PAL.w);
   const segs = 16, filled = Math.ceil(segs * Math.max(0, P.hp / P.mhp)), low = P.hp / P.mhp < .3 && Math.floor(G.t * 6) % 2;
   for (let i = 0; i < segs; i++) prect(b, pad + 10 + i * 3, pad, 2, 5, i < filled ? (low ? PAL.y : PAL.r) : PAL.d);
-  if (G.god) btext(b, 'GOD', pad + 12 + segs * 3, pad, PAL.b);
-  btext(b, 'GOMILA ' + pile.length, pad, pad + 8, PAL.y);
+  btext(b, Math.ceil(Math.max(0, P.hp)) + '/' + P.mhp, pad + 12 + segs * 3, pad, PAL.S);
+  if (G.god) btext(b, 'GOD', pad + 36 + segs * 3, pad, PAL.b);
+  // energija za super moć: puni se ubistvima, treperi kad je puna
+  const ef = Math.min(1, G.energy / ENERGY.max), full = ef >= 1;
+  btext(b, 'EN', pad, pad + 7, PAL.w);
+  for (let i = 0; i < segs; i++) prect(b, pad + 10 + i * 3, pad + 7, 2, 5, i < Math.floor(segs * ef) ? (full && Math.floor(G.t * 6) % 2 ? PAL.w : PAL.b) : PAL.d);
+  if (full) btext(b, hand.on ? 'ZNAK V!' : 'Q: SUPER!', pad + 12 + segs * 3, pad + 7, PAL.b);
+  btext(b, 'GOMILA ' + pile.length + '/' + G.cap, pad, pad + 14, pile.length >= G.cap ? PAL.r : PAL.y);
   const nxt = JUNK_TYPES.find(t => t.m > G.capM);
-  btext(b, 'NOSI ' + Math.floor(G.capM) + (nxt ? '>' + nxt.n + ' ' + nxt.m : ' SVE'), pad, pad + 15, PAL.b);
+  btext(b, 'NOSI ' + Math.floor(G.capM) + (nxt ? '>' + nxt.n + ' ' + nxt.m : ' SVE'), pad, pad + 21, PAL.b);
 
   // sredina: talas
   btext(b, 'TALAS ' + G.wave, bw / 2, pad, PAL.w, narrow ? 1 : 2, 'center', PAL.R);
@@ -63,8 +70,12 @@ export function drawHandPreview(b, bw, bh) {
   if (v && v.readyState >= 2) { b.setTransform(-1, 0, 0, 1, x + w, y); b.drawImage(v, 0, 0, w, h); b.setTransform(1, 0, 0, 1, 0, 0); }
   prect(b, x - 1, y - 1, w + 2, 1, PAL.B); prect(b, x - 1, y + h, w + 2, 1, PAL.B);
   prect(b, x - 1, y, 1, h, PAL.B); prect(b, x + w, y, 1, h, PAL.B);
-  const col = hand.gesture === 'open' ? PAL.y : hand.gesture === 'fist' ? PAL.b : PAL.w;
+  const col = hand.gesture === 'open' ? PAL.y : hand.gesture === 'fist' ? PAL.b : hand.gesture === 'peace' ? PAL.o : PAL.w;
   if (hand.lm) for (const p of hand.lm) prect(b, x + (1 - p.x) * w, y + p.y * h, 1, 1, col);
+  // centar kadra i nišan: linija od centra ka pesnici
+  const cx = x + w / 2, cy = y + h / 2;
+  prect(b, cx - 1, cy, 3, 1, PAL.S); prect(b, cx, cy - 1, 1, 3, PAL.S);
+  for (let i = 3; i < 14; i += 2) prect(b, cx + Math.cos(P.face) * i, cy + Math.sin(P.face) * i, 1, 1, PAL.y);
   const g = GESTURES.find(q => q.k === hand.gesture);
   btext(b, !hand.seen ? 'NEMA RUKE' : g ? g.n : '...', x + w, bh - 9, hand.seen ? col : PAL.S, 1, 'right');
 }

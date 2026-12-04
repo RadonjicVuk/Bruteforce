@@ -11,7 +11,7 @@ import { inWorld } from './junk.js';
 
 export function spawnEnemy(k, x, y) {
   const t = ENEMIES[k], w = G.wave;
-  const sc = t.boss ? 1 + (w / WAVES.bossEvery - 1) * .7 : 1 + (w - 1) * WAVES.hpPerWave;
+  const sc = WAVES.hpMult * (t.boss ? 1 + (w / WAVES.bossEvery - 1) * .7 : 1 + (w - 1) * WAVES.hpPerWave);
   const n = t.boss ? 16 : 10;
   const e = { k, t, x, y, vx: 0, vy: 0, kx: 0, ky: 0, r: t.r, hp: t.hp * sc, mhp: t.hp * sc, mass: (t.r / 14) ** 2,
     fl: 0, at: 0, pt: 0, pd: 0, cd: rnd(1, 3), wob: rnd(0, TAU), rot: rnd(0, TAU), zap: 0, dead: 0,
@@ -53,7 +53,7 @@ export function updateEnemies(dt) {
     const kd = Math.exp(-dt * 6); e.kx *= kd; e.ky *= kd;
     e.x += (e.vx + e.kx) * dt; e.y += (e.vy + e.ky) * dt;
     [e.x, e.y] = inWorld(e.x, e.y, e.r);
-    if (d < G.pileR + e.r) hitPile(e, pv, knock);
+    if (d < G.pileR + e.r) hitPile(e, pv, knock, dt);
     if (!e.dead && Math.hypot(P.x - e.x, P.y - e.y) < PLAYER.core + e.r) { hurtP(t.d, e.x, e.y); e.kx -= nx * 200; e.ky -= ny * 200; }
   }
   for (const it of knock) if (it.st === 1) knockOff(it, P.x, P.y, rnd(260, 380));
@@ -61,24 +61,30 @@ export function updateEnemies(dt) {
   prune(enemies, e => !e.dead);
 }
 
-// Neprijatelj udara u gomilu: gomila ga gura i povređuje, a on obija komade.
-function hitPile(e, pv, knock) {
+// Neprijatelj udara u gomilu. Dok stojiš, aura ga samo usporava i slabo grebe, pa se probija do tebe
+// i obija komade; tek kad nabiješ gomilu u njega (brzina igrača) ona ga odbacuje i jako udara.
+function hitPile(e, pv, knock, dt) {
+  const ram = Math.min(1, pv / PLAYER.speed);
+  let px = 0, py = 0;
   for (const it of pile) {
     const ex = e.x - it.x, ey = e.y - it.y, r2 = it.r + e.r, q = ex * ex + ey * ey;
     if (q >= r2 * r2 || q <= .01) continue;
     const dd = Math.sqrt(q), qx = ex / dd, qy = ey / dd, ov = r2 - dd;
-    e.x += qx * ov * .6; e.y += qy * ov * .6;
+    px += qx * ov; py += qy * ov;
     if (it.cd > 0) continue;
     it.cd = PILE.hitCooldown;
-    const mult = .7 + .5 * pv / 275 + .25 * S.spin; // nabijanje i vrtnja jačaju udarac
-    hurtE(e, it.t.d * S.dmg * mult, qx, qy, 170);
+    const mult = (.7 + .5 * pv / 275 + .25 * S.spin) * (PILE.idleDmg + (1 - PILE.idleDmg) * ram); // nabijanje i vrtnja jačaju udarac
+    hurtE(e, it.t.d * S.dmg * mult, qx, qy, 170 * (PILE.idleKnock + (1 - PILE.idleKnock) * ram));
     sparks((e.x + it.x) / 2, (e.y + it.y) / 2, 3, 240); SFX.hit();
-    it.hp -= e.t.bite; e.at = .25; // animacija napada
+    it.hp -= e.t.bite * PILE.biteMult; e.at = .25; // animacija napada
     if (it.hp <= 0 && !knock.includes(it)) knock.push(it);
     if (e.dead) break;
   }
+  // Gomila ga gura nazad najviše ovoliko: deo njegove brzine (resist < 1, pa ipak napreduje) + guranje pri nabijanju.
+  const pm = Math.hypot(px, py), lim = dt * (e.sp * PILE.resist + pv * PILE.ramPush);
+  if (pm > lim) { px *= lim / pm; py *= lim / pm; }
+  e.x += px; e.y += py;
 }
-
 function separate() {
   for (let i = 0; i < enemies.length; i++) {
     const a = enemies[i];

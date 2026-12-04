@@ -20,7 +20,7 @@ export const DEBUG_KEYS = [
   { code: 'KeyN', label: () => 'preskoči talas', run: skipWave },
   { code: 'KeyK', label: () => 'ubij sve', run() { for (const e of enemies.slice()) killE(e); } },
   { code: 'KeyU', label: () => 'odmah nadogradnja', run() { if (G.wState === 'fight') openPick(); } },
-  { code: 'KeyL', label: () => '+1 nivo svih nadogradnji', run() { for (const u of UPGRADES) G.lv[u.k] = Math.min(u.max, (G.lv[u.k] || 0) + 1); P.mhp = PLAYER.hp + 30 * (G.lv.hp || 0); P.hp = P.mhp; } },
+  { code: 'KeyL', label: () => '+1 nivo svih nadogradnji', run() { for (const u of UPGRADES) G.lv[u.k] = Math.min(u.max, (G.lv[u.k] || 0) + 1); P.mhp = PLAYER.hp + PLAYER.hpPerWave * Math.max(0, G.wave - 1) + 30 * (G.lv.hp || 0); P.hp = P.mhp; } },
   { code: 'KeyB', label: () => 'pozovi bosa', run() { spawnAround('boss', 1); } },
   { code: 'KeyH', label: () => 'izleči', run() { P.hp = P.mhp; } },
   { code: 'KeyJ', label: () => '+50 otpada okolo', run() { for (let i = 0; i < 50; i++) { const a = rnd(0, TAU), d = rnd(120, 420); mkJunk(jtype(junkIndex('barrel')), P.x + Math.cos(a) * d, P.y + Math.sin(a) * d); } } },

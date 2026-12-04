@@ -1,5 +1,5 @@
-// Gomila oko magneta: raspored, kačenje, otpadanje i ispaljivanje.
-import { G, P, S, pile } from '../core/state.js';
+// Gomila oko magneta: raspored, kapacitet, sabijanje i raspadanje, kačenje, otpadanje i ispaljivanje.
+import { G, P, S, pile, junk, prune } from '../core/state.js';
 import { PLAYER, PILE, FIRE } from '../config.js';
 import { GA, rnd } from '../util/math.js';
 import { SFX } from '../data/sounds.js';
@@ -7,8 +7,33 @@ import { part, sparks, ring, ftext, shake, hitstop } from './fx.js';
 import { emit } from './upgrades.js';
 
 // Raspored "suncokret": svaki komad dobija stalni ugao, a poluprečnik raste sa ukupnom površinom.
+// Koliko je komad sabijen: 1 = nov, PILE.compactMin = potpuno sabijen.
+export function compactK(it) {
+  const f = Math.min(1, Math.max(0, (it.age - PILE.decayStart) / PILE.compactTime));
+  return 1 - (1 - PILE.compactMin) * f;
+}
+
+// Komadi koji predugo stoje na gomili se sabijaju (manji, ista masa), pa se raspadnu u prašinu.
+function decayPile(dt) {
+  let gone = 0;
+  for (const it of pile) {
+    it.age += dt;
+    it.r = it.t.r * compactK(it);
+    if (it.age >= it.life) { it.gone = 1; gone++; }
+  }
+  if (!gone) return;
+  for (const it of pile) if (it.gone) {
+    for (let i = 0; i < 6; i++) { const a = rnd(0, Math.PI * 2), v = rnd(40, 160); part(it.x, it.y, Math.cos(a) * v, Math.sin(a) * v, rnd(.3, .6), Math.random() < .5 ? '#8a5a2c' : '#6c6c80', rnd(1.5, 3), 1); }
+  }
+  SFX.clank();
+  prune(pile, it => !it.gone);
+  prune(junk, it => !it.gone);
+}
+
 export function updatePile(dt) {
   const C = PLAYER.core;
+  G.cap = Math.min(PILE.max, PILE.capStart + Math.max(0, G.wave - 1) * PILE.capPerWave);
+  decayPile(dt);
   G.spin += dt * PILE.spinSpeed * S.spin / (1 + G.pileMass / PILE.spinMassDiv);
   let cum = 0, R = C, m = 0;
   const kk = 1 - Math.exp(-dt * PILE.follow);
@@ -27,6 +52,7 @@ export function updatePile(dt) {
 }
 
 export function attach(it) {
+  it.age = it.age || 0; it.life = it.life || PILE.crumbleAt + rnd(0, PILE.crumbleJitter); // starost se pamti i kad ga ispališ
   it.st = 1; it.sa = G.slot++ * GA; it.hp = it.t.hp + S.armor; it.sc = 1.7; it.fired = 0; it.vx = it.vy = 0;
   pile.push(it);
   if (pile.length > G.best) G.best = pile.length;

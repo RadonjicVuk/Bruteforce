@@ -40,11 +40,12 @@ export function stopHand() {
 const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 // Prst je ispružen ako mu je vrh dalje od zgloba šake nego srednji zglob prsta.
+// Upisuje u hand.up koji su prsti ispruženi i vraća koliko ih je.
 function countFingers(l) {
-  let n = 0;
-  for (const [tip, pip] of [[8, 6], [12, 10], [16, 14], [20, 18]]) if (D(l[tip], l[0]) > D(l[pip], l[0]) * 1.1) n++;
-  if (D(l[4], l[17]) > D(l[3], l[17]) * 1.05 && D(l[4], l[5]) > D(l[0], l[5]) * .45) n++; // palac
-  return n;
+  const up = hand.up;
+  up[0] = D(l[4], l[17]) > D(l[3], l[17]) * 1.05 && D(l[4], l[5]) > D(l[0], l[5]) * .45; // palac
+  [[8, 6], [12, 10], [16, 14], [20, 18]].forEach(([tip, pip], i) => { up[i + 1] = D(l[tip], l[0]) > D(l[pip], l[0]) * 1.1; });
+  return up.filter(Boolean).length;
 }
 
 // Zove se svaki frejm iz petlje.

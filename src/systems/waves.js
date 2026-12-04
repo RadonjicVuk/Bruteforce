@@ -1,6 +1,6 @@
 // Talasi: stvaranje neprijatelja, čišćenje talasa, prelaz na izbor nadogradnje.
-import { G, enemies } from '../core/state.js';
-import { WAVES } from '../config.js';
+import { G, P, enemies } from '../core/state.js';
+import { WAVES, PLAYER } from '../config.js';
 import { ri, rnd, clamp } from '../util/math.js';
 import { SFX } from '../data/sounds.js';
 import { banner } from './fx.js';
@@ -10,6 +10,7 @@ import { openPick } from '../ui/screens.js';
 
 export function startWave() {
   const w = ++G.wave;
+  if (w > 1) { P.mhp += PLAYER.hpPerWave; P.hp = Math.min(P.mhp, P.hp + PLAYER.hpPerWave); } // zdravlje raste sa talasima
   G.toSpawn = Math.round(WAVES.base + w * WAVES.perWave + w * w * WAVES.quad);
   G.spawnT = WAVES.firstSpawn; G.wState = 'fight';
   G.bossQ = w % WAVES.bossEvery === 0 ? 1 : 0;
