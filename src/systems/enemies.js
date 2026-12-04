@@ -1,7 +1,7 @@
 // Kretanje neprijatelja, sudar sa gomilom i igračem, razdvajanje, projektili.
 import { G, P, S, pile, enemies, bullets, view, cam, prune } from '../core/state.js';
 import { PLAYER, PILE, WAVES } from '../config.js';
-import { ENEMIES } from '../data/enemies.js';
+import { ENEMIES, playAction } from '../data/enemies.js';
 import { rnd, wpick, TAU } from '../util/math.js';
 import { SFX } from '../data/sounds.js';
 import { part, sparks } from './fx.js';
@@ -14,7 +14,7 @@ export function spawnEnemy(k, x, y) {
   const sc = t.boss ? 1 + (w / WAVES.bossEvery - 1) * .7 : 1 + (w - 1) * WAVES.hpPerWave;
   const n = t.boss ? 16 : 10;
   const e = { k, t, x, y, vx: 0, vy: 0, kx: 0, ky: 0, r: t.r, hp: t.hp * sc, mhp: t.hp * sc, mass: (t.r / 14) ** 2,
-    fl: 0, at: 0, pt: 0, pd: 0, cd: rnd(1, 3), wob: rnd(0, TAU), rot: rnd(0, TAU), zap: 0, dead: 0,
+    fl: 0, at: 0, action: 'attack', actionT: 0, hitT: 0, hitElapsed: 0, hitAnim: 'hit', facing: x > P.x, pt: 0, pd: 0, cd: rnd(1, 3), wob: rnd(0, TAU), rot: rnd(0, TAU), zap: 0, dead: 0,
     sp: t.s * (1 + Math.min(WAVES.speedMaxBonus, (w - 1) * WAVES.speedPerWave)) * rnd(.9, 1.1),
     sh: Array.from({ length: n }, (_, i) => t.spike ? (i % 2 ? .8 : 1.18) : rnd(.86, 1.1)) };
   enemies.push(e);
@@ -36,7 +36,7 @@ export function pickEnemyType(w) {
 export function updateEnemies(dt) {
   const pv = Math.hypot(P.vx, P.vy), knock = [];
   for (const e of enemies) {
-    e.at -= dt;
+    e.at -= dt; e.actionT += dt; e.hitT -= dt; e.hitElapsed += dt;
     if (e.dead) continue;
     const t = e.t;
     if (e.pt > 0) { // otrov
@@ -48,6 +48,8 @@ export function updateEnemies(dt) {
     const dx = P.x - e.x, dy = P.y - e.y, d = Math.hypot(dx, dy) || 1, nx = dx / d, ny = dy / d;
     const info = { d, nx, ny, tx: nx * e.sp, ty: ny * e.sp };
     if (t.behavior) t.behavior(e, dt, info);
+    if (e.hitT > 0 && e.hitAnim === 'knockdown') { info.tx = 0; info.ty = 0; }
+    if (Math.abs(dx) > 2) e.facing = dx < 0;
     const ks = 1 - Math.exp(-dt * 4);
     e.vx += (info.tx - e.vx) * ks; e.vy += (info.ty - e.vy) * ks;
     const kd = Math.exp(-dt * 6); e.kx *= kd; e.ky *= kd;
@@ -73,7 +75,7 @@ function hitPile(e, pv, knock) {
     const mult = .7 + .5 * pv / 275 + .25 * S.spin; // nabijanje i vrtnja jačaju udarac
     hurtE(e, it.t.d * S.dmg * mult, qx, qy, 170);
     sparks((e.x + it.x) / 2, (e.y + it.y) / 2, 3, 240); SFX.hit();
-    it.hp -= e.t.bite; e.at = .25; // animacija napada
+    it.hp -= e.t.bite; if (!e.dead) playAction(e, e.flying ? 'fly_attack' : 'attack'); // animacija napada
     if (it.hp <= 0 && !knock.includes(it)) knock.push(it);
     if (e.dead) break;
   }
@@ -101,7 +103,7 @@ export function updateBullets(dt) {
       for (const it of pile) { const z = (it.x - b.x) ** 2 + (it.y - b.y) ** 2; if (z < bd) { bd = z; best = it; } }
       if (best && bd < (best.r + 8) ** 2) { knockOff(best, P.x, P.y, 300); b.l = 0; sparks(b.x, b.y, 6, 200, '#3cf04a'); }
     }
-    if (b.l > 0 && q < PLAYER.core + 6) { hurtP(8, b.x, b.y); b.l = 0; }
+    if (b.l > 0 && q < PLAYER.core + 6) { hurtP(b.damage || 8, b.x, b.y); b.l = 0; }
   }
   prune(bullets, b => b.l > 0);
 }

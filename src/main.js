@@ -20,9 +20,7 @@ function resize() {
 addEventListener('resize', resize);
 resize();
 
-buildSprites();
-loadSheets(); // PNG sheetovi iz assets/sprites/ (ako postoje) zamenjuju proceduralne crteže čim se učitaju
-buildGround();
+try { await Promise.all([buildSprites(),loadSheets(),buildGround()]); } catch (err) { document.getElementById('play').disabled=true; document.getElementById('play').textContent='Nedostaju spriteovi'; throw err; }
 setupInput();
 bindScreens({ onStart: start, onResume: () => setPause(false) });
 newGame(); // svet iza menija

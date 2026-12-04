@@ -1,26 +1,17 @@
-SPRITE SHEET CREDITS / ORIGINAL ATTRIBUTION
+SPRITE ART / SOURCE ATTRIBUTION
+All graphics are adapted from the source sprite sheets supplied with this project.
+Star Wars Episode III: Revenge of the Sith (GBA) artwork remains the property of the respective rights holders.
 
-Attribution has been moved from the image panels to this file for asset integration. Frames have been selected, cropped, keyed to transparency, mirrored where required, aligned and resized for this prototype.
+Battle Droid — ripped by Grim & United_Snakes; http://spritedatabase.net
+Super Battle Droid — ripped by Grim & United_Snakes; http://spritedatabase.net
+Assault Droid — ripped by Grim; http://sdb.neuropod.net
+Destroyer Droid (Droideka) — ripped by Grim; http://sdb.neuropod.net
+Nemoidian Guard (original sheet spelling) — ripped by United_Snakes53
+Magnaguard — ripped by United_Snakes53
+Hailfire Droid — ripped by United_Snakes53
+[IMPROVED] Vulture Droid — ripped by United_Snakes53
+Anakin Skywalker — ripped by Grim; http://sdb.neuropod.net
 
-Armored Assault Tank (AAT)
-Ripped by United_Snakes53. Original sheet requests credit if used.
+Adaptation: background keying, selected frame extraction, uniform transparent PNG atlases, animation mapping and Hailfire destruction compositing using source missile explosion frames. Retain original source sheets and credits. Attribution is not a license; no permission from the rights holders is represented here.
 
-Battle Droid — Star Wars Episode III: Revenge of the Sith (GBA)
-Ripped by Grim & United_Snakes.
-Original source printed on sheet: http://spritedatabase.net
-
-Assault Droid — Star Wars Episode III (GBA)
-Ripped by Grim. Original sheet requests credit if used.
-Original source printed on sheet: http://sdb.neuropod.net
-
-Anakin Skywalker — Star Wars Episode III (GBA)
-Ripped by Grim. Original sheet requests credit if used.
-Original source printed on sheet: http://sdb.neuropod.net
-
-General Grievous — Star Wars Episode III: Revenge of the Sith (GBA)
-Ripped by Grim.
-Original source printed on sheet: http://spritedatabase.net
-
-Star Wars and original game artwork remain the property of their respective rights holders. Attribution is not a license or a representation that permission has been granted. Keep these credits with the assets and retain the original sheets.
-
-Integration mapping: player=Anakin; enemy_basic=Battle Droid; enemy_assault=Assault Droid; miniboss=General Grievous; boss=Armored Assault Tank.
+Salvage PNGs in assets/objects/ are crops from the same original enemy sheets; attribution above applies. Five environment props are newly drawn reference-based pixel art, not direct extractions from the backgrounds. Visual references: Stage 02 - Spaceship Corridors and Stage 11 - Mustafar Hangar (Anakin), contributed by Kimono on Sprite Database (https://spritedatabase.net/file/32326 and https://spritedatabase.net/file/32335). Original background PNG downloads could not be obtained in the development environment.

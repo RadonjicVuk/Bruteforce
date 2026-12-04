@@ -1,6 +1,6 @@
 // Deljeno stanje igre. Objekti i nizovi se nikad ne zamenjuju, samo menjaju u mestu,
 // pa ih svaki modul može bezbedno da importuje.
-import { PLAYER } from '../config.js';
+import { PLAYER, PILE } from '../config.js';
 
 export const app = { mode: 'menu', debug: false, hitboxes: false, timeScale: 1, muted: false, crt: true }; // mode: menu | play | pick | pause | over
 export const view = { cv: null, ctx: null, W: 0, H: 0, DPR: 1 };
@@ -34,13 +34,13 @@ export function prune(a, keep) {
 export function resetState() {
   for (const k in G) delete G[k];
   Object.assign(G, {
-    t: 0, wave: 0, kills: 0, best: 0,
+    t: 0, wave: 0, kills: 0, best: 0, clearedWaves: 0, rewardedWave: 0,
     toSpawn: 0, spawnT: 0, wState: 'fight', clearT: 0, bossQ: 0,
     lv: {},          // nivoi nadogradnji po ključu
     vars: {},        // slobodan prostor za stanje nadogradnji (tajmeri i sl.)
     god: false, spin: 0, slot: 0, fireCd: 0, fired: 0, firstFire: false,
-    tr: 0, hs: 0, hurtF: 0, ban: null, junkT: 0,
-    pileR: PLAYER.core, pileMass: 0, capM: 4,
+    tr: 0, hs: 0, hurtF: 0, ban: null, junkT: 2, pendingScrap: [],
+    pileR: PLAYER.core, pileMass: 0, capM: PILE.capBase, capN: PILE.max,
   });
   Object.assign(P, { x: 0, y: 0, vx: 0, vy: 0, hp: PLAYER.hp, mhp: PLAYER.hp, inv: 0, face: 0 });
   for (const a of [junk, pile, enemies, bullets, parts, texts, bolts, corpses]) a.length = 0;

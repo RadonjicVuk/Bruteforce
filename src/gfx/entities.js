@@ -3,7 +3,7 @@
 // Sve se okreće samo u koracima od 90°, pa pikseli ostaju celi.
 import { app, G, P } from '../core/state.js';
 import { PAL } from '../data/palette.js';
-import { SPR, ESPR, PSPR } from './sprites.js';
+import { SPR, PSPR } from './sprites.js';
 import { prect } from './pixel.js';
 import { hasSheet, hasAnim, drawSheet } from './sheets.js';
 
@@ -18,31 +18,20 @@ function drawRot(b, img, x, y, a, k) {
 
 export function drawItem(b, it, V) {
   const s = SPR[it.v];
-  drawRot(b, it.sc > 1.25 ? s.w : s.n, it.x * V.Z + V.ox, it.y * V.Z + V.oy, it.a, V.ss); // beli blic kad se zakači
+  drawRot(b, it.sc > 1.25 ? s.w : s.n, it.x * V.Z + V.ox, it.y * V.Z + V.oy, it.a, V.ss * (it.size ?? 1)); // beli blic kad se zakači
 }
 
 export function drawEnemy(b, e, V) {
-  const t = e.t, sp = ESPR[e.k], sheet = hasSheet(t.role);
+  const t = e.t;
   const cx = Math.round(e.x * V.Z + V.ox), cy = Math.round(e.y * V.Z + V.oy);
-  const v = { b, e, cx, cy, sc: sp.scale * V.ss, ss: V.ss, Z: V.Z };
-  b.setTransform(1, 0, 0, 1, 0, 0);
-  if (t.drawBack) t.drawBack(v);
-  let w, y0;
-  if (sheet) { // sprite sheet iz assets/sprites/
-    const hit = e.fl > 0, anim = hit && hasAnim(t.role, 'hit') ? 'hit' : e.at > 0 ? 'attack' : Math.hypot(e.vx, e.vy) > 15 ? 'walk' : 'idle';
-    const time = anim === 'attack' ? Math.max(0, .3 - e.at) : G.t + e.wob;
-    const look = hit && anim !== 'hit' ? 'white' : e.pt > 0 ? 'poison' : 'n';
-    const r = drawSheet(b, t.role, anim, time, cx, cy, V.ss, P.x < e.x, look);
-    w = r.w; y0 = r.top;
-  } else {
-    const fi = sp.frames.length > 1 ? Math.floor(G.t * 3 + e.wob) % 2 : 0, fr = sp.frames[fi];
-    const img = e.fl > 0 ? fr.white : e.pt > 0 ? fr.poison : fr.n;
-    w = Math.round(img.width * v.sc); const h = Math.round(img.height * v.sc);
-    y0 = cy - (h >> 1);
-    b.drawImage(img, cx - (w >> 1), y0, w, h);
-  }
-  if (t.drawMid) t.drawMid(v);
-  if (t.drawFront) t.drawFront(v);
+  if (!hasSheet(t.role)) return;
+  let anim = 'idle', time = G.t + e.wob;
+  if (e.hitT > 0 && hasAnim(t.role,e.hitAnim)) { anim=e.hitAnim; time=e.hitElapsed; }
+  else if (e.at > 0 && hasAnim(t.role,e.action)) { anim=e.action; time=e.actionT; }
+  else if (e.flying && hasAnim(t.role,'fly')) anim='fly';
+  else if (Math.hypot(e.vx,e.vy)>15) anim=t.run && Math.hypot(e.vx,e.vy)>100 && hasAnim(t.role,'run') ? 'run' : 'walk';
+  const r=drawSheet(b,t.role,anim,time,cx,cy,V.ss,e.facing,e.pt>0?'poison':e.fl>0?'white':'n');
+  const w=Math.min(r.w,Math.round(e.r*2*V.Z)), y0=r.top;
   if (t.bar && !t.boss && e.hp < e.mhp) {
     const bw = Math.max(6, w);
     prect(b, cx - bw / 2, y0 - 3, bw, 1, PAL.d);
@@ -55,11 +44,11 @@ export function drawPlayer(b, V) {
   // nišan: jedna tačka na ivici gomile
   const R = (G.pileR + 12) * V.Z;
   prect(b, x + Math.cos(P.face) * R, y + Math.sin(P.face) * R, 1, 1, Math.floor(G.t * 8) % 2 ? PAL.y : PAL.w);
-  if (P.inv > 0 && Math.floor(G.t * 20) % 2) return; // treperi dok je neranjiv
+  if (app.mode !== 'over' && P.inv > 0 && Math.floor(G.t * 20) % 2) return; // treperi dok je neranjiv
   if (hasSheet('player')) {
-    const dead = app.mode === 'over', hurt = G.hurtF > .25;
+    const dead = app.mode === 'over', hurt = G.hurtF > 0;
     const anim = dead ? 'death' : hurt && hasAnim('player', 'hit') ? 'hit' : G.atk > 0 ? 'attack' : P.walk ? 'walk' : 'idle';
-    const time = dead ? performance.now() / 1000 - (G.dieAt || 0) : anim === 'attack' ? .3 - G.atk : G.t;
+    const time = dead ? performance.now() / 1000 - (G.dieAt || 0) : anim === 'attack' ? Math.max(0,.47 - G.atk) : anim === 'hit' ? .5-G.hurtF : G.t;
     drawSheet(b, 'player', anim, time, x, y, V.ss, Math.cos(P.face) < 0, hurt && anim !== 'hit' ? 'white' : 'n');
     return;
   }

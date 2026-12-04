@@ -1,7 +1,6 @@
 // Arkadni HUD u baferu niske rezolucije, bitmap fontom 3x5 (gfx/font.js).
 import { G, P, pile, enemies, hand } from '../core/state.js';
 import { GESTURES } from '../data/gestures.js';
-import { JUNK_TYPES } from '../data/junk.js';
 import { PAL } from '../data/palette.js';
 import { prect } from './pixel.js';
 import { btext, textWidth } from './font.js';
@@ -18,9 +17,8 @@ export function drawHud(b, bw, bh) {
   const segs = 16, filled = Math.ceil(segs * Math.max(0, P.hp / P.mhp)), low = P.hp / P.mhp < .3 && Math.floor(G.t * 6) % 2;
   for (let i = 0; i < segs; i++) prect(b, pad + 10 + i * 3, pad, 2, 5, i < filled ? (low ? PAL.y : PAL.r) : PAL.d);
   if (G.god) btext(b, 'GOD', pad + 12 + segs * 3, pad, PAL.b);
-  btext(b, 'GOMILA ' + pile.length, pad, pad + 8, PAL.y);
-  const nxt = JUNK_TYPES.find(t => t.m > G.capM);
-  btext(b, 'NOSI ' + Math.floor(G.capM) + (nxt ? '>' + nxt.n + ' ' + nxt.m : ' SVE'), pad, pad + 15, PAL.b);
+  btext(b, 'GOMILA ' + pile.length + '/' + G.capN, pad, pad + 8, PAL.y);
+  btext(b, 'MASA ' + pile.reduce((sum,it)=>sum+it.m,0) + '/' + G.capM, pad, pad + 15, PAL.b);
 
   // sredina: talas
   btext(b, 'TALAS ' + G.wave, bw / 2, pad, PAL.w, narrow ? 1 : 2, 'center', PAL.R);
@@ -39,7 +37,7 @@ export function drawHud(b, bw, bh) {
   }
 
   // dole: ispaljivanje, treperi dok ga prvi put ne iskoristiš
-  if (pile.length >= 5 && (G.firstFire || Math.floor(G.t * 3) % 2)) {
+  if (pile.length >= 1 && (G.firstFire || Math.floor(G.t * 3) % 2)) {
     const ready = G.fireCd <= 0;
     btext(b, (narrow || hand.on ? 'ISPALI ' : 'DESNI KLIK / SPACE: ISPALI ') + pile.length, bw / 2, bh - 9, ready ? (G.firstFire ? PAL.S : PAL.w) : PAL.d, 1, 'center');
   }

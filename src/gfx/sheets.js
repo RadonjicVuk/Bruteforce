@@ -5,7 +5,7 @@ import { whiteOf, poisonOf } from './pixel.js';
 const READY = {}; // uloga → { cfg, n, white, poison }
 
 export function loadSheets() {
-  return Promise.all(Object.entries(SHEETS).map(([role, cfg]) => new Promise(done => {
+  return Promise.all(Object.entries(SHEETS).map(([role, cfg]) => new Promise((done, fail) => {
     const img = new Image();
     img.onload = () => {
       const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
@@ -13,7 +13,7 @@ export function loadSheets() {
       READY[role] = { cfg, n: c, white: whiteOf(c), poison: poisonOf(c) };
       done();
     };
-    img.onerror = () => { console.info('sprite sheet ' + cfg.file + ' ne postoji, koristim proceduralni crtež'); done(); };
+    img.onerror = () => fail(new Error('Missing required sprite sheet: '+cfg.file));
     img.src = SHEET_DIR + cfg.file;
   })));
 }
@@ -39,7 +39,7 @@ export function animLength(role, a) {
 // t = vreme od početka animacije u sekundama. look: 'n' | 'white' | 'poison'. flip: gleda levo.
 export function drawSheet(b, role, anim, t, x, y, k, flip, look = 'n') {
   const s = READY[role], cfg = s.cfg, an = cfg.anims[resolve(cfg, anim)];
-  let f = Math.floor(t * an.fps);
+  let f = Math.max(0, Math.floor(t * an.fps));
   f = an.loop === false ? Math.min(an.frames - 1, f) : f % an.frames;
   const [fw, fh] = cfg.frame, sc = cfg.scale * k, w = Math.round(fw * sc), h = Math.round(fh * sc);
   const mirror = (cfg.faces === 'left') !== flip ? -1 : 1;
