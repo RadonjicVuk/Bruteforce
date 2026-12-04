@@ -1,5 +1,5 @@
 // Efekti: čestice, prstenovi, leteći tekst, tresenje ekrana, natpisi.
-import { G, parts, texts, bolts, prune } from '../core/state.js';
+import { G, parts, texts, bolts, corpses, prune } from '../core/state.js';
 import { rnd, TAU } from '../util/math.js';
 
 // k: 0 iskra (linija), 1 komadić, 2 prsten (s = poluprečnik), 3 dim/vatra
@@ -29,6 +29,8 @@ export function updateFx(dt) {
   prune(texts, t => t.l > 0);
   for (const b of bolts) b.l -= dt;
   prune(bolts, b => b.l > 0);
+  for (const c of corpses) c.t += dt;
+  prune(corpses, c => c.t < 2);
   if (G.ban) { G.ban.t -= dt; if (G.ban.t <= 0) G.ban = null; }
   G.hurtF = Math.max(0, G.hurtF - dt);
 }

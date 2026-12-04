@@ -1,13 +1,13 @@
 // Crta svet u mali bafer (~320x180 piksela igre), pa ga uvećava CELIM brojem, bez zamućenja i polu-piksela.
 // Slojevi: tlo → polje magneta → otpad → neprijatelji → gomila i igrač → efekti → HUD → CRT.
-import { app, view, cam, G, P, S, junk, pile, enemies, bullets, parts, texts, bolts } from '../core/state.js';
+import { app, view, cam, G, P, S, junk, pile, enemies, bullets, parts, texts, bolts, corpses } from '../core/state.js';
 import { CAMERA, RETRO } from '../config.js';
 import { PAL } from '../data/palette.js';
 import { rnd } from '../util/math.js';
 import { canvas, prect, pring, pline } from './pixel.js';
 import { btext } from './font.js';
 import { drawGround } from './ground.js';
-import { drawItem, drawEnemy, drawPlayer } from './entities.js';
+import { drawItem, drawEnemy, drawPlayer, drawCorpse } from './entities.js';
 import { drawHud, drawHandPreview } from './hud.js';
 import { drawCrt } from './crt.js';
 
@@ -43,6 +43,7 @@ export function render() {
   drawLooseJunk(vis);
   b.setTransform(1, 0, 0, 1, 0, 0);
   drawBullets();
+  for (const c of corpses) drawCorpse(b, c, V);
   for (const e of enemies) if (vis(e.x, e.y, e.r * 1.5)) drawEnemy(b, e, V);
   if (playing || pile.length) drawPileAndPlayer();
   b.setTransform(1, 0, 0, 1, 0, 0);

@@ -23,6 +23,6 @@ export function updatePlayer(dt) {
   const ha = handAim();
   P.face = ha !== null ? ha : Math.atan2(my - P.y, mx - P.x);
   P.walk = Math.hypot(P.vx, P.vy) > 30;
-  G.fireCd -= dt;
+  G.fireCd -= dt; G.atk = (G.atk || 0) - dt;
   if (input.fire) { input.fire = 0; fire(); }
 }

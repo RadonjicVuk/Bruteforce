@@ -55,7 +55,7 @@ export function fire() {
     it.va = rnd(-22, 22); it.hits = new Set(); it.ex = 0; it.fired = 1; it.pt = 0;
   }
   pile.length = 0;
-  G.fireCd = FIRE.cooldown / S.fire; G.fired++; G.firstFire = true;
+  G.fireCd = FIRE.cooldown / S.fire; G.fired++; G.firstFire = true; G.atk = .3;
   const recoil = Math.min(FIRE.recoilMax, FIRE.recoilBase + m * FIRE.recoilPerMass);
   P.vx -= ca * recoil; P.vy -= sa * recoil;
   shake(Math.min(1, .25 + m / 350)); hitstop(Math.min(.12, .03 + m / 3000)); SFX.fire(m);

@@ -1,5 +1,5 @@
 // Šteta, smrt neprijatelja, povreda igrača i eksplozije.
-import { G, P, S, enemies, junk } from '../core/state.js';
+import { G, P, S, enemies, junk, corpses } from '../core/state.js';
 import { JUNK, PLAYER } from '../config.js';
 import { JUNK_TYPES as JT, junkIndex } from '../data/junk.js';
 import { rnd, TAU } from '../util/math.js';
@@ -21,6 +21,7 @@ export function hurtE(e, dmg, nx, ny, kb) {
 export function killE(e) {
   if (e.dead) return;
   e.dead = 1; G.kills++;
+  if (e.t.role) corpses.push({ role: e.t.role, x: e.x, y: e.y, flip: P.x < e.x, t: 0 });
   const t = e.t, big = e.r >= 25;
   for (let i = 0; i < 8 + e.r * .6; i++) { const a = rnd(0, TAU), v = rnd(60, big ? 420 : 260); part(e.x, e.y, Math.cos(a) * v, Math.sin(a) * v, rnd(.4, .9), Math.random() < .5 ? t.c : t.c2, rnd(2, big ? 7 : 4), 1); }
   sparks(e.x, e.y, 10, 320, '#ff8a1c'); ring(e.x, e.y, e.r * 2.4, t.c, .35);

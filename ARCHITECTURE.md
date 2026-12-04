@@ -12,6 +12,7 @@ Kad dodaješ novog neprijatelja, nadogradnju ili vrstu otpada, menjaš samo jeda
 ## Struktura
 
 ```
+assets/sprites/       PNG sprite sheetovi po ulozi (player.png, enemy_basic.png...); ako fajla nema, crta se iz koda
 index.html            samo HTML ekrana (meni, izbor, pauza, kraj) + <script type="module">
 css/style.css         izgled menija i panela
 src/
@@ -34,6 +35,7 @@ src/
     palette.js        paleta ARKADA-16 (slovo → boja)
     player.js         pixel mreža junaka (2 frejma hoda)
     gestures.js       pokreti ruke (šaka, dlan...) i šta rade
+    sheets.js         config sprite sheetova po ulozi (frejm, animacije, fps, skala, anchor)
 
   systems/            pravila igre
     player.js         kretanje, nišan, okidanje
@@ -56,11 +58,13 @@ src/
     pixel.js          alati: mreža → slika, bela/otrovna verzija, pixel linije i krugovi
     ground.js         tlo, mreža tačaka, granica
     crt.js            linije skeniranja i tamne ivice
+    sheets.js         učitava PNG sheetove i crta frejm animacije
 
   ui/screens.js       HTML ekrani (izbor nadogradnje, kraj igre)
   debug/debug.js      debug meni, lista tastera
   util/math.js        rnd, clamp, wpick...
 tools/serve.mjs       lokalni server (moduli ne rade preko file://)
+tools/make-sheets.mjs pravi placeholder sheetove iz pixel mreža (npm run sheets)
 ```
 
 ## Pokretanje
@@ -85,6 +89,17 @@ magnetoder: { r: 16, hp: 50, s: 90, d: 12, bite: 2, c: PAL.p, c2: PAL.k, drop: 2
 Redovi su **leva polovina + srednja kolona**, a desna strana se pravi kao ogledalo. Slova su boje iz `palette.js`, a `.` je providno.
 Bez obrisa: pozadina je crna, pa sprajt treba da bude od jarkih boja. Neka bude približno `r` piksela širok (r = poluprečnik u svetskim jedinicama).
 Spawn tabela, animacija hoda, bela verzija na pogodak, zelena na otrov, sudari i plen rade sami.
+
+### Sprite sheet za lik
+Likovi koji imaju ulogu (`player`, i `role` u `data/enemies.js`: `enemy_basic` dron, `enemy_assault` strelac, `miniboss` teški mek, `boss` kolos) crtaju se iz PNG-a u `assets/sprites/` ako postoji. Ako ne postoji, crtaju se iz pixel mreže kao ranije.
+
+1. Nacrtaj sheet: frejmovi su iste veličine i poređani u mrežu, a **svaka animacija je jedan red** (frejmovi idu s leva na desno). Lik gleda nadesno, a igra ga sama okreće. Pozadina je providna, a boje su po mogućstvu iz palete.
+2. Sačuvaj ga kao `assets/sprites/<uloga>.png` (imena su u `src/data/sheets.js`).
+3. U `src/data/sheets.js` podesi `frame: [širina, visina]`, `scale`, `anchor` i `anims` (`row`, `frames`, `fps`, `loop`).
+
+Igra koristi animacije `idle`, `walk`, `attack`, `hit` i `death`. Ako neka fali, ima rezervu: walk → idle, attack → walk, hit → beli blic, death → samo čestice. Bela verzija za pogodak i zelena za otrov se prave same.
+Nova uloga: dodaj unos u `SHEETS` i `role: 'ime'` neprijatelju. Placeholder sheetovi se prave sa `npm run sheets`. Ta komanda pregazi fajlove u `assets/sprites/`, pa je ne pokreći kad ubaciš svoje.
+Koristi samo svoju ili slobodno licenciranu grafiku, jer igra ide na jam.
 
 ### Nov pokret ruke
 Dodaj unos u `src/data/gestures.js`:

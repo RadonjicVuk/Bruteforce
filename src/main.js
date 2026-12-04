@@ -5,6 +5,7 @@ import { setupInput } from './core/input.js';
 import { startLoop } from './core/loop.js';
 import { buildSprites } from './gfx/sprites.js';
 import { buildGround } from './gfx/ground.js';
+import { loadSheets } from './gfx/sheets.js';
 import { bindScreens } from './ui/screens.js';
 
 view.cv = document.getElementById('c');
@@ -20,6 +21,7 @@ addEventListener('resize', resize);
 resize();
 
 buildSprites();
+loadSheets(); // PNG sheetovi iz assets/sprites/ (ako postoje) zamenjuju proceduralne crteže čim se učitaju
 buildGround();
 setupInput();
 bindScreens({ onStart: start, onResume: () => setPause(false) });

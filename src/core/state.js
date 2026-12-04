@@ -22,6 +22,7 @@ export const bullets = [];
 export const parts = [];
 export const texts = [];
 export const bolts = [];
+export const corpses = []; // animacije smrti iz sprite sheetova: { role, x, y, flip, t }
 
 // Filtriranje niza u mestu.
 export function prune(a, keep) {
@@ -42,7 +43,7 @@ export function resetState() {
     pileR: PLAYER.core, pileMass: 0, capM: 4,
   });
   Object.assign(P, { x: 0, y: 0, vx: 0, vy: 0, hp: PLAYER.hp, mhp: PLAYER.hp, inv: 0, face: 0 });
-  for (const a of [junk, pile, enemies, bullets, parts, texts, bolts]) a.length = 0;
+  for (const a of [junk, pile, enemies, bullets, parts, texts, bolts, corpses]) a.length = 0;
   cam.x = 0;
   cam.y = 0;
 }

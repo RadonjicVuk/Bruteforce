@@ -14,7 +14,7 @@ export function spawnEnemy(k, x, y) {
   const sc = t.boss ? 1 + (w / WAVES.bossEvery - 1) * .7 : 1 + (w - 1) * WAVES.hpPerWave;
   const n = t.boss ? 16 : 10;
   const e = { k, t, x, y, vx: 0, vy: 0, kx: 0, ky: 0, r: t.r, hp: t.hp * sc, mhp: t.hp * sc, mass: (t.r / 14) ** 2,
-    fl: 0, pt: 0, pd: 0, cd: rnd(1, 3), wob: rnd(0, TAU), rot: rnd(0, TAU), zap: 0, dead: 0,
+    fl: 0, at: 0, pt: 0, pd: 0, cd: rnd(1, 3), wob: rnd(0, TAU), rot: rnd(0, TAU), zap: 0, dead: 0,
     sp: t.s * (1 + Math.min(WAVES.speedMaxBonus, (w - 1) * WAVES.speedPerWave)) * rnd(.9, 1.1),
     sh: Array.from({ length: n }, (_, i) => t.spike ? (i % 2 ? .8 : 1.18) : rnd(.86, 1.1)) };
   enemies.push(e);
@@ -36,6 +36,7 @@ export function pickEnemyType(w) {
 export function updateEnemies(dt) {
   const pv = Math.hypot(P.vx, P.vy), knock = [];
   for (const e of enemies) {
+    e.at -= dt;
     if (e.dead) continue;
     const t = e.t;
     if (e.pt > 0) { // otrov
@@ -72,7 +73,7 @@ function hitPile(e, pv, knock) {
     const mult = .7 + .5 * pv / 275 + .25 * S.spin; // nabijanje i vrtnja jačaju udarac
     hurtE(e, it.t.d * S.dmg * mult, qx, qy, 170);
     sparks((e.x + it.x) / 2, (e.y + it.y) / 2, 3, 240); SFX.hit();
-    it.hp -= e.t.bite;
+    it.hp -= e.t.bite; e.at = .25; // animacija napada
     if (it.hp <= 0 && !knock.includes(it)) knock.push(it);
     if (e.dead) break;
   }

@@ -27,6 +27,10 @@ Može i dupli klik na `start.bat`. Igra se otvara na http://localhost:5173. Treb
 
 Taster F ili dugme "Kamera: ruka" u meniju. Prepoznavanje šake radi MediaPipe Hand Landmarker direktno u pregledaču, a model se učitava sa CDN-a tek kad uključiš kameru. Kamera radi samo na `localhost` ili `https`. Snimak ne izlazi iz pregledača.
 
+## Sprajtovi
+
+Likovi mogu da se crtaju iz PNG sprite sheetova u `assets/sprites/` (idle, walk, attack, hit, death). Ako fajla nema, igra crta iz koda. Uputstvo je u ARCHITECTURE.md ("Sprite sheet za lik"), a placeholder sheetovi se prave sa `npm run sheets`.
+
 ## Kod
 
 Pogledaj [ARCHITECTURE.md](ARCHITECTURE.md): struktura fajlova i recepti za dodavanje neprijatelja, nadogradnji i otpada.

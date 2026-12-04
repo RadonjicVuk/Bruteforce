@@ -33,6 +33,7 @@ export function setPause(on) {
 
 export function gameOver() {
   app.mode = 'over';
+  G.dieAt = performance.now() / 1000; // za animaciju smrti junaka
   SFX.over();
   showOver();
 }
