@@ -8,7 +8,7 @@ import { canvas, prect, pring, pline } from './pixel.js';
 import { btext } from './font.js';
 import { drawGround } from './ground.js';
 import { drawItem, drawEnemy, drawPlayer } from './entities.js';
-import { drawHud } from './hud.js';
+import { drawHud, drawHandPreview } from './hud.js';
 import { drawCrt } from './crt.js';
 
 const buf = canvas(1, 1), b = buf.getContext('2d');
@@ -50,6 +50,7 @@ export function render() {
   if (app.hitboxes) drawHitboxes();
   if (G.hurtF > 0) { const t = Math.ceil(G.hurtF * 6); prect(b, 0, 0, bw, t, PAL.r); prect(b, 0, bh - t, bw, t, PAL.r); prect(b, 0, 0, t, bh, PAL.r); prect(b, bw - t, 0, t, bh, PAL.r); }
   if (playing) drawHud(b, bw, bh);
+  drawHandPreview(b, bw, bh);
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.imageSmoothingEnabled = false;
@@ -61,7 +62,7 @@ export function render() {
 // Polje magneta: tačkasti prstenovi koji putuju ka igraču i "mravlje" linije do komada koje vuče.
 function drawField() {
   const [px, py] = toB(P.x, P.y), R0 = G.pileR * V.Z, R2 = (G.pileR + S.range) * V.Z;
-  for (let i = 0; i < 3; i++) { const f = 1 - ((G.t * .55 + i / 3) % 1); pring(b, px, py, R0 + (R2 - R0) * f, f > .66 ? PAL.d : PAL.B, 5, G.t * .3); }
+  if (G.hold) for (let i = 0; i < 3; i++) { const f = 1 - ((G.t * .55 + i / 3) % 1); pring(b, px, py, R0 + (R2 - R0) * f, f > .66 ? PAL.d : PAL.B, 5, G.t * .3); }
   b.fillStyle = PAL.B;
   const off = Math.floor(G.t * 20) % 4;
   for (const it of junk) {

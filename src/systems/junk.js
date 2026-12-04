@@ -58,7 +58,7 @@ function updateLoose(it, dt, R2) {
   it.pt -= dt;
   const f = Math.exp(-dt * 4);
   it.vx *= f; it.vy *= f; it.x += it.vx * dt; it.y += it.vy * dt; it.a += it.va * dt; it.va *= f; it.hv = 0;
-  if (it.pt > 0 || pile.length >= PILE.max) return;
+  if (it.pt > 0 || pile.length >= PILE.max || !G.hold) return; // otvoren dlan: telekineza ne vuče
   const dx = P.x - it.x, dy = P.y - it.y, q = dx * dx + dy * dy, rng = it.fired && S.recall ? MAGNET.recallRange : R2;
   if (q >= rng * rng) return;
   if (it.m > G.capM) { it.hv = 2; return; } // preteško, crta se crveni krug

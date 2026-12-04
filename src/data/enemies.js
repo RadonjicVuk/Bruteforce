@@ -20,34 +20,34 @@ import { spawnEnemy } from '../systems/enemies.js';
 import { pring } from '../gfx/pixel.js';
 
 export const ENEMIES = {
-  // Rđavi puzavac: osnovni neprijatelj.
-  grunt: { r: 14, hp: 28, s: 88, d: 10, bite: 1, c: PAL.n, c2: PAL.N, drop: 1,
+  // Dron: osnovni neprijatelj, okrugao robot sa crvenim okom i mlaznikom.
+  grunt: { r: 14, hp: 28, s: 88, d: 10, bite: 1, c: PAL.s, c2: PAL.r, drop: 1,
     spawn: { from: 1, weight: () => 10 },
     sprite: { scale: 1,
-      rows: ['..n....', '...n...', '..nnnnn', '.nnwnnn', 'nnnnnnn', 'n.nNnNn', 'n.nnnnn', '...n...', '..n....'],
-      alt: ['...n...', '....n..'] } },
+      rows: ['ss.....', 'sss..SS', '.s.SSss', '..SSsss', '.SSsrrr', '.SSsrwr', '..SSsss', '...SSSS', '......o'],
+      alt: ['...SSSS', '......y'] } },
 
-  // Trkač: mali i brz.
+  // Izviđač: mali brzi robot-pauk.
   runner: { r: 10, hp: 14, s: 158, d: 7, bite: 1, c: PAL.y, c2: PAL.o, drop: 1,
     spawn: { from: 2, weight: w => 3 + w },
     sprite: { scale: 1,
-      rows: ['...yy', '..yyy', '.ywyy', 'yyyyy', 'y.yoy', '.yyyy', '..y..', '.y...'],
-      alt: ['..y..', '...y.'] } },
+      rows: ['....y', '..yyy', '.yyyy', 'yyyyr', 'y.yyy', '..y.y', '.y...'],
+      alt: ['..y.y', '..y..'] } },
 
-  // Grmalj: spor, tvrd, obija po 3 udarca sa gomile.
-  brute: { r: 27, hp: 170, s: 52, d: 22, bite: 3, c: PAL.n, c2: PAL.N, drop: 4, bar: 1,
+  // Teški mek: hodajući oklopni robot, spor i tvrd, obija po 3 komada sa gomile.
+  brute: { r: 27, hp: 170, s: 52, d: 22, bite: 3, c: PAL.S, c2: PAL.d, drop: 4, bar: 1,
     spawn: { from: 3, weight: w => 1 + w * .4 },
     sprite: { scale: 1,
-      rows: ['....NNNNNNN', '..NNnnnnnnn', '.Nnnnnnnnnn', 'Nnnnnnnnnnn', 'NnNNNNNNNNN', 'Nnnwwnnnnnn', 'Nnnwwnnnnnn', 'Nnnnnnnnnnn', 'NnnnwnwnwnR',
-        'NnnnnNNNNNN', 'sssssssssss', 'Nnnnnnnnnnn', 'Nnnnnnnnnnn', '.NNnnnnnnnn', '..NNNNNNNNN', '..NNN......', '.NNNN......'],
-      alt: ['...NNN.....', '...NNNN....'] } },
+      rows: ['......SSSSS', '....SSsssss', '...Ssssssss', '..Sssrrrrrr', '..SssRRRRRR', '...Ssssssss', 'oSSSSSSSSSS', 'SsssSdddddd',
+        'SsssSdSSSSS', 'SsssSdSssss', 'SSSSSdSssss', '.Sss.dddddd', '....SSSSSSS', '....Sss....', '...SSss....', '...SSSS....', '..SSSSS....'],
+      alt: ['...Sss.....', '...SSss....', '..SSSSS....'] } },
 
-  // Pljuvač: drži odstojanje i gađa. Pogodak u gomilu obija komad.
+  // Strelac: vojnik u zelenom oklopu sa narandžastim vizirom. Drži odstojanje i puca, pogodak u gomilu obija komad.
   spitter: { r: 15, hp: 38, s: 62, d: 8, bite: 1, c: PAL.g, c2: PAL.G, drop: 2, range: 340,
     spawn: { from: 3, weight: w => 2 + w * .3 },
     sprite: { scale: 1,
-      rows: ['..ggg.', '.ggggg', 'gwggGg', 'gggggg', 'ggGkkk', '.gggGG', '..g...', '.g....'],
-      alt: ['...g..', '..g...'] },
+      rows: ['...GGG', '..Gggg', '..Gooo', '...ggg', 'GGgggg', 'Gg.Ggg', 'g..ggg', '...g..', '...g..'],
+      alt: ['..g...', '....g.'] },
     behavior(e, dt, i) {
       const sp = e.sp, R = e.t.range;
       if (i.d < R * .8) { i.tx = -i.ny * sp * .7 - i.nx * sp * .3; i.ty = i.nx * sp * .7 - i.ny * sp * .3; }
@@ -59,12 +59,12 @@ export const ENEMIES = {
       }
     } },
 
-  // Demagnetizer: otima najbliže komade sa tvoje gomile.
-  demag: { r: 18, hp: 80, s: 74, d: 10, bite: 1, c: PAL.B, c2: PAL.o, drop: 3, bar: 1,
+  // Ometač: ljubičasti robot sa antenom, kida najbliže komade sa tvoje gomile.
+  demag: { r: 18, hp: 80, s: 74, d: 10, bite: 1, c: PAL.p, c2: PAL.b, drop: 3, bar: 1,
     spawn: { from: 5, weight: w => 1 + w * .25 },
     sprite: { scale: 1,
-      rows: ['......b', '......B', '..BBBBB', '.BBwBBB', '.BBBBBB', 'ooooooo', '.BBBBBB', 'ooooooo', '.BBBBBB', '..B.B..', '.B...B.'],
-      alt: ['...B.B.', '...B...'] },
+      rows: ['......w', '......p', '...pppp', '..ppSSS', '.ppSbbb', '.ppSbwb', '.ppSbbb', '..ppSSS', '...pppp', '..p...p', '.p.....'],
+      alt: ['..p..p.', '...p...'] },
     behavior(e, dt, i) {
       e.cd -= dt;
       if (e.cd > 0 || i.d >= 250 + G.pileR * .5 || !pile.length) return;
@@ -76,14 +76,14 @@ export const ENEMIES = {
     },
     drawMid(v) { const e = v.e; if (e.cd < .6) pring(v.b, v.cx, v.cy, (e.r * 1.6 - e.cd * 20) * v.Z, PAL.b, 3, e.cd * 4); } },
 
-  // Bos: udarni talas obija komade i doziva puzavce. Dolazi na svaki WAVES.bossEvery talas.
-  boss: { name: 'RĐAVA BUŠILICA', r: 62, hp: 2600, s: 46, d: 35, bite: 4, c: PAL.n, c2: PAL.N, drop: 30, bar: 1, boss: 1,
+  // Bos: Gvozdeni kolos, ogromna glava ratne mašine. Udarni talas obija komade i doziva dronove. Dolazi na svaki WAVES.bossEvery talas.
+  boss: { name: 'GVOZDENI KOLOS', r: 62, hp: 2600, s: 46, d: 35, bite: 4, c: PAL.s, c2: PAL.r, drop: 30, bar: 1, boss: 1,
     sprite: { scale: 2,
-      rows: ['..........NNNNNN', '.......NNNnnnnnn', '.....NNnnnnnnnnn', '....Nnnnnnnnnnnn', '...Nnnnnnnnnnnnn', '..Nnnnnnnnnnnnnn',
-        '..NnnnnRRRRnnnnn', '.NnnnnRrrrrRnnnn', '.NnnnnRryyrRnnnn', '.NnnnnRryyrRnnnn', 'NnnnnnRrrrrRnnnn', 'NnnnnnnRRRRnnnnn', 'Nnnnnnnnnnnnnnnn',
-        'NnSSSSSSSSSSSSSS', 'NnSdSdSdSdSdSdSd', 'NnSSSSSSSSSSSSSS', 'Nnnnnnnnnnnnnnnn', 'NnnnnRRRRRRRRRRR', 'NnnnnRwRwRwRwRwR', 'NnnnnRRRRRRRRRRR',
-        'Nnnnnnnnnnnnnnnn', '.Nnnnnnnnnnnnnnn', '.NNnnnnnnnnnnnnn', '..NNnnnnnnnnnnnn', '...NNNnnnnnnnnnn', '.....NNNNNNNNNNN', '........NNNNNNNN'],
-      alt: ['.....NNNNNNNNNNN', '.......NNNNNNNNN'] },
+      rows: ['..........dddddd', '.......dddSSSSSS', '.....ddSSSSSSSSS', '....dSSSSSSSSSSS', '...dSSSSSSSSSSSS', '..dSSSSSSSSSSSSS',
+        '..dSSSSRRRRSSSSS', '.dSSSSRrrrrRSSSS', '.dSSSSRryyrRSSSS', '.dSSSSRryyrRSSSS', 'dSSSSSRrrrrRSSSS', 'dSSSSSSRRRRSSSSS', 'dSSSSSSSSSSSSSSS',
+        'dSssssssssssssss', 'dSsrsrsrsrsrsrsr', 'dSssssssssssssss', 'dSSSSSSSSSSSSSSS', 'dSSSSRRRRRRRRRRR', 'dSSSSRwRwRwRwRwR', 'dSSSSRRRRRRRRRRR',
+        'dSSSSSSSSSSSSSSS', '.dSSSSSSSSSSSSSS', '.ddSSSSSSSSSSSSS', '..ddSSSSSSSSSSSS', '...dddSSSSSSSSSS', '.....ddddddddddd', '........dddddddd'],
+      alt: ['.....ddddddddddd', '.......ddddddddd'] },
     behavior(e, dt, i) {
       e.cd -= dt;
       if (e.cd > 0 || i.d >= 520) return;

@@ -30,6 +30,6 @@ export function buildSprites() {
     else junkSprite(t.k, t, t.art);
   }
   for (const [k, t] of Object.entries(ENEMIES)) enemySprite(k, t.sprite);
-  const c = gridCanvas(PLAYER_ART.rows);
-  Object.assign(PSPR, { c, w: whiteOf(c) });
+  const r = PLAYER_ART.rows, a = PLAYER_ART.alt || [];
+  PSPR.frames = [r, r.slice(0, r.length - a.length).concat(a)].map(rows => { const c = gridCanvas(rows); return { c, w: whiteOf(c) }; });
 }

@@ -45,6 +45,9 @@ export function drawPlayer(b, V) {
   const R = (G.pileR + 12) * V.Z;
   prect(b, x + Math.cos(P.face) * R, y + Math.sin(P.face) * R, 1, 1, Math.floor(G.t * 8) % 2 ? PAL.y : PAL.w);
   if (P.inv > 0 && Math.floor(G.t * 20) % 2) return; // treperi dok je neranjiv
-  drawRot(b, G.hurtF > .25 ? PSPR.w : PSPR.c, x, y, P.face, V.ss);
+  const fr = PSPR.frames[P.walk ? Math.floor(G.t * 6) % 2 : 0], img = G.hurtF > .25 ? fr.w : fr.c;
+  const flip = Math.cos(P.face) < 0 ? -1 : 1, k = V.ss; // gleda levo ili desno, nikad naopako
+  b.setTransform(flip * k, 0, 0, k, Math.round(x), Math.round(y));
+  b.drawImage(img, -(img.width >> 1), -(img.height >> 1));
   b.setTransform(1, 0, 0, 1, 0, 0);
 }

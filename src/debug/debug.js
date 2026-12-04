@@ -24,14 +24,14 @@ export const DEBUG_KEYS = [
   { code: 'KeyB', label: () => 'pozovi bosa', run() { spawnAround('boss', 1); } },
   { code: 'KeyH', label: () => 'izleči', run() { P.hp = P.mhp; } },
   { code: 'KeyJ', label: () => '+50 otpada okolo', run() { for (let i = 0; i < 50; i++) { const a = rnd(0, TAU), d = rnd(120, 420); mkJunk(jtype(junkIndex('barrel')), P.x + Math.cos(a) * d, P.y + Math.sin(a) * d); } } },
-  { code: 'KeyC', label: () => 'auto + kolica pored tebe', run() { mkJunk(JT[junkIndex('car')], P.x + 200, P.y); mkJunk(JT[junkIndex('cart')], P.x - 200, P.y); } },
+  { code: 'KeyC', label: () => 'šatl + sanduk pored tebe', run() { mkJunk(JT[junkIndex('car')], P.x + 200, P.y); mkJunk(JT[junkIndex('cart')], P.x - 200, P.y); } },
   { code: 'KeyO', label: () => '+100 komada direktno na gomilu', run() { computeStats(); for (let i = 0; i < 100 && pile.length < PILE.max; i++) attach(mkJunk(jtype(junkIndex('cart')), P.x, P.y)); } },
   { code: 'KeyZ', label: () => 'umri (test kraja igre)', run() { G.god = false; P.inv = 0; hurtP(Math.ceil(P.hp), P.x + 1, P.y); } },
   { code: 'KeyT', label: () => 'usporeno: ' + onOff(app.timeScale < 1), run() { app.timeScale = app.timeScale < 1 ? 1 : .3; } },
   { code: 'KeyX', label: () => 'hitboksovi: ' + onOff(app.hitboxes), run() { app.hitboxes = !app.hitboxes; } },
 ];
 
-const panel = () => document.getElementById('dbg');
+const panel = () => document.getElementById('debugPanel');
 
 export function toggleDebug() { app.debug = !app.debug; panel().classList.toggle('hid', !app.debug); }
 

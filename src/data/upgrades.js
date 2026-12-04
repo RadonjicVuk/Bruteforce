@@ -16,7 +16,7 @@ import { hurtE, explode } from '../systems/combat.js';
 export const BASE_STATS = () => ({ pull: 1, range: MAGNET.range, dmg: 1, spin: 1, light: 1, armor: 0, fire: 1, recall: 0, regen: 0 });
 
 export const UPGRADES = [
-  { k: 'mag', n: 'Jači magnet', d: '+35% domet i snaga privlačenja. Teške stvari podižeš ranije.', max: 5,
+  { k: 'mag', n: 'Jača telekineza', d: '+35% domet i snaga privlačenja. Teške stvari podižeš ranije.', max: 5,
     stats(s, lv) { s.pull += .35 * lv; s.range *= 1 + .3 * lv; } },
 
   { k: 'dmg', n: 'Kaljeni čelik', d: '+25% štete od svakog komada otpada.', max: 6,
@@ -37,7 +37,7 @@ export const UPGRADES = [
   { k: 'rust', n: 'Otrovna rđa', d: 'Udarci truju neprijatelje. Šteta kroz vreme.', max: 4,
     onHit(lv, e) { e.pt = 3; e.pd = Math.max(e.pd, 5 * lv); } },
 
-  { k: 'tesla', n: 'Elektromagnet', d: 'Munja povremeno skače po najbližim neprijateljima. Jača što je gomila veća.', max: 4,
+  { k: 'tesla', n: 'Munja uma', d: 'Munja povremeno skače po najbližim neprijateljima. Jača što je gomila veća.', max: 4,
     update(lv, dt) {
       if (!enemies.length) return;
       G.vars.teslaT = (G.vars.teslaT ?? 1) - dt;

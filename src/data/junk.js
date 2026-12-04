@@ -6,36 +6,34 @@
 //        mirror: true → redovi su leva polovina + srednja kolona
 //   variants: (opciono) lista slova boje; art je onda funkcija art(slovo) → redovi
 
-// Kolica: korpa od žice sa crvenom drškom.
-function cartArt() {
+// Sanduk: teretni kontejner sa ukrštenim gredama.
+function crateArt() {
   const W = 22, H = 15, rows = [];
   for (let y = 0; y < H; y++) {
     let r = '';
     for (let x = 0; x < W; x++) {
-      if (x === 0) r += y > 1 && y < H - 2 ? 'r' : '.';
-      else if (x === 1) r += '.';
-      else if (y === 0 || y === H - 1 || x === 2 || x === W - 1) r += 's';
-      else r += x % 3 === 2 || y % 3 === 0 ? 'S' : '.';
+      const edge = y === 0 || y === H - 1 || x === 0 || x === W - 1, inner = y === 1 || y === H - 2 || x === 1 || x === W - 2;
+      const t = x / (W - 1), d1 = Math.abs(y - t * (H - 1)) < .9, d2 = Math.abs(y - (1 - t) * (H - 1)) < .9;
+      r += edge ? 'o' : inner ? 'n' : d1 || d2 ? 'o' : (x + y) % 4 === 0 ? 'n' : 'N';
     }
     rows.push(r);
   }
   return rows;
 }
 
-// Auto odozgo, okrenut nadesno. c = boja karoserije.
+// Šatl: mali svemirski brod odozgo, nos nadesno. c = boja krila.
 const SHADE = { b: 'B', r: 'R', y: 'o', g: 'G', s: 'S' };
-function carArt(c) {
+function shuttleArt(c) {
   const W = 36, H = 18, sh = SHADE[c] || 'S', g = Array.from({ length: H }, () => Array(W).fill('.'));
-  const set = (x0, x1, y0, y1, ch) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) g[y][x] = ch; };
-  set(6, 10, 0, 17, 'd'); set(25, 29, 0, 17, 'd');         // gume
-  set(1, 34, 1, 16, c);                                      // karoserija
-  set(1, 34, 1, 1, sh); set(1, 34, 16, 16, sh);              // bokovi u senci
-  for (const [x, y] of [[1, 1], [34, 1], [1, 16], [34, 16]]) g[y][x] = '.';
-  set(23, 26, 3, 14, 'd');                                   // šoferšajbna
-  set(5, 7, 4, 13, 'd');                                     // zadnje staklo
-  set(11, 19, 4, 4, 'w');                                    // odsjaj na krovu
-  set(34, 34, 2, 3, c === 'y' ? 'w' : 'y'); set(34, 34, 14, 15, c === 'y' ? 'w' : 'y'); // farovi
-  set(1, 1, 2, 3, c === 'r' ? 'o' : 'r'); set(1, 1, 14, 15, c === 'r' ? 'o' : 'r');     // stop svetla
+  for (let y = 0; y < H; y++) {
+    const dy = Math.abs(y - 8.5);
+    if (dy > 3) { const k = dy - 3, x0 = Math.round(8 + k), x1 = Math.round(23 - k * 2); for (let x = x0; x <= x1; x++) g[y][x] = dy > 7 ? sh : (x === x1 ? sh : c); }
+    else { const x1 = Math.round(33 - dy * 1.6); for (let x = 2; x <= x1; x++) g[y][x] = dy > 2 ? 'S' : 's'; }
+  }
+  for (let y = 7; y <= 10; y++) for (let x = 24; x <= 27; x++) g[y][x] = 'b';   // kabina
+  g[7][24] = 'w';
+  for (let x = 6; x <= 20; x++) g[8][x] = c;                                     // pruga
+  for (const y of [6, 7, 10, 11]) { g[y][0] = 'o'; g[y][1] = 'y'; }              // motori
   return g.map(r => r.join(''));
 }
 
@@ -64,10 +62,10 @@ export const JUNK_TYPES = [
   { k: 'barrel', n: 'bure', r: 18, m: 12, d: 26, hp: 7, w: 3, mirror: true,
     art: ['.....ooo', '...ooooo', '..ooyyyy', '.ooyyyyy', '.oyyoooo', 'ooyoyyyy', 'ooyoyyyy', 'ooyoyykk', 'ooyoyyyy', 'ooyoyyyy', '.oyyoooo', '.ooyyyyy', '..ooyyyy', '...ooooo', '.....ooo'] },
 
-  { k: 'cart', n: 'kolica', r: 24, m: 25, d: 40, hp: 10, w: 1.1, art: cartArt() },
+  { k: 'cart', n: 'sanduk', r: 24, m: 25, d: 40, hp: 10, w: 1.1, art: crateArt() },
 
-  { k: 'car', n: 'auto', r: 40, m: 60, d: 75, hp: 18, w: .35,
-    variants: ['b', 'r', 'y', 'g', 's'], art: carArt },
+  { k: 'car', n: 'šatl', r: 40, m: 60, d: 75, hp: 18, w: .35,
+    variants: ['b', 'r', 'y', 'g', 's'], art: shuttleArt },
 ];
 
 export const junkIndex = k => JUNK_TYPES.findIndex(t => t.k === k);

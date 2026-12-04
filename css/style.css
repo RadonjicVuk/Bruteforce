@@ -30,6 +30,8 @@ p { margin: 0 0 12px; color: var(--s) }
 button { font: 14px var(--pix); background: var(--r); color: var(--w); border: 0; border-radius: 0; padding: 14px 22px; min-height: 48px; cursor: pointer;
   box-shadow: 0 0 0 4px var(--k), 0 6px 0 4px var(--R) ; margin: 4px 4px 10px }
 button:hover { background: #ff6a5a }
+button.alt { background: var(--B, #2c5cff); box-shadow: 0 0 0 4px var(--k), 0 6px 0 4px #18307a }
+button.alt:hover { background: #4a78ff }
 button:active { transform: translateY(4px); box-shadow: 0 0 0 4px var(--k), 0 2px 0 4px var(--R) }
 button:focus-visible { outline: 4px solid var(--b); outline-offset: 6px }
 
@@ -50,5 +52,5 @@ button:focus-visible { outline: 4px solid var(--b); outline-offset: 6px }
 .stats div { background: var(--k); padding: 10px 12px; color: var(--s); box-shadow: 0 0 0 4px var(--d) }
 .stats b { display: block; font: 18px/1.6 var(--pix); color: var(--y) }
 .small { font-size: 19px; color: var(--S); margin-top: 14px }
-#dbg { position: fixed; right: 10px; bottom: 10px; background: rgba(0, 0, 0, .92); padding: 10px 12px; font: 18px/1.05 var(--txt); color: var(--b);
+#debugPanel { position: fixed; right: 10px; bottom: 10px; background: rgba(0, 0, 0, .92); padding: 10px 12px; font: 18px/1.05 var(--txt); color: var(--b);
   pointer-events: none; white-space: pre; box-shadow: 0 0 0 3px var(--k), 0 0 0 6px var(--b) }

@@ -79,6 +79,15 @@ export const CAMERA = {
   shakeDecay: 1.7,
 };
 
+// Kontrola rukom preko kamere (taster F).
+export const HAND = {
+  wasm: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm',
+  lib: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/vision_bundle.mjs',
+  model: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
+  confirm: 0.12,     // koliko sekundi pokret mora da traje da bi se prihvatio (protiv treperenja)
+  aimDead: 0.08,     // koliko dlan mora da se pomeri od sredine kadra da bi nišanio rukom
+};
+
 // Arkadni izgled: igra se crta u malom baferu (~320x180) i uvećava celim brojem.
 export const RETRO = {
   rows: 180,         // koliko piksela igre ima kraća strana ekrana

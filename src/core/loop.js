@@ -3,6 +3,7 @@ import { app, cam, G, P, input } from './state.js';
 import { CAMERA } from '../config.js';
 import { clamp } from '../util/math.js';
 import { update } from './game.js';
+import { readHand } from './hand.js';
 import { updateFx } from '../systems/fx.js';
 import { render } from '../gfx/render.js';
 import { updateDebugPanel } from '../debug/debug.js';
@@ -32,6 +33,7 @@ function frame(now) {
   } else if (app.mode === 'over') updateFx(raw);
   if (app.mode !== 'pause' && app.mode !== 'pick') G.tr = Math.max(0, G.tr - raw * CAMERA.shakeDecay);
 
+  readHand();
   updateCamera(raw);
   render();
   updateDebugPanel(fps);

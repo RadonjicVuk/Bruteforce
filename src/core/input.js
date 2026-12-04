@@ -4,6 +4,7 @@ import { initAudio } from './audio.js';
 import { start, setPause } from './game.js';
 import { choose } from '../ui/screens.js';
 import { toggleDebug, handleDebugKey } from '../debug/debug.js';
+import { toggleHand } from './hand.js';
 
 const NO_SCROLL = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'F2'];
 
@@ -11,6 +12,7 @@ function onKey(c) {
   if (c === 'Backquote' || c === 'F2') return toggleDebug();
   if (c === 'KeyM') { app.muted = !app.muted; return; }
   if (c === 'KeyV') { app.crt = !app.crt; return; }
+  if (c === 'KeyF') { toggleHand(); return; }
   const m = app.mode;
   if (m === 'menu' && (c === 'Enter' || c === 'Space')) return start();
   if (m === 'over' && (c === 'KeyR' || c === 'Enter')) return start();

@@ -13,18 +13,19 @@
 
 <div id="menu" class="scr"><div class="box">
   <h1>MAGNETKO</h1>
-  <p>Ti si magnet. Nemaš oružje. Sve gvožđe na otpadu se lepi za tebe, vrti se oko tebe i melje sve što ti priđe. Što je gomila veća, jači si, ali sporiji.</p>
+  <p>Ti si svemirski mistik bez oružja. Telekinezom podižeš olupine i otpad sa bojišta, vrtiš ih oko sebe i melješ robote koji ti priđu. Što je gomila veća, jači si, ali sporiji.</p>
   <div class="keys">
     <b>WASD / strelice</b><span>kretanje, nabijaj neprijatelje gomilom</span>
     <b>Desni klik / Space</b><span>ispali SVE što nosiš u pravcu miša, kao top</span>
+    <b>F (kamera)</b><span>upravljaj rukom: stisnuta šaka drži otpad, otvoren dlan ga pušta da odleti tamo gde je ruka</span>
     <b>Esc / P</b><span>pauza</span>
     <b>M</b><span>zvuk uključi/isključi</span>
     <b>V</b><span>CRT efekat uključi/isključi</span>
     <b>` (ili F2)</b><span>debug meni</span>
   </div>
   <div class="blink">PRITISNI ENTER</div>
-  <button id="play">Igraj</button>
-  <div class="small">Posle svakog talasa biraš 1 od 3 nadogradnje. Teže stvari (kolica, auti) možeš da podigneš tek kad ti gomila naraste.</div>
+  <button id="play">Igraj</button><button id="cam" class="alt">Kamera: ruka</button>
+  <div class="small">Posle svakog talasa biraš 1 od 3 nadogradnje. Teže stvari (sanduci, šatlovi) možeš da podigneš tek kad ti gomila naraste.</div>
 </div></div>
 
 <div id="pick" class="scr hid"><div class="box">
@@ -36,12 +37,13 @@
 <div id="pause" class="scr hid"><div class="box"><h2>PAUZA</h2><p>Esc ili P za nastavak.</p><button id="resume">Nastavi</button></div></div>
 
 <div id="over" class="scr hid"><div class="box">
-  <h2>DEMAGNETISAN</h2>
+  <h2>PAO SI</h2>
   <div class="stats" id="ostats"></div>
   <button id="again">Ponovo (R)</button>
 </div></div>
 
-<div id="dbg" class="hid"></div>
+<!-- id ne sme biti "dbg": MediaPipe tada pukne jer je window.dbg element umesto funkcije -->
+<div id="debugPanel" class="hid"></div>
 
 <script type="module" src="src/main.js"></script>
 </body>

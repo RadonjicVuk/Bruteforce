@@ -23,6 +23,7 @@ src/
     game.js           nova igra / start / pauza / kraj + redosled update-a
     loop.js           requestAnimationFrame, hit-stop, kamera
     input.js          tastatura i miš
+    hand.js           kamera + MediaPipe: čita šaku i broji ispružene prste
     audio.js          sintisajzer (tone, nz)
 
   data/               SADRŽAJ: ovde dodaješ nove stvari
@@ -31,7 +32,8 @@ src/
     upgrades.js       nadogradnje (+ kuke: stats, onFire, onHit, update...)
     sounds.js         chiptune zvučni efekti
     palette.js        paleta ARKADA-16 (slovo → boja)
-    player.js         pixel mreža magneta
+    player.js         pixel mreža junaka (2 frejma hoda)
+    gestures.js       pokreti ruke (šaka, dlan...) i šta rade
 
   systems/            pravila igre
     player.js         kretanje, nišan, okidanje
@@ -41,6 +43,7 @@ src/
     combat.js         šteta, smrt, povreda igrača, eksplozije, plen
     waves.js          talasi i prelaz na izbor nadogradnje
     upgrades.js       računa statistike i poziva kuke nadogradnji
+    gestures.js       pretvara ruku u pokrete, G.hold, nišan rukom
     fx.js             čestice, prstenovi, tekst, tresenje, natpisi
     music.js          bas ritam koji ubrzava sa brojem neprijatelja
 
@@ -82,6 +85,16 @@ magnetoder: { r: 16, hp: 50, s: 90, d: 12, bite: 2, c: PAL.p, c2: PAL.k, drop: 2
 Redovi su **leva polovina + srednja kolona**, a desna strana se pravi kao ogledalo. Slova su boje iz `palette.js`, a `.` je providno.
 Bez obrisa: pozadina je crna, pa sprajt treba da bude od jarkih boja. Neka bude približno `r` piksela širok (r = poluprečnik u svetskim jedinicama).
 Spawn tabela, animacija hoda, bela verzija na pogodak, zelena na otrov, sudari i plen rade sami.
+
+### Nov pokret ruke
+Dodaj unos u `src/data/gestures.js`:
+```js
+{ k: 'shield', n: 'Dva prsta', d: 'Gomila se zbije u štit.', unlocked: false, hold: true,
+  detect: h => h.fingers === 2,          // h = { fingers, x, y, lm } (lm = 21 tačka šake iz MediaPipe-a)
+  onStart() { ... }, onHold(dt) { ... }, onEnd() { ... } },
+```
+Prvi otključan unos čiji `detect` vrati true postaje aktivan pokret (posle `HAND.confirm` sekundi, da ne treperi). `hold` kaže da li telekineza za to vreme vuče otpad.
+`unlocked: false` je pokret koji će kasnije otključavati nadogradnja: dovoljno je da njen `onPick` nađe pokret i postavi mu `unlocked = true`.
 
 ### Nova nadogradnja
 Dodaj unos u `src/data/upgrades.js`. Izaberi kuku koja ti treba:

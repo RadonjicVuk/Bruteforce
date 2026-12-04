@@ -5,6 +5,7 @@ import { SFX } from '../data/sounds.js';
 import { computeStats, emit } from '../systems/upgrades.js';
 import { seedJunk, updateJunk } from '../systems/junk.js';
 import { updatePlayer } from '../systems/player.js';
+import { updateGestures } from '../systems/gestures.js';
 import { updatePile } from '../systems/pile.js';
 import { updateEnemies, updateBullets } from '../systems/enemies.js';
 import { startWave, updateWaves } from '../systems/waves.js';
@@ -40,6 +41,7 @@ export function gameOver() {
 export function update(dt) {
   G.t += dt;
   computeStats();
+  updateGestures(dt);
   updatePlayer(dt);
   updatePile(dt);
   updateJunk(dt);

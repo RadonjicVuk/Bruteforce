@@ -1,5 +1,6 @@
 // Arkadni HUD u baferu niske rezolucije, bitmap fontom 3x5 (gfx/font.js).
-import { G, P, pile, enemies } from '../core/state.js';
+import { G, P, pile, enemies, hand } from '../core/state.js';
+import { GESTURES } from '../data/gestures.js';
 import { JUNK_TYPES } from '../data/junk.js';
 import { PAL } from '../data/palette.js';
 import { prect } from './pixel.js';
@@ -40,7 +41,7 @@ export function drawHud(b, bw, bh) {
   // dole: ispaljivanje, treperi dok ga prvi put ne iskoristiš
   if (pile.length >= 5 && (G.firstFire || Math.floor(G.t * 3) % 2)) {
     const ready = G.fireCd <= 0;
-    btext(b, (narrow ? 'ISPALI ' : 'DESNI KLIK / SPACE: ISPALI ') + pile.length, bw / 2, bh - 9, ready ? (G.firstFire ? PAL.S : PAL.w) : PAL.d, 1, 'center');
+    btext(b, (narrow || hand.on ? 'ISPALI ' : 'DESNI KLIK / SPACE: ISPALI ') + pile.length, bw / 2, bh - 9, ready ? (G.firstFire ? PAL.S : PAL.w) : PAL.d, 1, 'center');
   }
 
   // veliki natpis, treperi pred kraj
@@ -48,4 +49,22 @@ export function drawHud(b, bw, bh) {
     const bn = G.ban, k = textWidth(bn.txt, 3) < bw - 8 ? 3 : 2;
     if (!(bn.t < .4 && Math.floor(bn.t * 16) % 2)) btext(b, bn.txt, bw / 2, Math.round(bh * .3), bn.col, k, 'center', PAL.d);
   }
+}
+
+// Mali prikaz kamere u donjem desnom uglu: pikselizovan snimak, tačke šake i ime pokreta.
+export function drawHandPreview(b, bw, bh) {
+  b.setTransform(1, 0, 0, 1, 0, 0);
+  const w = 48, h = 36, x = bw - w - pad, y = bh - h - pad - 7;
+  if (!hand.on) {
+    btext(b, hand.status || 'F: KAMERA', bw - pad, bh - 9, hand.status ? PAL.o : PAL.d, 1, 'right');
+    return;
+  }
+  const v = hand.video;
+  if (v && v.readyState >= 2) { b.setTransform(-1, 0, 0, 1, x + w, y); b.drawImage(v, 0, 0, w, h); b.setTransform(1, 0, 0, 1, 0, 0); }
+  prect(b, x - 1, y - 1, w + 2, 1, PAL.B); prect(b, x - 1, y + h, w + 2, 1, PAL.B);
+  prect(b, x - 1, y, 1, h, PAL.B); prect(b, x + w, y, 1, h, PAL.B);
+  const col = hand.gesture === 'open' ? PAL.y : hand.gesture === 'fist' ? PAL.b : PAL.w;
+  if (hand.lm) for (const p of hand.lm) prect(b, x + (1 - p.x) * w, y + p.y * h, 1, 1, col);
+  const g = GESTURES.find(q => q.k === hand.gesture);
+  btext(b, !hand.seen ? 'NEMA RUKE' : g ? g.n : '...', x + w, bh - 9, hand.seen ? col : PAL.S, 1, 'right');
 }
