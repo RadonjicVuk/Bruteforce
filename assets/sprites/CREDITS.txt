@@ -1,0 +1,26 @@
+SPRITE SHEET CREDITS / ORIGINAL ATTRIBUTION
+
+Attribution has been moved from the image panels to this file for asset integration. Frames have been selected, cropped, keyed to transparency, mirrored where required, aligned and resized for this prototype.
+
+Armored Assault Tank (AAT)
+Ripped by United_Snakes53. Original sheet requests credit if used.
+
+Battle Droid — Star Wars Episode III: Revenge of the Sith (GBA)
+Ripped by Grim & United_Snakes.
+Original source printed on sheet: http://spritedatabase.net
+
+Assault Droid — Star Wars Episode III (GBA)
+Ripped by Grim. Original sheet requests credit if used.
+Original source printed on sheet: http://sdb.neuropod.net
+
+Anakin Skywalker — Star Wars Episode III (GBA)
+Ripped by Grim. Original sheet requests credit if used.
+Original source printed on sheet: http://sdb.neuropod.net
+
+General Grievous — Star Wars Episode III: Revenge of the Sith (GBA)
+Ripped by Grim.
+Original source printed on sheet: http://spritedatabase.net
+
+Star Wars and original game artwork remain the property of their respective rights holders. Attribution is not a license or a representation that permission has been granted. Keep these credits with the assets and retain the original sheets.
+
+Integration mapping: player=Anakin; enemy_basic=Battle Droid; enemy_assault=Assault Droid; miniboss=General Grievous; boss=Armored Assault Tank.
