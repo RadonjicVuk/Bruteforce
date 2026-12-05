@@ -60,3 +60,25 @@ button:focus-visible { outline: 4px solid var(--b); outline-offset: 6px }
 .card:after { content: ""; position: absolute; left: 0; bottom: 0; height: 6px; width: calc(var(--fill, 0) * 100%); background: var(--y) }
 .card.held { box-shadow: 0 0 0 4px var(--y) }
 #pickHand { min-height: 1.2em; color: var(--b) }
+
+/* kartice nadogradnje: znak rukom + taster gore, boja kategorije (--tag) za traku, oznaku i ono što dobijaš */
+#pick .box { width: min(940px, 100%) }
+.card { box-shadow: 0 0 0 4px var(--d); padding-top: 18px; gap: 10px; justify-content: flex-start }
+.card:before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--tag) }
+.card:hover, .card:focus-visible { box-shadow: 0 0 0 4px var(--tag) }
+.card.held { box-shadow: 0 0 0 4px var(--y) }
+.sign { display: flex; align-items: flex-end; justify-content: center; gap: 12px; padding-bottom: 12px; border-bottom: 2px dashed var(--d) }
+.hand { width: 80px; height: 95px; image-rendering: pixelated; transition: transform .1s steps(2) }
+.card.held .hand { transform: scale(1.15) }
+.or { font: 18px var(--txt); color: var(--S); padding-bottom: 8px }
+.key { font: 16px/1 var(--pix); color: var(--k); background: var(--w); padding: 8px 10px; margin-bottom: 6px; box-shadow: 0 4px 0 var(--S) }
+.head { display: flex; align-items: center; gap: 12px }
+.ico { image-rendering: pixelated; flex: none }
+.tag { display: inline-block; font: 8px/1 var(--pix); color: var(--k); background: var(--tag); padding: 4px 6px; margin-bottom: 6px }
+.card .t { display: block; color: var(--w) }
+.lvl { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.pips i.nx { background: var(--tag); animation: blink 1s steps(1) infinite }
+@media (prefers-reduced-motion: reduce) { .pips i.nx { animation: none } }
+.card .d { color: var(--s) }
+.fx { margin-top: auto; font: 20px/1.1 var(--txt); color: var(--S); background: #0c0c16; padding: 8px 10px; box-shadow: inset 4px 0 0 var(--tag) }
+.fx b { color: var(--tag); font-weight: normal }
