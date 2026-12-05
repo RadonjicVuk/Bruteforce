@@ -25,7 +25,7 @@ Može i dupli klik na `start.bat`. Igra se otvara na http://localhost:5173. Treb
 
 ## Kamera
 
-Taster F ili dugme "Kamera: ruka" u meniju. Prepoznavanje šake radi MediaPipe Hand Landmarker direktno u pregledaču, a model se učitava sa CDN-a tek kad uključiš kameru. Kamera radi samo na `localhost` ili `https`. Snimak ne izlazi iz pregledača.
+Taster F ili dugme "Kamera: ruka" u meniju. Prepoznavanje šake radi MediaPipe Hand Landmarker direktno u pregledaču, a biblioteka i model su u `assets/mediapipe/`, pa radi i bez interneta. Kamera i model se učitavaju čim otvoriš stranicu. Kamera radi samo na `localhost` ili `https`. Snimak ne izlazi iz pregledača.
 
 ## Sprajtovi
 

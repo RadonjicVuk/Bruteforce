@@ -1,4 +1,4 @@
-// Kamera + prepoznavanje šaka (MediaPipe Hand Landmarker, učitava se sa CDN-a tek kad uključiš kameru).
+// Kamera + prepoznavanje šaka (MediaPipe Hand Landmarker, lokalno iz assets/mediapipe, učitava se čim se otvori stranica).
 // Prate se obe ruke. Ovde se samo čitaju ruke (položaj, broj ispruženih prstiju, pesnica / otvoren dlan).
 // Šta koja kombinacija radi je u data/gestures.js.
 import { hand } from './state.js';

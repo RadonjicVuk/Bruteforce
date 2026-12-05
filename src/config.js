@@ -121,9 +121,10 @@ export const ENERGY = {
 
 // Kontrola rukom preko kamere (taster F).
 export const HAND = {
-  wasm: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm',
-  lib: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/vision_bundle.mjs',
-  model: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
+  // MediaPipe biblioteka i model su u assets/mediapipe/ (radi i bez interneta), putanje su u odnosu na ovaj fajl.
+  wasm: new URL('../assets/mediapipe/wasm', import.meta.url).href,
+  lib: new URL('../assets/mediapipe/vision_bundle.mjs', import.meta.url).href,
+  model: new URL('../assets/mediapipe/hand_landmarker.task', import.meta.url).href,
   pickHold: 0.7,      // koliko sekundi držiš 1, 2 ili 3 prsta da izabereš nadogradnju
   pickGrace: 0.3,    // kraće treperenje od ovoga (u sekundama) ne poništava brojanje izbora
   // Ruke: pesnica = najviše fistMax ispruženih prstiju, otvoren dlan = bar openMin.
