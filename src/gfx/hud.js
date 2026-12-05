@@ -74,23 +74,18 @@ export function drawHud(b, bw, bh) {
 }
 
 // Mali prozor u donjem desnom uglu: umesto snimka kamere tu su dve pixel rukavice koje ponavljaju
-// položaj i oblik tvojih ruku (pesnica, otvoren dlan, broj prstiju), a ispod je ime pokreta.
+// položaj i oblik tvojih ruku (pesnica, otvoren dlan, broj prstiju).
 const GW = 16, GH = 19; // veličina rukavice (gfx/hands.js)
 function gloveOf(q) {
   if (q.fist) return FIST('b');
   if (q.open) return PALM('y');
   return handCanvas(q.up.slice(1).filter(Boolean).length, 'S', q.up[0]); // između: tačno ispruženi prsti
 }
-// Natpis ispod prozora sa rukavicama (crta se u HUD baferu, krupnije).
+// Kad kamera nije uključena: kratka poruka dole desno (F: KAMERA, UČITAVAM, NEMA KAMERE).
 export function drawHandPreview(b, bw, bh) {
+  if (hand.on) return;
   b.setTransform(1, 0, 0, 1, 0, 0);
-  if (!hand.on) {
-    btext(b, hand.status || 'F: KAMERA', bw - pad, bh - 9, hand.status ? PAL.o : PAL.d, 1, 'right');
-    return;
-  }
-  const g = GESTURES.find(q => q.k === hand.gesture);
-  const label = !hand.seen ? 'NEMA RUKU' : hand.hands.length < 2 ? 'POKAŽI OBE RUKE' : g ? g.n : '...';
-  btext(b, label, bw - pad, bh - 9, hand.hands.length === 2 ? (g ? PAL.w : PAL.S) : PAL.o, 1, 'right');
+  btext(b, hand.status || 'F: KAMERA', bw - pad, bh - 9, hand.status ? PAL.o : PAL.d, 1, 'right');
 }
 
 // Prozor sa rukavicama: crta se u glavnom baferu (ne u HUD-u), pa su rukavice upola manje od HUD ikonica.
@@ -98,7 +93,7 @@ export function drawHandPreview(b, bw, bh) {
 export function drawHandGloves(b, bw, bh) {
   if (!hand.on) return;
   b.setTransform(1, 0, 0, 1, 0, 0);
-  const hs = RETRO.hudScale, w = 96, h = 60, x = bw - w - pad * hs, y = bh - h - pad * hs - 7 * hs;
+  const hs = RETRO.hudScale, w = 96, h = 60, x = bw - w - pad * hs, y = bh - h - pad * hs;
   b.globalAlpha = .55; prect(b, x, y, w, h, PAL.k); b.globalAlpha = 1;
   prect(b, x - 1, y - 1, w + 2, 1, PAL.B); prect(b, x - 1, y + h, w + 2, 1, PAL.B);
   prect(b, x - 1, y, 1, h, PAL.B); prect(b, x + w, y, 1, h, PAL.B);

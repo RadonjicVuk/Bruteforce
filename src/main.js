@@ -7,6 +7,7 @@ import { buildSprites } from './gfx/sprites.js';
 import { buildGround } from './gfx/ground.js';
 import { loadSheets } from './gfx/sheets.js';
 import { bindScreens } from './ui/screens.js';
+import { autoStartHand } from './core/hand.js';
 
 view.cv = document.getElementById('c');
 view.ctx = view.cv.getContext('2d');
@@ -25,3 +26,6 @@ setupInput();
 bindScreens({ onStart: start, onResume: () => setPause(false), onMenu: toMenu });
 newGame(); // svet iza menija
 startLoop();
+// Kamera i model za ruke se učitavaju odmah (dok je početna strana), a ne kad krene partija:
+// učitavanje biblioteke i modela i prvo prepoznavanje inače zakoče prve sekunde igre.
+autoStartHand();

@@ -13,7 +13,8 @@ export async function toggleHand() {
   else { optOut = false; await startHand(); }
 }
 
-// Zove se na početku partije (core/game.js): igra se rukama, pa se kamera uključuje sama.
+// Zove se čim se stranica učita (main.js) i ponovo na početku partije (core/game.js), ako tad još nije uključena.
+// Kamera i model se učitavaju dok si na početnoj strani, da partija ne zakoči na početku.
 export function autoStartHand() { if (!hand.on && !busy && !optOut) startHand(); }
 
 export async function startHand() {
@@ -31,6 +32,10 @@ export async function startHand() {
       const files = await FilesetResolver.forVisionTasks(HAND.wasm);
       landmarker = await HandLandmarker.createFromOptions(files, {
         baseOptions: { modelAssetPath: HAND.model, delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 2 });
+      // Zagrevanje: prvo prepoznavanje traje dugo (GPU pravi šejdere i rezerviše memoriju) i zamrzne stranicu
+      // na trenutak. Zato ga radimo odmah ovde (na početnoj strani), a ne u prvom frejmu igre.
+      lastTs = performance.now();
+      landmarker.detectForVideo(v, lastTs);
     }
     hand.on = true; hand.status = '';
   } catch (err) {
