@@ -6,6 +6,7 @@ import { PAL } from '../data/palette.js';
 import { prect } from './pixel.js';
 import { btext, textWidth } from './font.js';
 import { FIST, PALM, handCanvas } from './hands.js';
+import { isGun } from '../systems/blaster.js';
 
 const pad = 4;
 
@@ -77,6 +78,7 @@ export function drawHud(b, bw, bh) {
 // položaj i oblik tvojih ruku (pesnica, otvoren dlan, broj prstiju).
 const GW = 16, GH = 19; // veličina rukavice (gfx/hands.js)
 function gloveOf(q) {
+  if (isGun(q)) return handCanvas(1, 'r', true); // pištolj (blaster): kažiprst napred, palac gore, crvena manžetna
   if (q.fist) return FIST('b');
   if (q.open) return PALM('y');
   return handCanvas(q.up.slice(1).filter(Boolean).length, 'S', q.up[0]); // između: tačno ispruženi prsti

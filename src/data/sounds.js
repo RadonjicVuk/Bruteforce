@@ -4,6 +4,7 @@ import { rnd } from '../util/math.js';
 
 export const SFX = {
   clink(m) { if (!thr('clink', 30)) return; const f = Math.min(2000, 1600 / Math.sqrt(m)) * rnd(.94, 1.06); tone(f, .04, 'square', .05); tone(f * 1.5, .05, 'square', .04, 0, .035); if (m > 8) tone(f * .25, .15, 'triangle', .18, f * .12); },
+  blast() { if (!thr('blast', 60)) return; tone(rnd(1300, 1500), .07, 'square', .05, 300); nz(.04, .12, 5000, 'highpass'); },
   hit() { if (!thr('hit', 45)) return; nz(.05, .2, 3000, 'lowpass'); tone(rnd(180, 240), .06, 'square', .05, 70); },
   clank() { if (!thr('clank', 70)) return; tone(rnd(500, 620), .12, 'square', .05, 120); },
   kill(big) { if (!thr('kill', 35)) return; nz(big ? .45 : .15, big ? .45 : .25, big ? 1500 : 3500, 'lowpass', big ? 100 : 400); tone(big ? 300 : 600, big ? .35 : .12, 'square', .06, big ? 40 : 80); },

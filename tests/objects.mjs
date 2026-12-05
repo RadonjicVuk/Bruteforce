@@ -129,3 +129,27 @@ console.log('PASS: exactly one 44px giant, all other ambient props <=21px, all s
   hand.on = false; hand.hands = [];
   console.log('PASS: kretanje rukama ide istom brzinom bez obzira na razmak ruku (' + speeds[0].toFixed(1) + ')');
 }
+
+// Blaster: ruka kao pištolj (palac + kažiprst) puca u pravcu gledanja; drugi oblici ne pucaju; izbor nadogradnje ignoriše pištolj.
+{
+  const { hand, shots, enemies: EN, P: PL, G: GG } = await import('../src/core/state.js');
+  const { isGun } = await import('../src/systems/blaster.js');
+  const { BLASTER } = await import('../src/config.js');
+  const gun = { x: .3, y: .5, up: [true, true, false, false, false], fingers: 2, fist: false, open: false, slot: 0 };
+  const two = { x: .3, y: .5, up: [false, true, true, false, false], fingers: 2, fist: false, open: false, slot: 0 };
+  assert(isGun(gun)); assert(!isGun(two)); assert(!isGun({ up: [true, true, true, true, true] }));
+  reset(); GG.toSpawn = 0; GG.spawnT = 1e9; PL.face = 0;
+  const e = spawnEnemy('battle', 120, 0), hp0 = e.hp; e.s = 0;
+  hand.on = true; hand.hands.length = 0; hand.hands.push(two);
+  for (let i = 0; i < 30; i++) update(1 / 60);
+  assert.equal(shots.length, 0, '2 prsta (kažiprst + srednji) ne pucaju');
+  hand.hands[0] = gun;
+  let fired = 0; shots.push = function (...a) { fired++; return Array.prototype.push.apply(this, a); };
+  for (let i = 0; i < 60; i++) update(1 / 60);
+  delete shots.push;
+  assert(fired >= BLASTER.rate - 1 && fired <= BLASTER.rate + 1, 'brzina paljbe ' + fired);
+  assert(e.hp < hp0 || e.dead, 'metak pogađa neprijatelja ispred');
+  assert(shots.length && shots.every(s => s.vx > 0 && Math.abs(s.vy) < s.vx * .2), 'puca u pravcu gledanja');
+  hand.on = false; hand.hands.length = 0; for (let i = 0; i < 60; i++) update(1 / 60);
+  console.log('PASS: blaster (poza pištolja puca ' + fired + '/s u pravcu gledanja i pogađa, 2 prsta ne pucaju)');
+}

@@ -1,6 +1,6 @@
 // Crta svet u mali bafer (~320x180 piksela igre), pa ga uvećava CELIM brojem, bez zamućenja i polu-piksela.
 // Slojevi: tlo → polje magneta → otpad → neprijatelji → gomila i igrač → efekti → HUD → CRT.
-import { app, view, cam, G, P, S, junk, pile, enemies, bullets, parts, texts, bolts, corpses } from '../core/state.js';
+import { app, view, cam, G, P, S, junk, pile, enemies, bullets, shots, parts, texts, bolts, corpses } from '../core/state.js';
 import { RETRO, JUNK, JUICE } from '../config.js';
 import { PAL } from '../data/palette.js';
 import { rnd } from '../util/math.js';
@@ -60,6 +60,7 @@ export function render() {
   drawLooseJunk(vis);
   b.setTransform(1, 0, 0, 1, 0, 0);
   drawBullets();
+  drawShots();
   for (const c of corpses) drawCorpse(b, c, V);
   for (const e of enemies) if (vis(e.x, e.y, e.r * 2.5)) drawEnemy(b, e, V);
   if (playing || pile.length) drawPileAndPlayer();
@@ -107,6 +108,17 @@ function drawLooseJunk(vis) {
     if (it.st === 2) { b.fillStyle = PAL.o; for (let k = 1; k < 4; k++) b.fillRect(Math.round(x - it.vx * .012 * k * V.Z), Math.round(y - it.vy * .012 * k * V.Z), 1, 1); }
     if(it.st===0 && it.life<JUNK.warnTime && Math.floor(G.t*8)%2) continue;
     drawItem(b, it, V);
+  }
+}
+
+// Metci igračevog blastera: cijan crtica sa belim vrhom.
+function drawShots() {
+  b.setTransform(1, 0, 0, 1, 0, 0);
+  for (const s of shots) {
+    const [x, y] = toB(s.x, s.y), d = Math.hypot(s.vx, s.vy) || 1, dx = s.vx / d, dy = s.vy / d;
+    pline(b, x - dx * 9, y - dy * 9, x, y, PAL.B);
+    pline(b, x - dx * 7 + 1, y - dy * 7, x + 1, y, PAL.b); pline(b, x - dx * 7, y - dy * 7 + 1, x, y + 1, PAL.b);
+    prect(b, x, y, 2, 2, PAL.w);
   }
 }
 

@@ -20,6 +20,7 @@ export const junk = [];   // sav otpad: st 0 slobodan, 1 na gomili, 2 leti
 export const pile = [];   // otpad koji je trenutno na gomili, redom kako je zakačen
 export const enemies = [];
 export const bullets = [];
+export const shots = [];   // metci igračevog blastera (systems/blaster.js): { x, y, vx, vy, l }
 export const parts = [];
 export const texts = [];
 export const bolts = [];
@@ -46,7 +47,7 @@ export function resetState() {
     pileR: PLAYER.core, pileMass: 0, capM: PILE.capBase, capN: PILE.max, energy: 0, superT: 0,
   });
   Object.assign(P, { x: 0, y: 0, vx: 0, vy: 0, hp: PLAYER.hp, mhp: PLAYER.hp, inv: 0, face: 0 });
-  for (const a of [junk, pile, enemies, bullets, parts, texts, bolts, corpses, words, decals]) a.length = 0;
+  for (const a of [junk, pile, enemies, bullets, shots, parts, texts, bolts, corpses, words, decals]) a.length = 0;
   cam.x = 0;
   cam.y = 0;
 }

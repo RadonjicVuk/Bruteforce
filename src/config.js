@@ -106,6 +106,18 @@ export const CAMERA = {
   zoomPileDiv: 500,  // što veće, to se kamera manje odmiče kad gomila raste
 };
 
+// Blaster: ruka kao pištolj (palac i kažiprst gore, ostali prsti savijeni) puca u pravcu u kom gledaš.
+// Bez kamere: drži X. Logika je u systems/blaster.js, crtanje u gfx/render.js.
+export const BLASTER = {
+  rate: 5,           // metaka u sekundi dok držiš pištolj
+  damage: 8,         // šteta po metku (B1 droid ima 28 HP)
+  speed: 620,        // brzina metka
+  life: 0.7,         // koliko sekundi metak leti
+  knock: 40,         // odbacivanje pogođenog neprijatelja
+  spread: 0.05,      // nasumično rasipanje (radijani)
+  confirm: 0.08,     // koliko sekundi poza pištolja mora da traje pre prvog metka (protiv treperenja)
+};
+
 // Energija za super moć (systems/super.js). Puni se ubistvima, troši se znakom V ili tasterom Q.
 export const ENERGY = {
   max: 100,
