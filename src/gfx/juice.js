@@ -26,7 +26,7 @@ function burstRows(cx, cy, rx, ry, spikes, amp, seed, fill) {
 }
 
 // Oblačić sa rečju se iscrta jednom u mali canvas i čuva na samoj reči.
-function wordImage(w) {
+export function wordImage(w) {
   if (w.img) return w.img;
   const W = HIT_WORDS[w.tier], k = W.k, tw = textWidth(w.txt, k), th = 5 * k;
   const rx = Math.round(tw / 2 + 2 + k), ry = Math.round(th / 2 + 2 + k), amp = .22;

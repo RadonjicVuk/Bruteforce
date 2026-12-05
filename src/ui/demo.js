@@ -1,7 +1,7 @@
 // Animacija na početnoj strani: kako se igra rukama.
 // Levo "kamera": pesnica kruži oko otvorenog dlana, a strelica od dlana ka pesnici je pravac kretanja.
 // Desno "igra": lik hoda baš u tom pravcu, a oko njega se vrti otpad. Posle kruga pesnica se otvori
-// (otpad odleti), pa dve pesnice (supernova). Red u legendi koji odgovara fazi svetli (data-phase).
+// (otpad odleti i obori droide ispred lika), pa dve pesnice (supernova obori droide okolo). Red u legendi koji odgovara fazi svetli (data-phase).
 import { app } from '../core/state.js';
 import { PAL } from '../data/palette.js';
 import { JUNK_TYPES } from '../data/junk.js';
@@ -10,6 +10,7 @@ import { drawSheet, hasSheet } from '../gfx/sheets.js';
 import { FIST, PALM } from '../gfx/hands.js';
 import { prect, pline, pring } from '../gfx/pixel.js';
 import { btext } from '../gfx/font.js';
+import { wordImage } from '../gfx/juice.js';
 
 const W = 200, H = 100;             // bafer u pikselima igre, uvećava se CSS-om (pixelated)
 const T_MOVE = 5, T_FIRE = 1.6, T_SUPER = 1.8, LOOP = T_MOVE + T_FIRE + T_SUPER;
@@ -17,6 +18,25 @@ const CAM = { x: 4, y: 12, w: 88, h: 84 }, ARENA = { x: 100, y: 12, w: 96, h: 84
 const HC = { x: CAM.x + CAM.w / 2, y: CAM.y + CAM.h / 2 + 2 }, ORBIT = 31; // dlan u sredini kadra, pesnica na krugu
 const PC = { x: ARENA.x + ARENA.w / 2, y: ARENA.y + ARENA.h / 2 + 8 }, PR = 22; // lik hoda po krugu poluprečnika PR
 const JUNK = ['gear', 'cell', 'pipe', 'canister', 'spikeball'];
+// Droidi u demu: kod ispaljivanja stoje u pravcu nišana (d = udaljenost od lika), kod supernove okružuju lika (a = ugao).
+// Otpad (130 px/s) ili talas supernove (70 px/s) ih pogodi, pa bljesnu, iskoči POW i odigra se animacija smrti.
+const DK = .42; // veličina droida u demu
+const FIRE_DROIDS = [{ role: 'battle_droid', d: 30 }, { role: 'super_battle_droid', d: 46 }];
+const SUPER_DROIDS = [0, 1, 2, 3].map(i => ({ role: i % 2 ? 'super_battle_droid' : 'battle_droid', a: i * Math.PI / 2 + Math.PI / 4, d: 25 }));
+const POPS = ['POW!', 'POP!', 'BAM!', 'BOOM!'].map((txt, i) => ({ txt, tier: i % 2 ? 'hit' : 'kill', seed: i * .27 }));
+
+// Jedan droid: hoda ka liku dok ga ne pogodi (hitAt = vreme pogotka u fazi), pa beli blic, POW i smrt.
+function droid(role, x, y, px, u, hitAt, i) {
+  if (!hasSheet(role)) return;
+  const flip = x > px, since = u - hitAt;
+  if (since < 0) { drawSheet(b, role, 'walk', performance.now() / 1000 + i * .3, x, y, DK, flip); return; }
+  drawSheet(b, role, 'death', since, x, y, DK, flip, since < .08 ? 'white' : 'n');
+  if (since < .35) { // iskra i pop reč iznad droida
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + i, r = 3 + since * 40; prect(b, x + Math.cos(a) * r, y - 6 + Math.sin(a) * r, 1, 1, k % 2 ? PAL.y : PAL.w); }
+    const img = wordImage(POPS[i % POPS.length]), s = since < .04 ? 1.25 : 1;
+    b.drawImage(img, Math.round(x - img.width * s / 2), Math.round(y - 20 - img.height * s / 2), Math.round(img.width * s), Math.round(img.height * s));
+  }
+}
 
 let cv, b, legend = [], t0 = performance.now();
 
@@ -97,8 +117,13 @@ function frame(now) {
     } else return;
     b.drawImage(img, Math.round(x - img.width * s / 2), Math.round(y - img.height * s / 2), Math.round(img.width * s), Math.round(img.height * s));
   });
-  if (phase === 'super') { // supernova: prstenovi iz lika
+  // droidi u pravcu nišana: prilaze dok se lik vraća na početak, pa padaju kad ih ispaljen otpad stigne
+  const ex = PC.x - PR, ey = PC.y; // lik završava krug ovde i nišani nagore
+  if (phase === 'move' && t > T_MOVE - 2.2) FIRE_DROIDS.forEach((q, i) => { const w = (T_MOVE - t) * 12; droid(q.role, ex, ey - q.d - w, ex, -1, 0, i); });
+  if (phase === 'fire') { const u = t - T_MOVE; FIRE_DROIDS.forEach((q, i) => droid(q.role, ex, ey - q.d, ex, u, q.d / 130 + .02, i)); }
+  if (phase === 'super') { // supernova: prstenovi iz lika obaraju sve droide okolo
     const u = t - T_MOVE - T_FIRE;
+    SUPER_DROIDS.forEach((q, i) => { const d = q.d + Math.max(0, .3 - u) * 20; droid(q.role, px + Math.cos(q.a) * d, py + Math.sin(q.a) * d * .8, px, u, d / 70, i + 1); });
     for (let k = 0; k < 3; k++) { const r = (u * 70 - k * 12); if (r > 2) pring(b, px, py, r, k ? PAL.b : PAL.w, 2); }
   }
   // lik: hoda dok se kreće, inače stoji; okrenut levo ili desno prema pravcu
