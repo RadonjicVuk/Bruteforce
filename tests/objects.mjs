@@ -88,3 +88,23 @@ console.log('PASS: exactly one 44px giant, all other ambient props <=21px, all s
   assert(worst < .15, 'preklapanje ' + worst.toFixed(2));
   console.log('PASS: 5 novih predmeta, kanister eksplodira, kugla probija, mreža razmiče neprijatelje (najveće preklapanje ' + (worst * 100).toFixed(0) + '%)');
 }
+
+// Juice: ubistvo daje strip reč, tresenje, gar i kombo; nizovi efekata ostaju ograničeni; sve nestaje posle par sekundi.
+{
+  const { words, decals } = await import('../src/core/state.js');
+  const { JUICE } = await import('../src/config.js');
+  const { hurtE } = await import('../src/systems/combat.js');
+  reset();
+  for (let i = 0; i < 4; i++) { const e = spawnEnemy('battle', 80 + i * 40, 0); hurtE(e, 1e6, 1, 0, 0); }
+  assert(words.length > 0, 'strip reč posle ubistva'); assert(G.shake > 0, 'tresenje'); assert.equal(decals.length, 4, 'gar na podu');
+  assert.equal(G.combo, 4, 'kombo broji uzastopna ubistva');
+  for (let i = 0; i < 300; i++) { const e = spawnEnemy('battle', 0, 0); e.hp = e.mhp = 1e9; hurtE(e, JUICE.bigHit, 1, 0, 0); G.wordT = 0; }
+  assert(words.length <= JUICE.wordMax, 'najviše wordMax reči'); assert(G.shake <= 1);
+  for (let i = 0; i < 200; i++) { const e = spawnEnemy('battle', 0, 0); killE(e); }
+  assert(decals.length <= JUICE.decals, 'ograničen broj tragova');
+  const { updateFxReal } = await import('../src/systems/fx.js');
+  step(JUICE.decalLife + JUICE.comboWindow + 1);
+  updateFxReal(1); // tresenje i blic teku u stvarnom vremenu (core/loop.js)
+  assert.equal(words.length, 0); assert.equal(decals.length, 0); assert.equal(G.combo, 0); assert.equal(G.shake, 0);
+  console.log('PASS: juice (strip reči, tresenje, gar, kombo, granice nizova)');
+}

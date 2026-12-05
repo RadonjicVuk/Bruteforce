@@ -21,7 +21,8 @@ Content goes in `src/data/`, numbers go in `src/config.js`, logic goes in `src/s
 - `src/gfx/`: `render.js` (~320x180 buffer, integer upscale), `entities`, `hud`, `font` (3x5 bitmap), `sheets` (PNG atlas animation), `sprites`, `pixel`, `ground`, `crt`.
 - `src/ui/screens.js` (HTML menu, pick and game over screens in `index.html`), `src/ui/demo.js` (animated how-to-play scene on the start screen), `src/debug/debug.js` (`DEBUG_KEYS`).
 - `assets/sprites/*.png` (enemy and player atlases), `assets/objects/*.png` (props + salvage), `assets/backgrounds/`.
-- Junk state `st`: 0 loose, 1 on the pile, 2 flying. `app.mode`: menu | play | pick | pause | over.
+- Junk state `st`: 0 loose, 1 on the pile, 2 flying. `app.mode`: boot (intro splash) | menu | play | pick | pause | over.
+- Juice (screen shake, comic hit words, combo, slow-mo, floor decals, wave splash panels): numbers in `JUICE` (`config.js`), words in `data/hitwords.js`, state in `systems/fx.js`, drawing in `gfx/juice.js`.
 
 ## Known doc drift (trust code over docs)
 - `OBJECTS_README.md` lists old JUNK numbers (spawn every 2–3 s, 30 s life); `config.js` now has 0.7 s and 60 s, plus per-wave pile growth (`PILE.slotsPerWave`, `capPerWave`).

@@ -19,6 +19,8 @@ let choices = [];
 export function hideAll() { for (const s of SCREENS) $(s).classList.add('hid'); }
 export function showPause(on) { $('pause').classList.toggle('hid', !on); }
 export function showMenu() { $('menu').classList.remove('hid'); $('play').focus(); }
+// Kraj uvodne strip table (gfx/juice.js → drawBoot): istekla je ili je igrač pritisnuo taster / kliknuo.
+export function endBoot() { if (app.mode !== 'boot') return; app.mode = 'menu'; if (!mapsOpen()) showMenu(); }
 
 export function openPick() {
   G.wState = 'pick';

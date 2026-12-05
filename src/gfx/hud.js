@@ -1,6 +1,6 @@
 // Arkadni HUD u baferu niske rezolucije, bitmap fontom 3x5 (gfx/font.js).
 import { G, P, pile, enemies, hand } from '../core/state.js';
-import { ENERGY } from '../config.js';
+import { ENERGY, JUICE } from '../config.js';
 import { GESTURES } from '../data/gestures.js';
 import { PAL } from '../data/palette.js';
 import { prect } from './pixel.js';
@@ -34,6 +34,14 @@ export function drawHud(b, bw, bh) {
   // desno: vreme i ubistva
   btext(b, clock(Math.floor(G.t)), bw - pad, pad, PAL.w, 1, 'right');
   btext(b, 'UBIJENO ' + G.kills, bw - pad, pad + 8, PAL.S, 1, 'right');
+  // kombo: uzastopna ubistva; brojka "iskoči" pri svakom novom ubistvu, traka pokazuje koliko još traje niz
+  if (G.combo >= JUICE.comboMin) {
+    const pop = G.comboPop > .15 ? 2 : 1, y = pad + 17;
+    btext(b, 'KOMBO', bw - pad - textWidth('X' + G.combo, 2) - 3, y + 5, PAL.o, 1, 'right');
+    btext(b, 'X' + G.combo, bw - pad, y + (pop > 1 ? -1 : 0), pop > 1 ? PAL.w : PAL.y, 2, 'right');
+    const w = 30, f = Math.max(0, G.comboT / JUICE.comboWindow);
+    prect(b, bw - pad - w, y + 12, w, 1, PAL.d); prect(b, bw - pad - w, y + 12, w * f, 1, PAL.o);
+  }
 
   // bos
   const boss = enemies.find(e => e.t.boss);

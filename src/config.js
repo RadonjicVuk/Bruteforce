@@ -159,3 +159,25 @@ export const MUSIC = {
   fast: 0.16,
   perEnemy: 0.004,
 };
+
+// Sočnost (juice): tresenje ekrana, strip reči, blic, kombo, usporenje, tragovi na podu, strip table.
+// Tresenje radi kao "trauma" 0..1: udarci je dodaju, ona opada, a pomeraj ekrana je trauma² * shakeMax.
+export const JUICE = {
+  shakeMax: 7,        // najveće tresenje u pikselima igre (trauma 1)
+  shakeDecay: 1.8,    // koliko traume nestane u sekundi
+  shake: { hit: .05, bigHit: .2, kill: .1, bigKill: .4, boss: 1, hurt: .45, fire: .1, firePerMass: .0015, boom: .35, super: .85, bossIn: .6 },
+  bigHit: 40,         // šteta od koje je pogodak "jak" (veća reč, jače tresenje, mali hit-stop)
+  wordGap: .07,       // najmanji razmak između dve strip reči (s)
+  wordMax: 7,         // najviše reči odjednom na ekranu
+  wordChance: .35,    // šansa za reč pri običnom pogotku (jaki pogoci, ubistva i eksplozije uvek)
+  wordLife: .7,
+  comboWindow: 1.8,   // ubistva sa manje od ovoliko sekundi razmaka se nižu u kombo
+  comboMin: 3,        // kombo se prikazuje od ovoliko ubistava
+  slowScale: .3,      // usporenje posle poslednjeg ubistva u talasu...
+  slowTime: .7,       // ... koliko traje (s, stvarno vreme)
+  squash: .14,        // koliko traje gnječenje neprijatelja pri pogotku (s)
+  decals: 70,         // najviše tragova (gari i ulja) na podu
+  decalLife: 16,      // sekundi pre nego što trag izbledi
+  splash: 1.7,        // trajanje strip table na početku talasa (s)
+  boot: 3.4,          // trajanje uvodne strip table pri pokretanju igre (preskače se bilo kojim tasterom)
+};

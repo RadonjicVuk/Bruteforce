@@ -1,9 +1,10 @@
 // Talasi: stvaranje neprijatelja, čišćenje talasa, prelaz na izbor nadogradnje.
 import { G, P, enemies } from '../core/state.js';
-import { WAVES, PILE, PLAYER } from '../config.js';
+import { WAVES, PILE, PLAYER, JUICE } from '../config.js';
 import { ri, rnd, clamp } from '../util/math.js';
 import { SFX } from '../data/sounds.js';
-import { banner } from './fx.js';
+import { banner, splash, shake, slowmo } from './fx.js';
+import { WAVE_TAGLINES, BOSS_TAGLINE } from '../data/hitwords.js';
 import { PAL } from '../data/palette.js';
 import { spawnAround, pickEnemyType } from './enemies.js';
 import { openPick } from '../ui/screens.js';
@@ -19,6 +20,7 @@ function rewardWave() {
 function finishWave(delay) {
   rewardWave();
   G.wState = 'clear'; G.clearT = delay;
+  slowmo(JUICE.slowTime); // poslednje ubistvo u talasu ide usporeno
   banner('+' + PILE.capPerWave + ' MASA  +' + PILE.slotsPerWave + ' KOM', 1.6, PAL.b);
   SFX.up();
 }
@@ -31,13 +33,15 @@ export function startWave() {
   G.spawnT = WAVES.firstSpawn; G.wState = 'fight';
   G.bossQ = w % WAVES.bossEvery === 0 ? 1 : 0;
   if (G.bossQ) G.toSpawn = Math.round(G.toSpawn * .5);
-  banner(G.bossQ ? 'TALAS ' + w + ' · BOS' : 'TALAS ' + w, 2.2, G.bossQ ? PAL.r : PAL.y);
+  // strip tabla umesto natpisa (crta je gfx/juice.js)
+  if (G.bossQ) splash('BOS!', 'TALAS ' + w + ' · ' + BOSS_TAGLINE, 'boss');
+  else splash('TALAS ' + w, WAVE_TAGLINES[(w - 1) % WAVE_TAGLINES.length], 'wave');
   SFX.wave();
 }
 
 export function updateWaves(dt) {
   if (G.wState === 'fight') {
-    if (G.bossQ) { G.bossQ = 0; spawnAround('boss', 1); SFX.slam(); }
+    if (G.bossQ) { G.bossQ = 0; spawnAround('boss', 1); SFX.slam(); shake(JUICE.shake.bossIn); }
     if (G.toSpawn > 0) {
       G.spawnT -= dt;
       if (G.spawnT <= 0 && enemies.length < WAVES.maxAlive) {

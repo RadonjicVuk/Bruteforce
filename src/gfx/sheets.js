@@ -37,14 +37,15 @@ export function animLength(role, a) {
 }
 
 // t = vreme od početka animacije u sekundama. look: 'n' | 'white' | 'poison'. flip: gleda levo.
-export function drawSheet(b, role, anim, t, x, y, k, flip, look = 'n') {
+// sq: gnječenje (1 = normalno, >1 = širi i niži, za pogotke); oslonac (anchor) ostaje na mestu.
+export function drawSheet(b, role, anim, t, x, y, k, flip, look = 'n', sq = 1) {
   const s = READY[role], cfg = s.cfg, an = cfg.anims[resolve(cfg, anim)];
   let f = Math.max(0, Math.floor(t * an.fps));
   f = an.loop === false ? Math.min(an.frames - 1, f) : f % an.frames;
   const [fw, fh] = cfg.frame, sc = cfg.scale * k, w = Math.round(fw * sc), h = Math.round(fh * sc);
   const mirror = (cfg.faces === 'left') !== flip ? -1 : 1;
   const ax = Math.round(cfg.anchor[0] * w), ay = Math.round(cfg.anchor[1] * h);
-  b.setTransform(mirror, 0, 0, 1, Math.round(x), Math.round(y));
+  b.setTransform(mirror * sq, 0, 0, 1 / sq, Math.round(x), Math.round(y));
   b.drawImage(s[look] || s.n, f * fw, an.row * fh, fw, fh, -ax, -ay, w, h);
   b.setTransform(1, 0, 0, 1, 0, 0);
   return { w, h, top: Math.round(y) - ay };
