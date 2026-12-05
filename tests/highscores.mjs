@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 const mem = {};
 globalThis.localStorage = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v); } };
-const { scoreOf, cleanName, submitScore, topScores, online } = await import('../src/services/highscores.js');
+const { scoreOf, cleanName, submitScore, topScores, online, forceLocal } = await import('../src/services/highscores.js');
+forceLocal(); // test ne sme da piše u pravu Firebase bazu
 const { HIGHSCORES: H } = await import('../src/config.js');
 
 assert.equal(online(), false);

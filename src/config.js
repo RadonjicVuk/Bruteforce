@@ -7,8 +7,9 @@ export const PLAYER = {
   speed: 275,
   accel: 9,
   hp: 34,            // početno (i maksimalno) zdravlje: trećina od nekadašnjih 100...
-  hpPerWave: 12,     // ... i ovoliko više maksimalnog zdravlja (i lečenja) na početku svakog sledećeg talasa
-  invuln: 0.7,       // sekunde neranjivosti posle udarca
+  hpPerWave: 8,      // ... i ovoliko više maksimalnog zdravlja (i lečenja) na početku svakog sledećeg talasa
+  waveHeal: 0.25,    // plus lečenje ovolikog dela maksimalnog zdravlja na početku talasa (predah između talasa)
+  invuln: 1.0,       // sekunde neranjivosti posle udarca
   hurtKnockback: 380,
 };
 
@@ -30,6 +31,7 @@ export const PILE = {
   capBase: 32,       // početna ukupna masa
   capPerLevel: 3,    // po nivou jače telekineze
   hitCooldown: 0.22, // koliko često jedan komad može da udari
+  shieldReach: 14,   // metak koji stigne do gomile zaustavi komad udaljen najviše r + ovoliko
   resist: 0.55,      // aura usporava neprijatelja na ovoliki deo brzine guranja nazad (< 1 = probije se)
   ramPush: 1.2,      // koliko jako gomila odgurne neprijatelja kad je nabiješ u njega
   idleDmg: 0.3,      // šteta i ...
@@ -47,22 +49,22 @@ export const MAGNET = {
 };
 
 export const JUNK = {
-  max: 96,
+  max: 180,
   // Veličine ambijentalnog otpada: faktor i relativna učestalost.
   sizes: [{ pixels: 8, w: 25 }, { pixels: 12, w: 40 }, { pixels: 16, w: 25 }, { pixels: 21, w: 10 }],
   giantPixels: 44, // tačno jedan početni kontejner; Anakin je visok oko 26 px
-  ambientEvery: 2.0, // jedan novi objekat na 2–3 s
-  ambientJitter: 1.0,
-  ambientMaxLoose: 14,
+  ambientEvery: 0.7, // jedan novi objekat na 0.7–1.1 s
+  ambientJitter: 0.4,
+  ambientMaxLoose: 32, // ne stvara nove ako je već ovoliko slobodnih u krugu localRadius
   ambientMin: 160,
   ambientMax: 360,
   localRadius: 500,
-  ambientLife: 30,
+  ambientLife: 60,   // sekundi pre nego što nov otpad sa strane nestane (početni otpad na podu ne nestaje)
   debrisLife: 18,
-  farDistance: 850,
-  farLife: 4,
+  farDistance: 1100,
+  farLife: 12,       // ... ili kad je ovoliko sekundi dalje od farDistance
   warnTime: 3,
-  start: { loose: 20, starters: 8 },
+  start: { loose: 50, starters: 12, minD: 130, maxD: 750 }, // početni otpad po podu: ostaje dok ga ne iskoristiš
 };
 
 export const FIRE = {
@@ -79,15 +81,18 @@ export const FIRE = {
 };
 
 export const WAVES = {
-  base: 10,
-  perWave: 7,
-  quad: 0.6,
+  base: 6,
+  perWave: 5,
+  quad: 0.5,
   bossEvery: 5,
   maxAlive: 150,
-  firstSpawn: 1.4,
+  firstSpawn: 2.5,
   clearDelay: 1.6,
-  hpMult: 2.2,       // svi neprijatelji imaju ovoliko puta više zdravlja nego u data/enemies.js
-  hpPerWave: 0.3,
+  hpMult: 1.5,       // svi neprijatelji imaju ovoliko puta više zdravlja nego u data/enemies.js
+  hpPerWave: 0.18,
+  hpQuad: 0.012,     // ... plus ovoliko puta (talas-1)², da kasni talasi ostanu opasni
+  dmgPerWave: 0.06,  // šteta neprijatelja (dodir i meci) raste ovoliko po talasu
+  contactMult: 0.6,  // šteta od dodira tela neprijatelja, u odnosu na 'd' iz data/enemies.js
   speedPerWave: 0.015,
   speedMaxBonus: 0.4,
 };
@@ -99,14 +104,13 @@ export const CAMERA = {
   zoomMax: 1,        // 1 = sprajtovi u punoj veličini
   zoomMin: 0.5,
   zoomPileDiv: 500,  // što veće, to se kamera manje odmiče kad gomila raste
-  shake: 6,          // u pikselima igre
-  shakeDecay: 1.7,
 };
 
 // Energija za super moć (systems/super.js). Puni se ubistvima, troši se znakom V ili tasterom Q.
 export const ENERGY = {
   max: 100,
-  perKill: 5,        // po ubistvu, puta 'drop' neprijatelja (dron 1, brute 4, bos 30)
+  perKill: 5,        // po ubistvu, puta 'drop' neprijatelja (B1 1, magnaguard 5, bos 30)...
+  perKillFade: 0.12, // ... podeljeno sa 1 + ovo * (talas-1): kasnije ima više neprijatelja, pa supernova ne sme svaki talas
   radius: 380,       // domet udarnog talasa izvan ivice gomile
   dmg: 150,          // šteta u centru (raste sa talasom kao i zdravlje neprijatelja), na ivici pola
   knock: 900,
@@ -120,7 +124,7 @@ export const HAND = {
   wasm: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm',
   lib: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/vision_bundle.mjs',
   model: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
-  pickHold: 3,       // koliko sekundi držiš 1, 2 ili 3 prsta da izabereš nadogradnju
+  pickHold: 0.7,      // koliko sekundi držiš 1, 2 ili 3 prsta da izabereš nadogradnju
   pickGrace: 0.3,    // kraće treperenje od ovoga (u sekundama) ne poništava brojanje izbora
   aimDead: 0.06,     // nišan pesnicom: koliko daleko od centra kadra (0..0.5) ruka mora biti da bi okrenula nišan
   confirm: 0.12,     // koliko sekundi pokret mora da traje da bi se prihvatio (protiv treperenja)
@@ -128,7 +132,8 @@ export const HAND = {
 
 // Arkadni izgled: igra se crta u malom baferu (~320x180) i uvećava celim brojem.
 export const RETRO = {
-  rows: 180,         // koliko piksela igre ima kraća strana ekrana
+  rows: 270,         // koliko piksela igre ima kraća strana ekrana (veće = kamera dalje od karaktera)
+  hudScale: 2,       // HUD se crta ovoliko puta krupnije od sveta, da ostane čitljiv
   unitsPerPx: 2,     // svetskih jedinica po pikselu igre kad je zoom 1
   halfBelow: 0.75,   // ispod ovog zooma sprajtovi se crtaju u pola veličine
   scanline: 0.22,    // jačina CRT linija (V uključuje/isključuje)

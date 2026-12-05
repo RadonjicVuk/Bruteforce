@@ -32,7 +32,6 @@ function frame(now) {
     if (G.hs > 0) { G.hs -= raw; dt = 0; } // hit-stop: kratko zamrzavanje
     if (dt > 0) { update(dt); updateFx(dt); }
   } else if (app.mode === 'over') updateFx(raw);
-  if (app.mode !== 'pause' && app.mode !== 'pick') G.tr = Math.max(0, G.tr - raw * CAMERA.shakeDecay);
 
   readHand();
   updateHandPick(raw);

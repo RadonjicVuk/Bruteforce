@@ -5,7 +5,7 @@ import { G, P, S, pile, enemies } from '../core/state.js';
 import { ENERGY, WAVES } from '../config.js';
 import { rnd, TAU } from '../util/math.js';
 import { SFX } from '../data/sounds.js';
-import { part, ring, shake, hitstop, banner, ftext } from './fx.js';
+import { part, ring, hitstop, banner, ftext } from './fx.js';
 import { hurtE } from './combat.js';
 
 export const superReady = () => G.energy >= ENERGY.max;
@@ -14,7 +14,7 @@ export const superReady = () => G.energy >= ENERGY.max;
 export function gainEnergy(e) {
   if (G.superT > 0) return; // ubistva same supernove ne pune energiju
   const was = superReady();
-  G.energy = Math.min(ENERGY.max, G.energy + ENERGY.perKill * (e.t.drop || 1));
+  G.energy = Math.min(ENERGY.max, G.energy + ENERGY.perKill * (e.t.drop || 1) / (1 + ENERGY.perKillFade * Math.max(0, G.wave - 1)));
   if (!was && superReady()) { banner('SUPER MOĆ SPREMNA', 1.4, '#2cf0ff'); SFX.up(); }
 }
 
@@ -37,7 +37,7 @@ export function trySuper() {
   pile.length = 0;
   ring(P.x, P.y, R, '#2cf0ff', .5); ring(P.x, P.y, R * .7, '#ffffff', .35); ring(P.x, P.y, R * .4, '#ffe02c', .25);
   for (let i = 0; i < 60; i++) { const a = rnd(0, TAU), v = rnd(200, 1100); part(P.x, P.y, Math.cos(a) * v, Math.sin(a) * v, rnd(.3, .7), Math.random() < .5 ? '#2cf0ff' : '#ffe02c', rnd(2, 4), 0); }
-  shake(1); hitstop(.12); SFX.slam(); SFX.fire(300);
+  hitstop(.12); SFX.slam(); SFX.fire(300);
   banner('SUPERNOVA', 1.4, '#2cf0ff');
   ftext(P.x, P.y - 30, 'SUPERNOVA!', '#2cf0ff', 22);
 }

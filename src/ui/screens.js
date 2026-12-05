@@ -30,7 +30,7 @@ export function openPick() {
 
 // Ruka bira karticu (systems/handpick.js): i = kartica koja se puni, f = 0..1, info = šta kamera vidi.
 export function setPickProgress(i, f, info) {
-  $('pickHand').textContent = info ? info + (i !== null ? ' · drži još ' + Math.ceil(HAND.pickHold * (1 - f)) + ' s' : '') : '';
+  $('pickHand').textContent = info ? info + (i !== null ? ' · drži još ' + (HAND.pickHold * (1 - f)).toFixed(1) + ' s' : '') : '';
   $('cards').querySelectorAll('.card').forEach((c, k) => {
     c.classList.toggle('held', k === i);
     c.style.setProperty('--fill', k === i ? f : 0);

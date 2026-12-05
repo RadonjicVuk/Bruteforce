@@ -6,6 +6,7 @@ import { FIREBASE_CONFIG } from './firebase.config.js';
 let db = null, fs = null, failed = false;
 
 export const online = () => !!FIREBASE_CONFIG && !failed;
+export const forceLocal = () => { failed = true; }; // testovi i rad bez mreže
 
 export function scoreOf({ kills, wave, best }) {
   return Math.min(H.maxScore, Math.round(kills * H.perKill + Math.max(0, wave - 1) * H.perWave + best * H.perPile));

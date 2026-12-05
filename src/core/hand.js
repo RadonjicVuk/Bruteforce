@@ -3,7 +3,7 @@
 import { hand } from './state.js';
 import { HAND } from '../config.js';
 
-let landmarker = null, stream = null, lastTs = -1, busy = false;
+let landmarker = null, stream = null, lastTs = -1, lastVt = -1, busy = false;
 
 export async function toggleHand() { if (hand.on || busy) stopHand(); else await startHand(); }
 
@@ -51,6 +51,10 @@ function countFingers(l) {
 // Zove se svaki frejm iz petlje.
 export function readHand() {
   if (!hand.on || !landmarker || !hand.video || hand.video.readyState < 2) return;
+  // Kamera daje ~30 slika u sekundi, a igra crta 60+: model pokrećemo samo kad stigne nova slika.
+  const vt = hand.video.currentTime;
+  if (vt === lastVt) return;
+  lastVt = vt;
   const ts = performance.now();
   if (ts <= lastTs) return;
   lastTs = ts;
