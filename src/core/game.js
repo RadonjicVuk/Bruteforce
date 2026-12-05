@@ -47,7 +47,7 @@ export function gameOver() {
   app.mode = 'over';
   G.dieAt = performance.now() / 1000; // za animaciju smrti junaka
   SFX.over();
-  shake(.8); word(P.x, P.y - 40, 'boss', true, 'KRAJ!');
+  shake(.8); word(P.x, P.y - 40, 'boss', true, 'K.O.!');
   showOver();
 }
 

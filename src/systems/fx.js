@@ -96,7 +96,7 @@ export function updateFx(dt) {
   prune(bolts, b => b.l > 0);
   for (const c of corpses) c.t += dt;
   prune(corpses, c => { const a=SHEETS[c.role].anims.death; return c.t < a.frames/a.fps; });
-  for (const w of words) { w.l -= dt; w.y -= 28 * dt; w.x += w.vx * dt; w.vx *= Math.exp(-dt * 3); }
+  for (const w of words) { w.l -= dt; w.y -= 18 * dt; w.x += w.vx * dt; w.vx *= Math.exp(-dt * 3); }
   prune(words, w => w.l > 0);
   for (const d of decals) d.l -= dt;
   prune(decals, d => d.l > 0);

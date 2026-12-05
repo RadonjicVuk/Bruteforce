@@ -4,7 +4,7 @@ import { WAVES, PILE, PLAYER, JUICE } from '../config.js';
 import { ri, rnd, clamp } from '../util/math.js';
 import { SFX } from '../data/sounds.js';
 import { banner, splash, shake, slowmo } from './fx.js';
-import { WAVE_TAGLINES, BOSS_TAGLINE } from '../data/hitwords.js';
+import { BOSS_TAGLINE } from '../data/hitwords.js';
 import { PAL } from '../data/palette.js';
 import { spawnAround, pickEnemyType } from './enemies.js';
 import { openPick } from '../ui/screens.js';
@@ -35,7 +35,7 @@ export function startWave() {
   if (G.bossQ) G.toSpawn = Math.round(G.toSpawn * .5);
   // strip tabla umesto natpisa (crta je gfx/juice.js)
   if (G.bossQ) splash('BOS!', 'TALAS ' + w + ' · ' + BOSS_TAGLINE, 'boss');
-  else splash('TALAS ' + w, WAVE_TAGLINES[(w - 1) % WAVE_TAGLINES.length], 'wave');
+  else splash('TALAS ' + w, null, 'wave');
   SFX.wave();
 }
 

@@ -167,10 +167,10 @@ export const JUICE = {
   shakeDecay: 1.8,    // koliko traume nestane u sekundi
   shake: { hit: .05, bigHit: .2, kill: .1, bigKill: .4, boss: 1, hurt: .45, fire: .1, firePerMass: .0015, boom: .35, super: .85, bossIn: .6 },
   bigHit: 40,         // šteta od koje je pogodak "jak" (veća reč, jače tresenje, mali hit-stop)
-  wordGap: .07,       // najmanji razmak između dve strip reči (s)
-  wordMax: 7,         // najviše reči odjednom na ekranu
-  wordChance: .35,    // šansa za reč pri običnom pogotku (jaki pogoci, ubistva i eksplozije uvek)
-  wordLife: .7,
+  wordGap: .03,       // najmanji razmak između dve strip reči (s)
+  wordMax: 10,        // najviše reči odjednom na ekranu
+  wordChance: .6,     // šansa za reč pri običnom pogotku (jaki pogoci, ubistva i eksplozije uvek)
+  wordLife: .42,
   comboWindow: 1.8,   // ubistva sa manje od ovoliko sekundi razmaka se nižu u kombo
   comboMin: 3,        // kombo se prikazuje od ovoliko ubistava
   slowScale: .3,      // usporenje posle poslednjeg ubistva u talasu...

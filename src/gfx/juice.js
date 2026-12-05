@@ -41,9 +41,8 @@ function wordImage(w) {
 export function drawWords(b, toB) {
   for (const w of words) {
     const age = w.ml - w.l;
-    if (w.l < .15 && Math.floor(w.l * 30) % 2) continue; // treperi pred nestanak
     const img = wordImage(w), [x, y] = toB(w.x, w.y);
-    const s = age < .05 ? 1.6 : age < .1 ? 1.25 : 1; // iskoči veće pa "legne"
+    const s = age < .03 ? .6 : age < .07 ? 1.45 : age < .11 ? 1.15 : w.l < .08 ? .7 : 1; // "pop": mala → velika → legne, pa se skupi
     const dw = Math.round(img.width * s), dh = Math.round(img.height * s);
     b.drawImage(img, Math.round(x - dw / 2), Math.round(y - dh / 2), dw, dh);
   }

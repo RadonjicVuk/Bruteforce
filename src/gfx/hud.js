@@ -7,25 +7,33 @@ import { prect } from './pixel.js';
 import { btext, textWidth } from './font.js';
 
 const pad = 4;
+
+// Male pixel ikonice za HUD (slova su boje iz palete, '.' je providno).
+const HEART = ['.rr.rr.', 'rwrrrrr', 'rrrrrrr', 'Rrrrrrr', '.RrrrR.', '..RrR..', '...R...'];
+const BOLT = ['..yyy', '.yyy.', 'yyyy.', '.yyyy', '..yy.', '.yy..', 'yy...'];
+const GEAR = ['..s.s..', '.sssss.', 'ssSSSss', '.sS.Ss.', 'ssSSSss', '.sssss.', '..s.s..'];
+function icon(b, rows, x, y, swap) {
+  rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const ch = r[i]; if (ch !== '.') prect(b, x + i, y + j, 1, 1, (swap && swap[ch]) || PAL[ch]); } });
+}
 const clock = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
 
 export function drawHud(b, bw, bh) {
   b.setTransform(1, 0, 0, 1, 0, 0);
   const narrow = bw < 260;
 
-  // levo gore: zdravlje u segmentima, gomila, nosivost
-  btext(b, 'HP', pad, pad, PAL.w);
-  const segs = 16, filled = Math.ceil(segs * Math.max(0, P.hp / P.mhp)), low = P.hp / P.mhp < .3 && Math.floor(G.t * 6) % 2;
-  for (let i = 0; i < segs; i++) prect(b, pad + 10 + i * 3, pad, 2, 5, i < filled ? (low ? PAL.y : PAL.r) : PAL.d);
-  btext(b, Math.ceil(Math.max(0, P.hp)) + '/' + P.mhp, pad + 12 + segs * 3, pad, PAL.S);
-  if (G.god) btext(b, 'GOD', pad + 36 + segs * 3, pad, PAL.b);
+  // levo gore: srce + traka zdravlja, munja + traka energije, zupčanik + broj predmeta na gomili (bez brojki i natpisa)
+  const segs = 16, bx = pad + 10, filled = Math.ceil(segs * Math.max(0, P.hp / P.mhp)), low = P.hp / P.mhp < .3 && Math.floor(G.t * 6) % 2;
+  icon(b, HEART, pad, pad - 1, low ? { r: PAL.y } : null);
+  for (let i = 0; i < segs; i++) prect(b, bx + i * 3, pad, 2, 5, i < filled ? (low ? PAL.y : PAL.r) : PAL.d);
+  if (G.god) btext(b, 'GOD', bx + 4 + segs * 3, pad, PAL.b);
   // energija za super moć: puni se ubistvima, treperi kad je puna
-  const ef = Math.min(1, G.energy / ENERGY.max), full = ef >= 1;
-  btext(b, 'EN', pad, pad + 7, PAL.w);
-  for (let i = 0; i < segs; i++) prect(b, pad + 10 + i * 3, pad + 7, 2, 5, i < Math.floor(segs * ef) ? (full && Math.floor(G.t * 6) % 2 ? PAL.w : PAL.b) : PAL.d);
-  if (full) btext(b, hand.on ? 'DVE PESNICE!' : 'Q: SUPER!', pad + 12 + segs * 3, pad + 7, PAL.b);
-  btext(b, 'GOMILA ' + pile.length + '/' + G.capN, pad, pad + 14, pile.length >= G.capN ? PAL.r : PAL.y);
-  btext(b, 'MASA ' + Math.round(G.pileMass) + '/' + G.capM, pad, pad + 21, PAL.b);
+  const ef = Math.min(1, G.energy / ENERGY.max), full = ef >= 1, blink = full && Math.floor(G.t * 6) % 2;
+  icon(b, BOLT, pad + 1, pad + 7, blink ? { y: PAL.w } : null);
+  for (let i = 0; i < segs; i++) prect(b, bx + i * 3, pad + 8, 2, 5, i < Math.floor(segs * ef) ? (blink ? PAL.w : PAL.b) : PAL.d);
+  if (full) btext(b, hand.on ? 'DVE PESNICE!' : 'Q: SUPER!', bx + 4 + segs * 3, pad + 8, PAL.b);
+  // gomila: samo koliko predmeta nosiš (od koliko može), crveno kad je puna
+  icon(b, GEAR, pad, pad + 16);
+  btext(b, pile.length + '/' + G.capN, bx, pad + 17, pile.length >= G.capN ? PAL.r : PAL.w);
 
   // sredina: talas
   btext(b, 'TALAS ' + G.wave, bw / 2, pad, PAL.w, narrow ? 1 : 2, 'center', PAL.R);
