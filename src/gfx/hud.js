@@ -5,6 +5,7 @@ import { GESTURES } from '../data/gestures.js';
 import { PAL } from '../data/palette.js';
 import { prect } from './pixel.js';
 import { btext, textWidth } from './font.js';
+import { FIST, PALM, handCanvas } from './hands.js';
 
 const pad = 4;
 
@@ -72,23 +73,38 @@ export function drawHud(b, bw, bh) {
   }
 }
 
-// Mali prikaz kamere u donjem desnom uglu: pikselizovan snimak, tačke obe šake i ime pokreta.
+// Mali prozor u donjem desnom uglu: umesto snimka kamere tu su dve pixel rukavice koje ponavljaju
+// položaj i oblik tvojih ruku (pesnica, otvoren dlan, broj prstiju), plus ime pokreta.
+const GW = 16, GH = 19; // veličina rukavice (gfx/hands.js)
+function gloveOf(q) {
+  if (q.fist) return FIST('b');
+  if (q.open) return PALM('y');
+  return handCanvas(q.up.slice(1).filter(Boolean).length, 'S', q.up[0]); // između: tačno ispruženi prsti
+}
 export function drawHandPreview(b, bw, bh) {
   b.setTransform(1, 0, 0, 1, 0, 0);
-  const w = 48, h = 36, x = bw - w - pad, y = bh - h - pad - 7;
+  const w = 64, h = 44, x = bw - w - pad, y = bh - h - pad - 7;
   if (!hand.on) {
     btext(b, hand.status || 'F: KAMERA', bw - pad, bh - 9, hand.status ? PAL.o : PAL.d, 1, 'right');
     return;
   }
-  const v = hand.video;
-  if (v && v.readyState >= 2) { b.setTransform(-1, 0, 0, 1, x + w, y); b.drawImage(v, 0, 0, w, h); b.setTransform(1, 0, 0, 1, 0, 0); }
+  b.globalAlpha = .55; prect(b, x, y, w, h, PAL.k); b.globalAlpha = 1;
   prect(b, x - 1, y - 1, w + 2, 1, PAL.B); prect(b, x - 1, y + h, w + 2, 1, PAL.B);
   prect(b, x - 1, y, 1, h, PAL.B); prect(b, x + w, y, 1, h, PAL.B);
-  // ruke: plavo pesnica, žuto otvoren dlan, belo ostalo; kod kretanja crvene tačkice od dlana ka pesnici
-  const colOf = q => q.fist ? PAL.b : q.open ? PAL.y : PAL.w;
-  for (const q of hand.hands) for (const p of q.lm) prect(b, x + (1 - p.x) * w, y + p.y * h, 1, 1, colOf(q));
+  // centar rukavice prati centar šake (hand.js već daje ogledalo, x 0..1 kako ih igrač vidi)
+  const at = q => [Math.round(x + GW / 2 + q.x * (w - GW)), Math.round(y + GH / 2 + q.y * (h - GH))];
+  // kod kretanja crvene tačkice od dlana ka pesnici
   const f = hand.hands.find(q => q.fist), o = hand.hands.find(q => q.open);
-  if (hand.gesture === 'move' && f && o) for (let i = 1; i < 6; i++) prect(b, x + (o.x + (f.x - o.x) * i / 6) * w, y + (o.y + (f.y - o.y) * i / 6) * h, 1, 1, PAL.r);
+  if (hand.gesture === 'move' && f && o) {
+    const [ox, oy] = at(o), [fx, fy] = at(f);
+    for (let i = 1; i < 6; i++) prect(b, ox + (fx - ox) * i / 6, oy + (fy - oy) * i / 6, 1, 1, PAL.r);
+  }
+  for (const q of hand.hands) {
+    const [cx, cy] = at(q), img = gloveOf(q);
+    // palčevi gledaju ka sredini: leva rukavica je ogledalo crteža
+    if (q.slot === 0) { b.setTransform(-1, 0, 0, 1, cx + GW / 2, cy - GH / 2); b.drawImage(img, 0, 0); b.setTransform(1, 0, 0, 1, 0, 0); }
+    else b.drawImage(img, cx - GW / 2, cy - GH / 2);
+  }
   const g = GESTURES.find(q => q.k === hand.gesture);
   const label = !hand.seen ? 'NEMA RUKU' : hand.hands.length < 2 ? 'POKAŽI OBE RUKE' : g ? g.n : '...';
   btext(b, label, x + w, bh - 9, hand.hands.length === 2 ? (g ? PAL.w : PAL.S) : PAL.o, 1, 'right');
