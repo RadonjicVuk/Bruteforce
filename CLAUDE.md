@@ -1,0 +1,31 @@
+# MAGNETKO: notes for Claude
+
+Gamejam prototype (48h): top-down arcade survival. The player (Anakin sprite) has no weapon. They use telekinesis to pull junk into an orbiting pile, ram enemies with it, and fire the whole pile (right click / Space / E). Waves of 8 droid types, a boss every 5th wave, a pick of 1 of 3 upgrades after each wave, and a supernova super (Q / V sign). There is optional webcam hand control (MediaPipe from the CDN, key F).
+
+- Plain JS ES modules, canvas 2D, Web Audio. **No build step, no dependencies**: only `node` is needed.
+- `npm start`: serves at http://localhost:5173 (`tools/serve.mjs`). Modules don't work over file://.
+- `npm test`: headless sim tests (`tests/objects.mjs`, 4 PASS lines). Run them after gameplay changes.
+- `npm run balance [games] [minutes]`: bot plays headless and reports pacing (`tools/balance-sim.mjs`).
+- In game, F2 or ` opens the debug menu (G god, N skip wave, Y spawn all 8 enemies, K kill all, O fill pile, L all upgrades, B boss).
+- The user writes to Claude in English. **Code comments, UI text and docs are in Serbian (Latin script)**, so keep new comments and UI strings in Serbian.
+
+## Golden rule
+Content goes in `src/data/`, numbers go in `src/config.js`, logic goes in `src/systems/`, drawing goes in `src/gfx/`. Systems never refer to specific enemies, upgrades or junk by name. `ARCHITECTURE.md` has step-by-step recipes (new enemy, upgrade, junk, gesture, sound, debug key).
+
+## Map (about 115 KB of source in total: read whole files and don't grep around)
+- `src/config.js`: every balance number (PLAYER, PILE, MAGNET, JUNK, FIRE, WAVES, CAMERA, ENERGY, HAND, RETRO, MUSIC).
+- `src/core/`: `state.js` (shared mutable `G` run, `P` player, `S` derived stats, arrays `junk pile enemies bullets parts texts bolts corpses`; **these are mutated in place, never reassigned**; use `prune()` / `length = 0`), `game.js` (new game / start / pause / over + per-frame update order), `loop.js`, `input.js`, `hand.js` (webcam), `audio.js`.
+- `src/data/`: `enemies.js` (8 Star Wars droid types, behaviors, spawn weights), `upgrades.js` (hooks: stats/onPick/update/onFire/onHit/onProjectileHit), `junk.js` (props + 3 salvage parts per enemy), `sheets.js` (big JSON-like atlas config: frame size, anchor, anims per role), `gestures.js`, `sounds.js`, `palette.js`, `player.js`.
+- `src/systems/`: `player`, `pile` (layout, capacity, knock-off, fire), `junk` (magnet pull, flying, ambient spawn/despawn), `enemies` (movement, collisions, bullets), `combat` (damage, death, drops), `waves`, `upgrades` (computeStats + `emit` hooks), `gestures`, `handpick` (upgrade pick by showing fingers), `super` (energy + supernova), `fx`, `music`.
+- `src/gfx/`: `render.js` (~320x180 buffer, integer upscale), `entities`, `hud`, `font` (3x5 bitmap), `sheets` (PNG atlas animation), `sprites`, `pixel`, `ground`, `crt`.
+- `src/ui/screens.js` (HTML menu, pick and game over screens in `index.html`), `src/debug/debug.js` (`DEBUG_KEYS`).
+- `assets/sprites/*.png` (enemy and player atlases), `assets/objects/*.png` (props + salvage), `assets/backgrounds/`.
+- Junk state `st`: 0 loose, 1 on the pile, 2 flying. `app.mode`: menu | play | pick | pause | over.
+
+## Known doc drift (trust code over docs)
+- `OBJECTS_README.md` lists old JUNK numbers (spawn every 2–3 s, 30 s life); `config.js` now has 0.7 s and 60 s, plus per-wave pile growth (`PILE.slotsPerWave`, `capPerWave`).
+- `ARCHITECTURE.md` still mentions the old roles (`enemy_basic`, `miniboss`, `boss`...) and says `npm run sheets` overwrites sprites. It now only checks that the files exist. Those old PNGs are unused.
+- Gotcha: no DOM element may have `id="dbg"`, because it breaks MediaPipe.
+
+## Art licensing caveat
+Enemy and player sprites and the salvage crops are ripped from Star Wars Ep. III (GBA). See `assets/sprites/CREDITS.txt`: attribution only, **no license**. That's fine for a private prototype, but they need replacing before any public jam submission.
