@@ -3,10 +3,9 @@
 import { G, hand } from '../core/state.js';
 import { HAND } from '../config.js';
 import { GESTURES } from '../data/gestures.js';
-import { clamp } from '../util/math.js';
 
-// Vektor kretanja rukama: od otvorene šake ka pesnici. Dužina 0..1 zavisi od razmaka između ruku
-// (ispod HAND.moveStop stojiš, od HAND.moveFull ideš punom brzinom). null = nema kretanja rukama.
+// Vektor kretanja rukama: jedinični pravac od otvorene šake ka pesnici, uvek punom brzinom
+// (razmak između ruku ne utiče na brzinu). null = nema kretanja rukama.
 // Čita trenutne ruke (bez čekanja na potvrdu pokreta), da kretanje ne kasni.
 export function handMove() {
   const H = hand.hands;
@@ -14,8 +13,7 @@ export function handMove() {
   const f = H.find(h => h.fist), o = H.find(h => h.open);
   if (!f || !o) return null;
   const dx = (f.x - o.x) * hand.ar, dy = f.y - o.y, d = Math.hypot(dx, dy); // x * ar: iste jedinice kao y
-  const k = clamp((d - HAND.moveStop) / (HAND.moveFull - HAND.moveStop), 0, 1);
-  return k > 0 ? [dx / d * k, dy / d * k] : null;
+  return d > 1e-6 ? [dx / d, dy / d] : null; // ruke na istom mestu: pravac nije određen
 }
 
 let cand = null, candT = 0;

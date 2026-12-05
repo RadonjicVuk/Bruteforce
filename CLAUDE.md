@@ -5,7 +5,7 @@ Gamejam prototype (48h): top-down arcade survival. The player (Anakin sprite) ha
 - Plain JS ES modules, canvas 2D, Web Audio. **No build step, no dependencies**: only `node` is needed.
 - `npm start`: serves at http://localhost:5173 (`tools/serve.mjs`). Modules don't work over file://.
 - Map purchases are real Payten payments (sandbox): `tools/shop.mjs` (server, `/api/maps/*`: SESSIONTOKEN → Payten hosted page → return → verified with QUERYTRANSACTION) + `src/systems/maps.js` (client). Credentials only in `.env` (gitignored; template `.env.example`); without them the shop runs in demo mode. Never commit `.env`, `.data/` or `PayTenDoc/`.
-- `npm test`: headless sim tests (`tests/objects.mjs`, 4 PASS lines). Run them after gameplay changes.
+- `npm test`: headless sim tests (`tests/objects.mjs`, 6 PASS lines). Run them after gameplay changes.
 - `npm run balance [games] [minutes]`: bot plays headless and reports pacing (`tools/balance-sim.mjs`).
 - In game, F2 or ` opens the debug menu (G god, N skip wave, Y spawn all 8 enemies, K kill all, O fill pile, L all upgrades, B boss).
 - The user writes to Claude in English. **Code comments, UI text and docs are in Serbian (Latin script)**, so keep new comments and UI strings in Serbian.

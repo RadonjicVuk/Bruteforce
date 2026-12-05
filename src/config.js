@@ -130,9 +130,7 @@ export const HAND = {
   camera: [640, 480], // rezolucija kamere (obe ruke moraju da stanu u kadar)
   fistMax: 1,
   openMin: 4,
-  // Kretanje: pravac od otvorene šake ka pesnici. Razmak ruku je u delovima visine kadra.
-  moveStop: 0.15,    // ruke bliže od ovoga: stojiš
-  moveFull: 0.45,    // ruke bar ovoliko razmaknute: puna brzina (između raste postepeno)
+  // Kretanje: pravac od otvorene šake ka pesnici, uvek punom brzinom (razmak ruku ne utiče).
   lostReset: 0.3,    // ako ruke nema duže od ovoliko sekundi, filter kreće iz početka
   // Filter za podrhtavanje položaja ruku (One Euro filter, util/filter.js). Debug taster R ga uključuje/isključuje.
   // Dok ruka miruje, jako izglađuje (minCutoff), a što se brže kreće, to manje izglađuje (beta), pa nema kašnjenja.
