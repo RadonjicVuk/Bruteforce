@@ -20,7 +20,7 @@ Može i dupli klik na `start.bat`. Igra se otvara na http://localhost:5173. Treb
 | Esc / P | pauza |
 | M | zvuk |
 | V | CRT efekat |
-| F | kamera: upravljanje rukom (stisnuta šaka drži otpad, otvoren dlan ga pušta da odleti tamo gde je ruka) |
+| F | kamera: igraš obema rukama (pesnica + otvoren dlan = kretanje od dlana ka pesnici i skupljanje otpada, otvoriš i pesnicu = ispaljivanje u pravcu kretanja, dve pesnice = supernova) |
 | ` ili F2 | debug meni (G god, N preskoči talas, O napuni gomilu do limita, L sve nadogradnje, B bos, Z umri...) |
 
 ## Kamera

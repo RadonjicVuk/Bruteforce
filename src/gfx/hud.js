@@ -1,6 +1,6 @@
 // Arkadni HUD u baferu niske rezolucije, bitmap fontom 3x5 (gfx/font.js).
 import { G, P, pile, enemies, hand } from '../core/state.js';
-import { ENERGY, HAND } from '../config.js';
+import { ENERGY } from '../config.js';
 import { GESTURES } from '../data/gestures.js';
 import { PAL } from '../data/palette.js';
 import { prect } from './pixel.js';
@@ -23,7 +23,7 @@ export function drawHud(b, bw, bh) {
   const ef = Math.min(1, G.energy / ENERGY.max), full = ef >= 1;
   btext(b, 'EN', pad, pad + 7, PAL.w);
   for (let i = 0; i < segs; i++) prect(b, pad + 10 + i * 3, pad + 7, 2, 5, i < Math.floor(segs * ef) ? (full && Math.floor(G.t * 6) % 2 ? PAL.w : PAL.b) : PAL.d);
-  if (full) btext(b, hand.on ? 'ZNAK V!' : 'Q: SUPER!', pad + 12 + segs * 3, pad + 7, PAL.b);
+  if (full) btext(b, hand.on ? 'DVE PESNICE!' : 'Q: SUPER!', pad + 12 + segs * 3, pad + 7, PAL.b);
   btext(b, 'GOMILA ' + pile.length + '/' + G.capN, pad, pad + 14, pile.length >= G.capN ? PAL.r : PAL.y);
   btext(b, 'MASA ' + Math.round(G.pileMass) + '/' + G.capM, pad, pad + 21, PAL.b);
 
@@ -56,7 +56,7 @@ export function drawHud(b, bw, bh) {
   }
 }
 
-// Mali prikaz kamere u donjem desnom uglu: pikselizovan snimak, tačke šake i ime pokreta.
+// Mali prikaz kamere u donjem desnom uglu: pikselizovan snimak, tačke obe šake i ime pokreta.
 export function drawHandPreview(b, bw, bh) {
   b.setTransform(1, 0, 0, 1, 0, 0);
   const w = 48, h = 36, x = bw - w - pad, y = bh - h - pad - 7;
@@ -68,14 +68,12 @@ export function drawHandPreview(b, bw, bh) {
   if (v && v.readyState >= 2) { b.setTransform(-1, 0, 0, 1, x + w, y); b.drawImage(v, 0, 0, w, h); b.setTransform(1, 0, 0, 1, 0, 0); }
   prect(b, x - 1, y - 1, w + 2, 1, PAL.B); prect(b, x - 1, y + h, w + 2, 1, PAL.B);
   prect(b, x - 1, y, 1, h, PAL.B); prect(b, x + w, y, 1, h, PAL.B);
-  const col = hand.gesture === 'open' ? PAL.y : hand.gesture === 'fist' ? PAL.b : hand.gesture === 'peace' ? PAL.o : PAL.w;
-  if (hand.lm) for (const p of hand.lm) prect(b, x + (1 - p.x) * w, y + p.y * h, 1, 1, col);
-  // centar nišana (centar džojstika ili centar kadra) i linija u pravcu nišana
-  const st = hand.stick, joy = HAND.aimMode === 'joystick';
-  if (joy && !st.on) { const g = GESTURES.find(q => q.k === hand.gesture); btext(b, !hand.seen ? 'NEMA RUKE' : g ? g.n : '...', x + w, bh - 9, hand.seen ? col : PAL.S, 1, 'right'); return; }
-  const cx = joy ? x + st.x * w : x + w / 2, cy = joy ? y + st.y * h : y + h / 2;
-  prect(b, cx - 1, cy, 3, 1, PAL.S); prect(b, cx, cy - 1, 1, 3, PAL.S);
-  for (let i = 3; i < 14; i += 2) prect(b, cx + Math.cos(P.face) * i, cy + Math.sin(P.face) * i, 1, 1, PAL.y);
+  // ruke: plavo pesnica, žuto otvoren dlan, belo ostalo; kod kretanja crvene tačkice od dlana ka pesnici
+  const colOf = q => q.fist ? PAL.b : q.open ? PAL.y : PAL.w;
+  for (const q of hand.hands) for (const p of q.lm) prect(b, x + (1 - p.x) * w, y + p.y * h, 1, 1, colOf(q));
+  const f = hand.hands.find(q => q.fist), o = hand.hands.find(q => q.open);
+  if (hand.gesture === 'move' && f && o) for (let i = 1; i < 6; i++) prect(b, x + (o.x + (f.x - o.x) * i / 6) * w, y + (o.y + (f.y - o.y) * i / 6) * h, 1, 1, PAL.r);
   const g = GESTURES.find(q => q.k === hand.gesture);
-  btext(b, !hand.seen ? 'NEMA RUKE' : g ? g.n : '...', x + w, bh - 9, hand.seen ? col : PAL.S, 1, 'right');
+  const label = !hand.seen ? 'NEMA RUKU' : hand.hands.length < 2 ? 'POKAŽI OBE RUKE' : g ? g.n : '...';
+  btext(b, label, x + w, bh - 9, hand.hands.length === 2 ? (g ? PAL.w : PAL.S) : PAL.o, 1, 'right');
 }

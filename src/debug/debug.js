@@ -30,7 +30,6 @@ export const DEBUG_KEYS = [
   { code: 'KeyO', label: () => 'napuni gomilu do limita', run() { computeStats(); refreshCapacity(); for (let i=0;i<G.capN && pile.length<G.capN;i++){const j=mkJunk(JT[0],P.x,P.y); if(!attach(j)) break;} } },
   { code: 'KeyZ', label: () => 'umri (test kraja igre)', run() { G.god = false; P.inv = 0; hurtP(Math.ceil(P.hp), P.x + 1, P.y); } },
   { code: 'KeyT', label: () => 'usporeno: ' + onOff(app.timeScale < 1), run() { app.timeScale = app.timeScale < 1 ? 1 : .3; } },
-  { code: 'KeyI', label: () => 'nišan rukom: ' + HAND.aimMode, run() { HAND.aimMode = HAND.aimMode === 'joystick' ? 'center' : 'joystick'; ftext(P.x, P.y - 40, 'NIŠAN: ' + HAND.aimMode.toUpperCase(), '#2cf0ff', 18); } },
   { code: 'KeyR', label: () => 'filter ruke: ' + onOff(HAND.filter), run() { HAND.filter = !HAND.filter; ftext(P.x, P.y - 40, HAND.filter ? 'FILTER ON' : 'FILTER OFF', '#2cf0ff', 18); } },
   { code: 'KeyX', label: () => 'hitboksovi: ' + onOff(app.hitboxes), run() { app.hitboxes = !app.hitboxes; } },
 ];

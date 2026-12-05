@@ -1,5 +1,5 @@
 // Energija i super moć. Energija se puni ubijanjem neprijatelja (više za veće), a kad je puna,
-// znak V rukom (data/gestures.js) ili taster Q pokreće SUPERNOVU: udarni talas oko tebe, sav otpad
+// dve pesnice (data/gestures.js) ili taster Q pokreće SUPERNOVU: udarni talas oko tebe, sav otpad
 // sa gomile leti na sve strane, a ti si kratko neranjiv.
 import { G, P, S, pile, enemies } from '../core/state.js';
 import { ENERGY, WAVES } from '../config.js';

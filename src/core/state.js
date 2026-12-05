@@ -7,12 +7,10 @@ export const view = { cv: null, ctx: null, W: 0, H: 0, DPR: 1 };
 // ppu: CSS piksela po svetskoj jedinici, sx/sy: centar kamere na ekranu, viewW/H: koliko sveta se vidi (računa gfx/render.js)
 export const cam = { x: 0, y: 0, z: 1, ppu: 1, sx: 0, sy: 0, viewW: 640, viewH: 360 };
 export const input = { keys: {}, mx: 0, my: 0, fire: 0, super: 0 };
-// Ruka sa kamere (core/hand.js): on = kamera uključena, seen = šaka u kadru, fingers = ispruženi prsti,
-// up = koji prsti su ispruženi [palac, kažiprst, srednji, domali, mali],
-// x/y = sredina dlana u kadru (0..1, već okrenuto kao ogledalo), gesture = ključ aktivnog pokreta iz data/gestures.js
-// ar = širina/visina kadra, stick = centar plutajućeg džojstika za nišan (systems/player.js), u istim koordinatama kao x/y
-export const hand = { on: false, status: '', seen: false, fingers: 0, up: [], x: .5, y: .5, ar: 4 / 3, lm: null, gesture: null, video: null,
-  stick: { on: false, x: .5, y: .5 } };
+// Ruke sa kamere (core/hand.js): on = kamera uključena, seen = bar jedna šaka u kadru,
+// hands = vidljive ruke (do 2): { x, y (sredina dlana, 0..1, već kao ogledalo), fingers, up, fist, open, slot (0 levo, 1 desno), lm },
+// ar = širina/visina kadra, gesture = ključ aktivnog pokreta iz data/gestures.js
+export const hand = { on: false, status: '', seen: false, hands: [], ar: 4 / 3, gesture: null, video: null };
 
 export const G = {};      // stanje partije (talas, ubistva, gomila...)
 export const P = {};      // igrač

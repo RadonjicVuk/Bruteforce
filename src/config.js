@@ -116,7 +116,7 @@ export const ENERGY = {
   knock: 900,
   shardSpeed: 950,   // brzina otpada koji leti na sve strane
   inv: 1.5,          // sekunde neranjivosti posle
-  confirm: 0.3,      // koliko dugo moraš držati znak V da bi se aktivirao
+  confirm: 0.3,      // koliko dugo moraš držati dve pesnice da bi se aktivirala
 };
 
 // Kontrola rukom preko kamere (taster F).
@@ -126,15 +126,15 @@ export const HAND = {
   model: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
   pickHold: 0.7,      // koliko sekundi držiš 1, 2 ili 3 prsta da izabereš nadogradnju
   pickGrace: 0.3,    // kraće treperenje od ovoga (u sekundama) ne poništava brojanje izbora
-  // Nišan pesnicom. 'joystick': kad stisneš pesnicu, to mesto postaje centar, a nišan je pravac od centra ka ruci
-  // (plutajući džojstik: centar se vuče za rukom kad odeš dalje od stickMax). 'center': pravac od centra kadra ka ruci.
-  // Debug taster I prebacuje između njih. Razdaljine su u delovima visine kadra.
-  aimMode: 'joystick',
-  aimDead: 0.06,     // 'center': koliko daleko od centra kadra ruka mora biti da bi okrenula nišan
-  stickDead: 0.035,  // 'joystick': koliko daleko od centra džojstika ruka mora da ode da bi okrenula nišan
-  stickMax: 0.09,    // 'joystick': dalje od ovoga centar ide za rukom, pa je promena pravca uvek kratak pokret
-  stickLost: 0.3,    // ako ruke nema duže od ovoliko sekundi, sledeća pesnica postavlja nov centar
-  // Filter za podrhtavanje položaja ruke (One Euro filter, core/hand.js). Debug taster R ga uključuje/isključuje.
+  // Ruke: pesnica = najviše fistMax ispruženih prstiju, otvoren dlan = bar openMin.
+  camera: [640, 480], // rezolucija kamere (obe ruke moraju da stanu u kadar)
+  fistMax: 1,
+  openMin: 4,
+  // Kretanje: pravac od otvorene šake ka pesnici. Razmak ruku je u delovima visine kadra.
+  moveStop: 0.15,    // ruke bliže od ovoga: stojiš
+  moveFull: 0.45,    // ruke bar ovoliko razmaknute: puna brzina (između raste postepeno)
+  lostReset: 0.3,    // ako ruke nema duže od ovoliko sekundi, filter kreće iz početka
+  // Filter za podrhtavanje položaja ruku (One Euro filter, util/filter.js). Debug taster R ga uključuje/isključuje.
   // Dok ruka miruje, jako izglađuje (minCutoff), a što se brže kreće, to manje izglađuje (beta), pa nema kašnjenja.
   filter: true,
   minCutoff: 1.2,    // Hz: manje = mirnije kad ruka stoji, ali tromije

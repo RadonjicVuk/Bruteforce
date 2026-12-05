@@ -12,12 +12,15 @@ export function resetHandPick() { cur = null; t = 0; miss = 0; }
 export function updateHandPick(dt) {
   if (app.mode !== 'pick') return;
   if (!hand.on) { resetHandPick(); setPickProgress(null, 0, ''); return; }
-  const n = hand.seen ? hand.fingers : 0;
-  const raw = n >= 1 && n <= 3 ? n - 1 : null;
+  // bira ruka koja pokazuje 1, 2 ili 3 prsta (druga može biti pesnica, dlan ili van kadra);
+  // ako obe pokazuju različit broj od 1 do 3, ne bira se ništa
+  const ns = [...new Set(hand.hands.map(h => h.fingers).filter(f => f >= 1 && f <= 3))];
+  const n = ns.length === 1 ? ns[0] : 0;
+  const raw = n ? n - 1 : null;
   if (raw === cur) { miss = 0; if (cur !== null) t += dt; }
   else if ((miss += dt) > HAND.pickGrace) { cur = raw; t = 0; miss = 0; }
 
-  const info = !hand.seen ? 'NEMA RUKE' : 'PRSTI: ' + n + (raw === null ? ' (pokaži 1, 2 ili 3)' : '');
+  const info = !hand.seen ? 'NEMA RUKE' : raw === null ? 'pokaži 1, 2 ili 3 prsta jednom rukom' : 'PRSTI: ' + n;
   setPickProgress(cur, Math.min(1, t / HAND.pickHold), info);
   if (cur !== null && t >= HAND.pickHold) { const i = cur; resetHandPick(); choose(i); }
 }
