@@ -1,11 +1,11 @@
 // Šteta, smrt neprijatelja, povreda igrača i eksplozije.
 import { G, P, S, enemies, corpses } from '../core/state.js';
 import { SHEETS } from '../data/sheets.js';
-import { PLAYER } from '../config.js';
+import { PLAYER, WAVES } from '../config.js';
 import { DEBRIS } from '../data/junk.js';
 import { rnd, TAU } from '../util/math.js';
 import { SFX } from '../data/sounds.js';
-import { part, sparks, ring, ftext, shake, hitstop, banner } from './fx.js';
+import { part, sparks, ring, ftext, hitstop, banner } from './fx.js';
 import { emit } from './upgrades.js';
 import { queueScrap } from './junk.js';
 import { gameOver } from '../core/game.js';
@@ -32,7 +32,6 @@ export function killE(e) {
   const t = e.t, big = e.r >= 25;
   for (let i = 0; i < 8 + e.r * .6; i++) { const a = rnd(0, TAU), v = rnd(60, big ? 420 : 260); part(e.x, e.y, Math.cos(a) * v, Math.sin(a) * v, rnd(.4, .9), Math.random() < .5 ? t.c : t.c2, rnd(2, big ? 7 : 4), 1); }
   sparks(e.x, e.y, 10, 320, '#ff8a1c'); ring(e.x, e.y, e.r * 2.4, t.c, .35);
-  shake(big ? .35 : .06);
   if (big) hitstop(t.boss ? .2 : .06);
   SFX.kill(big);
   if (t.boss) banner('BOS UNIŠTEN', 1.8, '#ff8a1c');
@@ -50,8 +49,9 @@ function dropLoot(e) {
 
 export function hurtP(dmg, fx, fy) {
   if (G.god || P.inv > 0) return;
+  dmg = Math.round(dmg * (1 + WAVES.dmgPerWave * Math.max(0, G.wave - 1)));
   P.hp -= dmg; P.inv = PLAYER.invuln; G.hurtF = .5;
-  shake(.45); hitstop(.06); SFX.hurt();
+  hitstop(.06); SFX.hurt();
   const d = Math.hypot(P.x - fx, P.y - fy) || 1;
   P.vx += (P.x - fx) / d * PLAYER.hurtKnockback; P.vy += (P.y - fy) / d * PLAYER.hurtKnockback;
   ftext(P.x, P.y - 30, '-' + dmg, '#ff2c2c', 20);
@@ -61,6 +61,6 @@ export function hurtP(dmg, fx, fy) {
 export function explode(x, y, R, dmg) {
   ring(x, y, R, '#ff8a1c', .3); ring(x, y, R * .6, '#ffffff', .2);
   for (let i = 0; i < 14; i++) { const a = rnd(0, TAU), v = rnd(80, R * 4); part(x, y, Math.cos(a) * v, Math.sin(a) * v, rnd(.25, .5), Math.random() < .5 ? '#ff8a1c' : '#ffe02c', rnd(3, 6), 3); }
-  shake(.18); SFX.boom();
+  SFX.boom();
   for (const e of enemies) { const dx = e.x - x, dy = e.y - y, d = Math.hypot(dx, dy); if (d < R + e.r) hurtE(e, dmg, dx / (d || 1), dy / (d || 1), 260); }
 }

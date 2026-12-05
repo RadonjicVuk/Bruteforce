@@ -18,15 +18,17 @@ import { SPR } from '../src/gfx/sprites.js';
 function reset(){resetState();computeStats();G.wave=5;G.junkT=1e6;G.hold=false;G.god=true;app.mode='play';}
 function step(t){for(let i=0;i<Math.ceil(t*60);i++){G.t+=1/60;updatePile(1/60);updateJunk(1/60);updateFx(1/60);}}
 for(const t of ALL_OBJECTS) assert(existsSync(new URL('../assets/objects/'+t.file,import.meta.url)),t.file);
-reset();seedJunk();assert.equal(junk.length,28);assert(junk.every(j=>!j.t.debris));assert.equal(junk.filter(j=>j.giant).length,1);
+const SEEDED=JUNK.start.loose+JUNK.start.starters;
+reset();seedJunk();assert.equal(junk.length,SEEDED);assert(junk.every(j=>!j.t.debris));
+assert(junk.every(j=>j.keep));{step(JUNK.farLife+1);assert.equal(junk.length,SEEDED,'početni otpad ne nestaje');}assert.equal(junk.filter(j=>j.giant).length,1);
 reset();for(let i=0;i<10;i++)attach(mkJunk(JT[0],0,0));assert.equal(pile.length,8);assert.equal(G.pileMass,16);const first=pile[0];step(5);assert.equal(pile.length,8);assert(junk.includes(first));for(let i=junk.length-1;i>=0;i--)if(junk[i].st!==1)junk.splice(i,1);fire();assert.equal(pile.length,0);assert(junk.every(j=>j.st===2));step(3);assert(junk.every(j=>j.st===0));
 reset();for(let i=0;i<4;i++)attach(mkJunk(JT[0],0,0));step(PILE.crumbleAt+PILE.crumbleJitter+.5);assert.equal(pile.length,0); // raspadanje gomile
 reset();for(let i=0;i<4;i++)attach(mkJunk(JT[4],0,0));assert.equal(pile.length,2);assert.equal(G.pileMass,24);assert(attach(mkJunk(JT[3],0,0)));assert.equal(G.pileMass,32);assert(!attach(mkJunk(JT[0],0,0)));detach(pile[0],0,0,0);assert.equal(G.pileMass,20);assert(attach(mkJunk(JT[4],0,0)));G.lv.mag=5;computeStats();updatePile(.01);assert.equal(G.capM,47);
-reset();const expired=mkJunk(JT[0],0,0);expired.life=.1;const distant=mkJunk(JT[0],1000,0);step(.2);assert(!junk.includes(expired));step(4.1);assert(!junk.includes(distant));
-reset();G.junkT=2;step(1.9);assert.equal(junk.length,0);step(.2);assert.equal(junk.length,1);assert(G.junkT>=1.8 && G.junkT<=3);for(let i=0;i<14;i++)mkJunk(JT[0],50,0);G.junkT=0;const before=junk.length;step(.02);assert.equal(junk.length,before);
+reset();const expired=mkJunk(JT[0],0,0);expired.life=.1;const distant=mkJunk(JT[0],JUNK.farDistance+100,0);step(.2);assert(!junk.includes(expired));step(JUNK.farLife+.1);assert(!junk.includes(distant));
+reset();G.junkT=2;step(1.9);assert.equal(junk.length,0);step(.2);assert.equal(junk.length,1);assert(G.junkT>=JUNK.ambientEvery-.2 && G.junkT<=JUNK.ambientEvery+JUNK.ambientJitter);for(let i=0;i<JUNK.ambientMaxLoose;i++)mkJunk(JT[0],50,0);G.junkT=0;const before=junk.length;step(.02);assert.equal(junk.length,before);
 for(const [k,t] of Object.entries(ENEMIES)){reset();const e=spawnEnemy(k,80,0);killE(e);killE(e);const expected=t.boss?6:Math.min(3,t.drop);assert.equal(G.pendingScrap.length,expected);assert.equal(junk.length,0);const a=SHEETS[t.role].anims.death;step(a.frames/a.fps+.1);assert.equal(junk.length,expected,k);assert(junk.every(j=>DEBRIS[t.role].includes(j.t)));G.hold=true;step(2);assert(pile.length>0,k+' pull');const d=pile[0];fire();assert.equal(d.st,2,k+' fire');}
 reset();for(let i=0;i<JUNK.max+20;i++)mkJunk(JT[0],0,0);assert.equal(junk.length,JUNK.max);
-reset();seedJunk();G.toSpawn=999;G.spawnT=0;G.bossQ=1;for(let i=0;i<1800;i++){update(1/60);updateFx(1/60);assert(pile.length<=G.capN);assert(pile.reduce((s,j)=>s+j.m,0)<=G.capM);assert(junk.length<=JUNK.max);assert(junk.every(j=>Number.isFinite(j.x)&&Number.isFinite(j.y)));}console.log('PASS: 29 PNG files, spawn and despawn, capacity, all 8 enemy salvage drops, pull/fire, 1800 simulation ticks');
+reset();seedJunk();G.toSpawn=999;G.spawnT=0;G.bossQ=1;for(let i=0;i<1800;i++){update(1/60);updateFx(1/60);assert(pile.length<=G.capN);assert(pile.reduce((s,j)=>s+j.m,0)<=G.capM);assert(junk.length<=JUNK.max);assert(junk.every(j=>Number.isFinite(j.x)&&Number.isFinite(j.y)));}console.log('PASS: '+ALL_OBJECTS.length+' PNG files, spawn and despawn, capacity, all 8 enemy salvage drops, pull/fire, 1800 simulation ticks');
 
 // Size variants keep render, collision, mass, damage and durability synchronized.
 reset();
@@ -56,7 +58,7 @@ console.log('PASS: four sizes, scaled collision/mass/damage/HP/render, wave rewa
 
 // Every new game has exactly one oversized prop; subsequent spawns stay smaller.
 for(let k=0;k<100;k++) {
-  reset();seedJunk();assert.equal(junk.length,28);
+  reset();seedJunk();assert.equal(junk.length,SEEDED);
   const giant=junk.filter(j=>j.t.pixels*j.size>26);
   assert.equal(giant.length,1);assert.equal(giant[0].t.k,'car');assert.equal(giant[0].size*giant[0].t.pixels,44);
   assert(junk.filter(j=>!j.giant).every(j=>j.t.pixels*j.size<=21.00001));
@@ -64,3 +66,25 @@ for(let k=0;k<100;k++) {
 }
 reset();G.junkT=0;for(let k=0;k<1200;k++) {updateJunk(1/60);assert(junk.every(j=>j.t.pixels*j.size<=21.00001));}
 console.log('PASS: exactly one 44px giant, all other ambient props <=21px, all sizes present, later spawns capped');
+
+// Novi predmeti: kanister eksplodira pri udaru, šiljata kugla prolazi bez usporavanja.
+{
+  const { separate } = await import('../src/systems/enemies.js');
+  const T = k => JT.find(t => t.k === k);
+  for (const k of ['gear','pipe','canister','engine','spikeball']) assert(T(k), k);
+  reset(); const tgt = spawnEnemy('battle', 60, 0); tgt.hp = tgt.mhp = 1e6; const near = spawnEnemy('battle', 90, 20); near.hp = near.mhp = 1e6;
+  const can = mkJunk(T('canister'), 0, 0); can.st = 2; can.vx = 900; can.vy = 0; can.hits = new Set();
+  for (let i = 0; i < 10 && junk.includes(can); i++) updateJunk(1/60);
+  assert(!junk.includes(can), 'kanister nestaje u eksploziji'); assert(near.hp < near.mhp, 'eksplozija pogađa i susede');
+  reset(); const e2 = spawnEnemy('battle', 60, 0); e2.hp = e2.mhp = 1e6;
+  const sb = mkJunk(T('spikeball'), 0, 0); sb.st = 2; sb.vx = 900; sb.vy = 0; sb.hits = new Set();
+  const pl = mkJunk(T('pipe'), 0, 300); pl.st = 2; pl.vx = 900; pl.vy = 0; pl.hits = new Set(); const e3 = spawnEnemy('battle', 60, 300); e3.hp = e3.mhp = 1e6;
+  for (let i = 0; i < 8; i++) updateJunk(1/60);
+  assert(sb.hits.has(e2) && pl.hits.has(e3)); assert(Math.abs(sb.vx) > Math.abs(pl.vx) * 1.15, 'kugla ne usporava od udarca');
+  // mreža za razmicanje: posle razmicanja nema većih preklapanja, ni oko bosa
+  reset(); for (let i = 0; i < 150; i++) spawnEnemy(i ? 'battle' : 'boss', Math.random() * 300 - 150, Math.random() * 300 - 150);
+  for (let i = 0; i < 300; i++) separate();
+  let worst = 0; for (let i = 0; i < enemies.length; i++) for (let j = i + 1; j < enemies.length; j++) { const a = enemies[i], b = enemies[j]; worst = Math.max(worst, (a.r + b.r - Math.hypot(a.x - b.x, a.y - b.y)) / (a.r + b.r)); }
+  assert(worst < .15, 'preklapanje ' + worst.toFixed(2));
+  console.log('PASS: 5 novih predmeta, kanister eksplodira, kugla probija, mreža razmiče neprijatelje (najveće preklapanje ' + (worst * 100).toFixed(0) + '%)');
+}

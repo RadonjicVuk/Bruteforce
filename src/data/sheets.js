@@ -472,8 +472,8 @@ export const SHEETS = {
       },
       "attack": {
         "row": 2,
-        "frames": 13,
-        "fps": 28,
+        "frames": 4,
+        "fps": 9,
         "loop": false
       },
       "hit": {

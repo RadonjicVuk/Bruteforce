@@ -1,7 +1,7 @@
 // Crta svet u mali bafer (~320x180 piksela igre), pa ga uvećava CELIM brojem, bez zamućenja i polu-piksela.
 // Slojevi: tlo → polje magneta → otpad → neprijatelji → gomila i igrač → efekti → HUD → CRT.
 import { app, view, cam, G, P, S, junk, pile, enemies, bullets, parts, texts, bolts, corpses } from '../core/state.js';
-import { CAMERA, RETRO, JUNK } from '../config.js';
+import { RETRO, JUNK } from '../config.js';
 import { PAL } from '../data/palette.js';
 import { rnd } from '../util/math.js';
 import { canvas, prect, pring, pline } from './pixel.js';
@@ -12,6 +12,7 @@ import { drawHud, drawHandPreview } from './hud.js';
 import { drawCrt } from './crt.js';
 
 const buf = canvas(1, 1), b = buf.getContext('2d');
+const hbuf = canvas(1, 1), hb = hbuf.getContext('2d'); // HUD u manjem baferu, pa uvećan (RETRO.hudScale)
 const V = { Z: 1, ox: 0, oy: 0, bw: 1, bh: 1, ss: 1, PX: 1 };
 const toB = (x, y) => [Math.round(x * V.Z + V.ox), Math.round(y * V.Z + V.oy)];
 
@@ -30,9 +31,9 @@ function layout() {
 export function render() {
   const { ctx, cv } = view;
   layout();
-  const { bw, bh, Z } = V, sh = Math.round(G.tr * G.tr * CAMERA.shake);
-  V.ox = (bw >> 1) - Math.round(cam.x * Z) + (sh ? Math.round(rnd(-sh, sh)) : 0);
-  V.oy = (bh >> 1) - Math.round(cam.y * Z) + (sh ? Math.round(rnd(-sh, sh)) : 0);
+  const { bw, bh, Z } = V;
+  V.ox = (bw >> 1) - Math.round(cam.x * Z);
+  V.oy = (bh >> 1) - Math.round(cam.y * Z);
   const vis = (x, y, r) => { const sx = x * Z + V.ox, sy = y * Z + V.oy, m = r * Z + 8; return sx > -m && sx < bw + m && sy > -m && sy < bh + m; };
   const playing = app.mode !== 'menu';
 
@@ -50,8 +51,13 @@ export function render() {
   drawEffects();
   if (app.hitboxes) drawHitboxes();
   if (G.hurtF > 0) { const t = Math.ceil(G.hurtF * 6); prect(b, 0, 0, bw, t, PAL.r); prect(b, 0, bh - t, bw, t, PAL.r); prect(b, 0, 0, t, bh, PAL.r); prect(b, bw - t, 0, t, bh, PAL.r); }
-  if (playing) drawHud(b, bw, bh);
-  drawHandPreview(b, bw, bh);
+  const hs = RETRO.hudScale, hw = Math.ceil(bw / hs), hh = Math.ceil(bh / hs);
+  if (hbuf.width !== hw || hbuf.height !== hh) { hbuf.width = hw; hbuf.height = hh; } else { hb.setTransform(1, 0, 0, 1, 0, 0); hb.clearRect(0, 0, hw, hh); }
+  hb.imageSmoothingEnabled = false;
+  if (playing) drawHud(hb, hw, hh);
+  drawHandPreview(hb, hw, hh);
+  b.setTransform(1, 0, 0, 1, 0, 0); b.imageSmoothingEnabled = false;
+  b.drawImage(hbuf, 0, 0, hw * hs, hh * hs);
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.imageSmoothingEnabled = false;

@@ -11,7 +11,7 @@ import { inWorld } from './junk.js';
 
 export function spawnEnemy(k, x, y) {
   const t = ENEMIES[k], w = G.wave;
-  const sc = WAVES.hpMult * (t.boss ? 1 + (w / WAVES.bossEvery - 1) * .7 : 1 + (w - 1) * WAVES.hpPerWave);
+  const sc = WAVES.hpMult * (t.boss ? 1 + (w / WAVES.bossEvery - 1) * .7 : 1 + (w - 1) * WAVES.hpPerWave + (w - 1) ** 2 * WAVES.hpQuad);
   const n = t.boss ? 16 : 10;
   const e = { k, t, x, y, vx: 0, vy: 0, kx: 0, ky: 0, r: t.r, hp: t.hp * sc, mhp: t.hp * sc, mass: (t.r / 14) ** 2,
     fl: 0, at: 0, action: 'attack', actionT: 0, hitT: 0, hitElapsed: 0, hitAnim: 'hit', facing: x > P.x, pt: 0, pd: 0, cd: rnd(1, 3), wob: rnd(0, TAU), rot: rnd(0, TAU), zap: 0, dead: 0,
@@ -56,7 +56,7 @@ export function updateEnemies(dt) {
     e.x += (e.vx + e.kx) * dt; e.y += (e.vy + e.ky) * dt;
     [e.x, e.y] = inWorld(e.x, e.y, e.r);
     if (d < G.pileR + e.r) hitPile(e, pv, knock, dt);
-    if (!e.dead && Math.hypot(P.x - e.x, P.y - e.y) < PLAYER.core + e.r) { hurtP(t.d, e.x, e.y); e.kx -= nx * 200; e.ky -= ny * 200; }
+    if (!e.dead && Math.hypot(P.x - e.x, P.y - e.y) < PLAYER.core + e.r) { hurtP(Math.round(t.d * WAVES.contactMult), e.x, e.y); e.kx -= nx * 200; e.ky -= ny * 200; }
   }
   for (const it of knock) if (it.st === 1) knockOff(it, P.x, P.y, rnd(260, 380));
   separate();
@@ -87,17 +87,40 @@ function hitPile(e, pv, knock, dt) {
   if (pm > lim) { px *= lim / pm; py *= lim / pm; }
   e.x += px; e.y += py;
 }
-function separate() {
-  for (let i = 0; i < enemies.length; i++) {
-    const a = enemies[i];
-    for (let j = i + 1; j < enemies.length; j++) {
-      const b = enemies[j], dx = b.x - a.x, dy = b.y - a.y, r2 = a.r + b.r, q = dx * dx + dy * dy;
-      if (q < r2 * r2 && q > .01) {
-        const d = Math.sqrt(q), ov = (r2 - d) / 2, ux = dx / d, uy = dy / d, wa = b.mass / (a.mass + b.mass);
-        a.x -= ux * ov * wa; a.y -= uy * ov * wa; b.x += ux * ov * (1 - wa); b.y += uy * ov * (1 - wa);
-      }
+// Razmicanje neprijatelja. Mreža ćelija pa se porede samo susedi, a ne svaki sa svakim
+// (150 neprijatelja: ~11 000 parova → par stotina). Veliki (bos) idu u poseban spisak i porede se sa svima.
+const CELL = 64, cells = new Map(), bigs = [];
+const cellKey = (cx, cy) => (cx + 512) * 1024 + (cy + 512);
+
+function push(a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, r2 = a.r + b.r, q = dx * dx + dy * dy;
+  if (q < r2 * r2 && q > .01) {
+    const d = Math.sqrt(q), ov = (r2 - d) / 2, ux = dx / d, uy = dy / d, wa = b.mass / (a.mass + b.mass);
+    a.x -= ux * ov * wa; a.y -= uy * ov * wa; b.x += ux * ov * (1 - wa); b.y += uy * ov * (1 - wa);
+  }
+}
+
+export function separate() {
+  if (cells.size > 800) cells.clear(); else for (const list of cells.values()) list.length = 0;
+  bigs.length = 0;
+  for (const e of enemies) {
+    if (e.dead) continue;
+    if (e.r * 2 > CELL) { bigs.push(e); continue; }
+    const k = cellKey(Math.floor(e.x / CELL), Math.floor(e.y / CELL));
+    let list = cells.get(k); if (!list) cells.set(k, list = []);
+    list.push(e);
+  }
+  for (const [k, list] of cells) {
+    if (!list.length) continue;
+    const cx = Math.floor(k / 1024) - 512, cy = k % 1024 - 512;
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) push(list[i], list[j]);
+    // pola suseda (desno, dole-levo, dole, dole-desno), da se svaki par poredi tačno jednom
+    for (const [ox, oy] of [[1, 0], [-1, 1], [0, 1], [1, 1]]) {
+      const nb = cells.get(cellKey(cx + ox, cy + oy));
+      if (nb) for (const a of list) for (const b of nb) push(a, b);
     }
   }
+  for (const a of bigs) for (const b of enemies) if (a !== b && !b.dead && (b.r * 2 <= CELL || bigs.indexOf(b) > bigs.indexOf(a))) push(a, b);
 }
 
 export function updateBullets(dt) {
@@ -107,7 +130,7 @@ export function updateBullets(dt) {
     if (q < G.pileR + 6 && pile.length) {
       let best = null, bd = 1e9;
       for (const it of pile) { const z = (it.x - b.x) ** 2 + (it.y - b.y) ** 2; if (z < bd) { bd = z; best = it; } }
-      if (best && bd < (best.r + 8) ** 2) { knockOff(best, P.x, P.y, 300); b.l = 0; sparks(b.x, b.y, 6, 200, '#3cf04a'); }
+      if (best && bd < (best.r + PILE.shieldReach) ** 2) { knockOff(best, P.x, P.y, 300); b.l = 0; sparks(b.x, b.y, 6, 200, '#3cf04a'); }
     }
     if (b.l > 0 && q < PLAYER.core + 6) { hurtP(b.damage || 8, b.x, b.y); b.l = 0; }
   }
