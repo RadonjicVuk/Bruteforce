@@ -102,7 +102,7 @@ export function drawHandGloves(b, bw, bh) {
   // centar rukavice prati centar šake (hand.js već daje ogledalo, x 0..1 kako ih igrač vidi)
   const at = q => [Math.round(x + GW / 2 + q.x * (w - GW)), Math.round(y + GH / 2 + q.y * (h - GH))];
   // kod kretanja crvene tačkice od dlana ka pesnici
-  const f = hand.hands.find(q => q.fist), o = hand.hands.find(q => q.open);
+  const f = hand.hands.find(q => q.fist) || hand.hands.find(isGun), o = hand.hands.find(q => q.open);
   if (hand.gesture === 'move' && f && o) {
     const [ox, oy] = at(o), [fx, fy] = at(f);
     for (let i = 1; i < 6; i++) prect(b, ox + (fx - ox) * i / 6, oy + (fy - oy) * i / 6, 1, 1, PAL.r);

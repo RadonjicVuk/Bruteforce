@@ -11,10 +11,12 @@
 import { fire } from '../systems/pile.js';
 import { trySuper } from '../systems/super.js';
 import { ENERGY } from '../config.js';
+import { isGun } from '../systems/blaster.js';
 
 const two = h => h.hands.length === 2;
 const fists = h => h.hands.filter(x => x.fist).length;
 const opens = h => h.hands.filter(x => x.open).length;
+const grips = h => h.hands.filter(x => x.fist || isGun(x)).length; // pesnica ili pištolj (blaster)
 
 export const GESTURES = [
   { k: 'fist2', n: 'Dve pesnice', d: 'Obe ruke stisnute: kad je energija puna, SUPERNOVA.', unlocked: true, hold: true,
@@ -22,8 +24,8 @@ export const GESTURES = [
     detect: h => two(h) && fists(h) === 2,
     onHold() { trySuper(); } }, // na svakom frejmu, pa radi i kad se energija napuni dok držiš
 
-  { k: 'move', n: 'Pesnica + dlan', d: 'Ideš od otvorene šake ka pesnici, telekineza skuplja otpad.', unlocked: true, hold: true,
-    detect: h => two(h) && fists(h) === 1 && opens(h) === 1 },
+  { k: 'move', n: 'Pesnica + dlan', d: 'Ideš od otvorene šake ka pesnici (ili ka pištolju, pa usput pucaš), telekineza skuplja otpad.', unlocked: true, hold: true,
+    detect: h => two(h) && grips(h) === 1 && opens(h) === 1 },
 
   { k: 'open2', n: 'Dva dlana', d: 'Otvoriš i pesnicu: otpad odleti u pravcu kretanja.', unlocked: true, hold: false,
     detect: h => two(h) && opens(h) === 2,

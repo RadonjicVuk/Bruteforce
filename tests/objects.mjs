@@ -150,6 +150,12 @@ console.log('PASS: exactly one 44px giant, all other ambient props <=21px, all s
   assert(fired >= BLASTER.rate - 1 && fired <= BLASTER.rate + 1, 'brzina paljbe ' + fired);
   assert(e.hp < hp0 || e.dead, 'metak pogađa neprijatelja ispred');
   assert(shots.length && shots.every(s => s.vx > 0 && Math.abs(s.vy) < s.vx * .2), 'puca u pravcu gledanja');
+  // pištolj + otvoren dlan: hoda od dlana ka pištolju i puca u tom pravcu
+  hand.hands.length = 0; hand.hands.push({ ...gun, x: .7, y: .5, slot: 1 }, { x: .3, y: .5, up: [true, true, true, true, true], fingers: 5, open: true, fist: false, slot: 0 });
+  const x0 = PL.x; let walkFired = 0; shots.push = function (...a) { walkFired++; return Array.prototype.push.apply(this, a); };
+  for (let i = 0; i < 30; i++) update(1 / 60);
+  delete shots.push;
+  assert(PL.x > x0 + 20, 'hoda dok puca ' + (PL.x - x0)); assert(hand.blaster && walkFired >= 2, 'puca dok hoda ' + walkFired + ' ' + hand.blaster); assert(Math.abs(PL.face) < .01);
   hand.on = false; hand.hands.length = 0; for (let i = 0; i < 60; i++) update(1 / 60);
-  console.log('PASS: blaster (poza pištolja puca ' + fired + '/s u pravcu gledanja i pogađa, 2 prsta ne pucaju)');
+  console.log('PASS: blaster (poza pištolja puca ' + fired + '/s u pravcu gledanja i pogađa, 2 prsta ne pucaju, puca i dok hoda)');
 }

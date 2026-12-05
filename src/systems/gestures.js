@@ -3,6 +3,7 @@
 import { G, hand } from '../core/state.js';
 import { HAND } from '../config.js';
 import { GESTURES } from '../data/gestures.js';
+import { isGun } from './blaster.js';
 
 // Vektor kretanja rukama: jedinični pravac od otvorene šake ka pesnici, uvek punom brzinom
 // (razmak između ruku ne utiče na brzinu). null = nema kretanja rukama.
@@ -10,7 +11,8 @@ import { GESTURES } from '../data/gestures.js';
 export function handMove() {
   const H = hand.hands;
   if (!hand.on || H.length !== 2) return null;
-  const f = H.find(h => h.fist), o = H.find(h => h.open);
+  // umesto pesnice može i pištolj (palac + kažiprst): tada hodaš i pucaš blasterom u isto vreme
+  const f = H.find(h => h.fist) || H.find(isGun), o = H.find(h => h.open);
   if (!f || !o) return null;
   const dx = (f.x - o.x) * hand.ar, dy = f.y - o.y, d = Math.hypot(dx, dy); // x * ar: iste jedinice kao y
   return d > 1e-6 ? [dx / d, dy / d] : null; // ruke na istom mestu: pravac nije određen
