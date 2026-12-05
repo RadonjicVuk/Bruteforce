@@ -1,6 +1,6 @@
 // Arkadni HUD u baferu niske rezolucije, bitmap fontom 3x5 (gfx/font.js).
 import { G, P, pile, enemies, hand } from '../core/state.js';
-import { ENERGY, JUICE } from '../config.js';
+import { ENERGY, JUICE, RETRO } from '../config.js';
 import { GESTURES } from '../data/gestures.js';
 import { PAL } from '../data/palette.js';
 import { prect } from './pixel.js';
@@ -74,20 +74,31 @@ export function drawHud(b, bw, bh) {
 }
 
 // Mali prozor u donjem desnom uglu: umesto snimka kamere tu su dve pixel rukavice koje ponavljaju
-// položaj i oblik tvojih ruku (pesnica, otvoren dlan, broj prstiju), plus ime pokreta.
+// položaj i oblik tvojih ruku (pesnica, otvoren dlan, broj prstiju), a ispod je ime pokreta.
 const GW = 16, GH = 19; // veličina rukavice (gfx/hands.js)
 function gloveOf(q) {
   if (q.fist) return FIST('b');
   if (q.open) return PALM('y');
   return handCanvas(q.up.slice(1).filter(Boolean).length, 'S', q.up[0]); // između: tačno ispruženi prsti
 }
+// Natpis ispod prozora sa rukavicama (crta se u HUD baferu, krupnije).
 export function drawHandPreview(b, bw, bh) {
   b.setTransform(1, 0, 0, 1, 0, 0);
-  const w = 64, h = 44, x = bw - w - pad, y = bh - h - pad - 7;
   if (!hand.on) {
     btext(b, hand.status || 'F: KAMERA', bw - pad, bh - 9, hand.status ? PAL.o : PAL.d, 1, 'right');
     return;
   }
+  const g = GESTURES.find(q => q.k === hand.gesture);
+  const label = !hand.seen ? 'NEMA RUKU' : hand.hands.length < 2 ? 'POKAŽI OBE RUKE' : g ? g.n : '...';
+  btext(b, label, bw - pad, bh - 9, hand.hands.length === 2 ? (g ? PAL.w : PAL.S) : PAL.o, 1, 'right');
+}
+
+// Prozor sa rukavicama: crta se u glavnom baferu (ne u HUD-u), pa su rukavice upola manje od HUD ikonica.
+// Samo prikaz: igra čita pokrete direktno iz kamere (core/hand.js), rukavice samo pokazuju šta je pročitano.
+export function drawHandGloves(b, bw, bh) {
+  if (!hand.on) return;
+  b.setTransform(1, 0, 0, 1, 0, 0);
+  const hs = RETRO.hudScale, w = 96, h = 60, x = bw - w - pad * hs, y = bh - h - pad * hs - 7 * hs;
   b.globalAlpha = .55; prect(b, x, y, w, h, PAL.k); b.globalAlpha = 1;
   prect(b, x - 1, y - 1, w + 2, 1, PAL.B); prect(b, x - 1, y + h, w + 2, 1, PAL.B);
   prect(b, x - 1, y, 1, h, PAL.B); prect(b, x + w, y, 1, h, PAL.B);
@@ -105,7 +116,4 @@ export function drawHandPreview(b, bw, bh) {
     if (q.slot === 0) { b.setTransform(-1, 0, 0, 1, cx + GW / 2, cy - GH / 2); b.drawImage(img, 0, 0); b.setTransform(1, 0, 0, 1, 0, 0); }
     else b.drawImage(img, cx - GW / 2, cy - GH / 2);
   }
-  const g = GESTURES.find(q => q.k === hand.gesture);
-  const label = !hand.seen ? 'NEMA RUKU' : hand.hands.length < 2 ? 'POKAŽI OBE RUKE' : g ? g.n : '...';
-  btext(b, label, x + w, bh - 9, hand.hands.length === 2 ? (g ? PAL.w : PAL.S) : PAL.o, 1, 'right');
 }

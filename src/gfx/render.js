@@ -8,7 +8,7 @@ import { canvas, prect, pring, pline } from './pixel.js';
 import { btext } from './font.js';
 import { drawGround } from './ground.js';
 import { drawItem, drawEnemy, drawPlayer, drawCorpse } from './entities.js';
-import { drawHud, drawHandPreview } from './hud.js';
+import { drawHud, drawHandPreview, drawHandGloves } from './hud.js';
 import { drawCrt } from './crt.js';
 import { drawWords, drawDecals, drawFlash, drawSplash, drawBoot } from './juice.js';
 
@@ -76,6 +76,7 @@ export function render() {
   drawHandPreview(hb, hw, hh);
   b.setTransform(1, 0, 0, 1, 0, 0); b.imageSmoothingEnabled = false;
   b.drawImage(hbuf, 0, 0, hw * hs, hh * hs);
+  drawHandGloves(b, bw, bh);
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.imageSmoothingEnabled = false;
