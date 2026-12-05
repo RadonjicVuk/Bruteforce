@@ -88,3 +88,24 @@ console.log('PASS: exactly one 44px giant, all other ambient props <=21px, all s
   assert(worst < .15, 'preklapanje ' + worst.toFixed(2));
   console.log('PASS: 5 novih predmeta, kanister eksplodira, kugla probija, mreža razmiče neprijatelje (najveće preklapanje ' + (worst * 100).toFixed(0) + '%)');
 }
+
+// Kretanje rukama: razmak između ruku ne utiče na brzinu, samo pravac (od otvorene šake ka pesnici).
+{
+  const { hand, input } = await import('../src/core/state.js');
+  const { handMove } = await import('../src/systems/gestures.js');
+  const { updatePlayer } = await import('../src/systems/player.js');
+  const speedAt = gap => {
+    reset(); hand.on = true; hand.ar = 1;
+    hand.hands = [{ open: true, fist: false, x: .5, y: .5 }, { open: false, fist: true, x: .5 + gap, y: .5 }];
+    const m = handMove(); assert(m, 'razmak ' + gap); assert(Math.abs(Math.hypot(m[0], m[1]) - 1) < 1e-9); assert(m[0] > 0 && Math.abs(m[1]) < 1e-9);
+    P.x = P.y = P.vx = P.vy = 0; input.keys = {};
+    for (let i = 0; i < 120; i++) updatePlayer(1 / 60);
+    return Math.hypot(P.vx, P.vy);
+  };
+  const speeds = [.03, .1, .2, .45, .8].map(speedAt);
+  for (const v of speeds) assert(Math.abs(v - speeds[0]) < 1e-6, 'brzina ' + speeds.join(', '));
+  assert(speeds[0] > 30);
+  hand.hands = [{ open: true, fist: false, x: .5, y: .5 }]; assert.equal(handMove(), null);
+  hand.on = false; hand.hands = [];
+  console.log('PASS: kretanje rukama ide istom brzinom bez obzira na razmak ruku (' + speeds[0].toFixed(1) + ')');
+}
