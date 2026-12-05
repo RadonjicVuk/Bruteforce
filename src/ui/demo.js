@@ -1,19 +1,19 @@
 // Animacija na početnoj strani: kako se igra rukama.
 // Levo "kamera": pesnica kruži oko otvorenog dlana, a strelica od dlana ka pesnici je pravac kretanja.
 // Desno "igra": lik hoda baš u tom pravcu, a oko njega se vrti otpad. Posle kruga pesnica se otvori
-// (otpad odleti i obori droide ispred lika), pa dve pesnice (supernova obori droide okolo). Red u legendi koji odgovara fazi svetli (data-phase).
+// (otpad odleti i obori droide ispred lika), pa dve pesnice (supernova obori droide okolo), pa 2 prsta (izbor nadogradnje). Red u legendi koji odgovara fazi svetli (data-phase).
 import { app } from '../core/state.js';
 import { PAL } from '../data/palette.js';
 import { JUNK_TYPES } from '../data/junk.js';
 import { SPR } from '../gfx/sprites.js';
 import { drawSheet, hasSheet } from '../gfx/sheets.js';
-import { FIST, PALM } from '../gfx/hands.js';
+import { FIST, PALM, handCanvas } from '../gfx/hands.js';
 import { prect, pline, pring } from '../gfx/pixel.js';
 import { btext } from '../gfx/font.js';
 import { wordImage } from '../gfx/juice.js';
 
 const W = 200, H = 100;             // bafer u pikselima igre, uvećava se CSS-om (pixelated)
-const T_MOVE = 5, T_FIRE = 1.6, T_SUPER = 1.8, LOOP = T_MOVE + T_FIRE + T_SUPER;
+const T_MOVE = 5, T_FIRE = 1.6, T_SUPER = 1.8, T_PICK = 3, LOOP = T_MOVE + T_FIRE + T_SUPER + T_PICK;
 const CAM = { x: 4, y: 12, w: 88, h: 84 }, ARENA = { x: 100, y: 12, w: 96, h: 84 };
 const HC = { x: CAM.x + CAM.w / 2, y: CAM.y + CAM.h / 2 + 2 }, ORBIT = 31; // dlan u sredini kadra, pesnica na krugu
 const PC = { x: ARENA.x + ARENA.w / 2, y: ARENA.y + ARENA.h / 2 + 8 }, PR = 22; // lik hoda po krugu poluprečnika PR
@@ -24,6 +24,23 @@ const DK = .42; // veličina droida u demu
 const FIRE_DROIDS = [{ role: 'battle_droid', d: 30 }, { role: 'super_battle_droid', d: 46 }];
 const SUPER_DROIDS = [0, 1, 2, 3].map(i => ({ role: i % 2 ? 'super_battle_droid' : 'battle_droid', a: i * Math.PI / 2 + Math.PI / 4, d: 25 }));
 const POPS = ['POW!', 'POP!', 'BAM!', 'BOOM!'].map((txt, i) => ({ txt, tier: i % 2 ? 'hit' : 'kill', seed: i * .27 }));
+
+// Izbor nadogradnje: tri male kartice; dok držiš 2 prsta, druga se puni odozdo, pa je izabrana.
+const CARD_COL = [PAL.o, PAL.y, PAL.b];
+function drawPick(u) {
+  const f = Math.min(1, Math.max(0, (u - .4) / 1.4)), done = f >= 1;
+  for (let i = 0; i < 3; i++) {
+    const w = 26, h = 44, x = ARENA.x + 6 + i * 30, y = ARENA.y + 18, on = i === 1;
+    prect(b, x, y, w, h, '#0a0b16');
+    if (on && f > 0) prect(b, x, y + h - h * f, w, h * f, done && Math.floor(u * 8) % 2 ? PAL.w : '#3a3410');
+    const edge = on && done ? PAL.y : on ? PAL.S : PAL.d;
+    prect(b, x - 1, y - 1, w + 2, 1, edge); prect(b, x - 1, y + h, w + 2, 1, edge); prect(b, x - 1, y, 1, h, edge); prect(b, x + w, y, 1, h, edge);
+    prect(b, x, y, w, 2, CARD_COL[i]);
+    btext(b, String(i + 1), x + w / 2, y + 8, on ? PAL.y : PAL.S, 2, 'center');
+    for (let k = 0; k < 3; k++) prect(b, x + 5, y + 24 + k * 5, w - 10 - (k === 2 ? 6 : 0), 2, PAL.d); // "tekst" kartice
+  }
+  if (done) btext(b, 'IZABRANO!', ARENA.x + ARENA.w / 2, ARENA.y + 72, PAL.y, 1, 'center');
+}
 
 // Jedan droid: hoda ka liku dok ga ne pogodi (hitAt = vreme pogotka u fazi), pa beli blic, POW i smrt.
 function droid(role, x, y, px, u, hitAt, i) {
@@ -63,7 +80,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   if (app.mode !== 'menu' || !cv.offsetParent) return; // crta samo dok je meni na ekranu
   const t = ((now - t0) / 1000) % LOOP;
-  const phase = t < T_MOVE ? 'move' : t < T_MOVE + T_FIRE ? 'fire' : 'super';
+  const phase = t < T_MOVE ? 'move' : t < T_MOVE + T_FIRE ? 'fire' : t < T_MOVE + T_FIRE + T_SUPER ? 'super' : 'pick';
   for (const el of legend) el.classList.toggle('on', el.dataset.phase === phase);
 
   b.setTransform(1, 0, 0, 1, 0, 0);
@@ -93,6 +110,9 @@ function frame(now) {
     hand(PALM('y'), HC.x, HC.y);
     hand(PALM('y'), fx, fy);
     if (Math.floor(t * 6) % 2) btext(b, 'OTVORI!', HC.x, CAM.y + CAM.h - 8, PAL.y, 1, 'center');
+  } else if (phase === 'pick') {
+    hand(handCanvas(2, 'b'), HC.x, HC.y);
+    if (Math.floor(t * 6) % 2) btext(b, 'DRŽI 2 PRSTA!', HC.x, CAM.y + CAM.h - 8, PAL.y, 1, 'center');
   } else {
     hand(FIST('b'), HC.x - 14, HC.y);
     hand(FIST('b'), HC.x + 14, HC.y);
@@ -127,6 +147,7 @@ function frame(now) {
     for (let k = 0; k < 3; k++) { const r = (u * 70 - k * 12); if (r > 2) pring(b, px, py, r, k ? PAL.b : PAL.w, 2); }
   }
   // lik: hoda dok se kreće, inače stoji; okrenut levo ili desno prema pravcu
-  if (hasSheet('player')) drawSheet(b, 'player', phase === 'move' ? 'walk' : phase === 'fire' && t - T_MOVE < .45 ? 'attack' : 'idle', phase === 'fire' ? t - T_MOVE : t, px, py, .8, flip);
+  if (phase === 'pick') drawPick(t - T_MOVE - T_FIRE - T_SUPER);
+  else if (hasSheet('player')) drawSheet(b, 'player', phase === 'move' ? 'walk' : phase === 'fire' && t - T_MOVE < .45 ? 'attack' : 'idle', phase === 'fire' ? t - T_MOVE : t, px, py, .8, flip);
   b.restore();
 }
