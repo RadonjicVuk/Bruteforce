@@ -43,7 +43,7 @@ export function killE(e) {
   shake(t.boss ? JUICE.shake.boss : big ? JUICE.shake.bigKill : JUICE.shake.kill, t.boss || big ? 1 : .45);
   puff(e.x, e.y, big ? 9 : 4, e.r * .6);
   decal(e.x, e.y, e.r * (big ? 1.1 : .8), Math.random() < .5 ? '#000000' : t.c2);
-  word(e.x, e.y - e.r - 4, t.boss ? 'boss' : 'kill', t.boss || big, null, .7);
+  word(e.x, e.y - e.r - 4, t.boss ? 'boss' : 'kill', t.boss, null, .5);
   comboKill(e.x, e.y - e.r);
   if (t.boss) { flash(.08); slowmo(.9); }
   SFX.kill(big);
@@ -68,7 +68,7 @@ export function hurtP(dmg, fx, fy) {
   const d = Math.hypot(P.x - fx, P.y - fy) || 1;
   P.vx += (P.x - fx) / d * PLAYER.hurtKnockback; P.vy += (P.y - fy) / d * PLAYER.hurtKnockback;
   ftext(P.x, P.y - 30, '-' + dmg, '#ff2c2c', 20);
-  shake(JUICE.shake.hurt); word(P.x, P.y - 44, 'hurt', true);
+  shake(JUICE.shake.hurt);
   if (P.hp <= 0) gameOver();
 }
 
@@ -76,6 +76,6 @@ export function explode(x, y, R, dmg) {
   ring(x, y, R, '#ff8a1c', .3); ring(x, y, R * .6, '#ffffff', .2);
   for (let i = 0; i < 14; i++) { const a = rnd(0, TAU), v = rnd(80, R * 4); part(x, y, Math.cos(a) * v, Math.sin(a) * v, rnd(.25, .5), Math.random() < .5 ? '#ff8a1c' : '#ffe02c', rnd(3, 6), 3); }
   SFX.boom();
-  shake(JUICE.shake.boom); word(x, y - R * .4, 'boom', true); puff(x, y, 8, R * .5, '#30304a'); decal(x, y, R * .55, '#000000');
+  shake(JUICE.shake.boom); puff(x, y, 8, R * .5, '#30304a'); decal(x, y, R * .55, '#000000');
   for (const e of enemies) { const dx = e.x - x, dy = e.y - y, d = Math.hypot(dx, dy); if (d < R + e.r) hurtE(e, dmg, dx / (d || 1), dy / (d || 1), 260); }
 }

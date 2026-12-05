@@ -4,7 +4,7 @@
 import { G, parts, texts, bolts, corpses, words, decals, prune } from '../core/state.js';
 import { SHEETS } from '../data/sheets.js';
 import { JUICE } from '../config.js';
-import { HIT_WORDS, COMBO_WORDS } from '../data/hitwords.js';
+import { HIT_WORDS, COMBO_WORDS } from '../data/hitwords.js'; // reči iskaču samo kad pogodiš neprijatelja (systems/combat.js)
 import { rnd, TAU } from '../util/math.js';
 
 // k: 0 iskra (linija), 1 komadić, 2 prsten (s = poluprečnik), 3 dim/vatra, 4 oblačić dima (raste), 5 blesak (zvezdica)
@@ -66,7 +66,7 @@ export function comboKill(x, y) {
   G.comboT = JUICE.comboWindow;
   if (G.combo >= JUICE.comboMin) G.comboPop = .25;
   const c = COMBO_WORDS.find(q => q.n === G.combo);
-  if (c) { word(x, y - 30, 'combo', true, c.txt); shake(.15); }
+  if (c) shake(.15);
 }
 
 // Strip tabla preko ekrana (početak talasa, bos). kind: 'wave' | 'boss'.

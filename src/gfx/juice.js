@@ -29,11 +29,11 @@ function burstRows(cx, cy, rx, ry, spikes, amp, seed, fill) {
 function wordImage(w) {
   if (w.img) return w.img;
   const W = HIT_WORDS[w.tier], k = W.k, tw = textWidth(w.txt, k), th = 5 * k;
-  const rx = Math.round(tw / 2 + 4 + k * 2), ry = Math.round(th / 2 + 4 + k * 2), amp = .32;
+  const rx = Math.round(tw / 2 + 2 + k), ry = Math.round(th / 2 + 2 + k), amp = .22;
   const cw = Math.ceil(rx * 2 * (1 + amp)) + 6, ch = Math.ceil(ry * 2 * (1 + amp)) + 6, cx = cw >> 1, cy = ch >> 1;
   const c = canvas(cw, ch), g = c.getContext('2d');
   const layer = (grow, color) => { g.fillStyle = color; burstRows(cx, cy, rx + grow, ry + grow, W.spikes, amp, w.seed, (x, y, n) => g.fillRect(x, y, n, 1)); };
-  layer(2, PAL.k); layer(1, col(W.edge)); layer(-1, col(W.bg));
+  layer(1, PAL.k); layer(0, col(W.edge)); layer(-1, col(W.bg));
   btext(g, w.txt, cx, cy - (th >> 1), col(W.c), k, 'center', W.c === 'k' ? null : PAL.k);
   return (w.img = c);
 }
@@ -42,7 +42,7 @@ export function drawWords(b, toB) {
   for (const w of words) {
     const age = w.ml - w.l;
     const img = wordImage(w), [x, y] = toB(w.x, w.y);
-    const s = age < .03 ? .6 : age < .07 ? 1.45 : age < .11 ? 1.15 : w.l < .08 ? .7 : 1; // "pop": mala → velika → legne, pa se skupi
+    const s = age < .04 ? 1.25 : 1; // "pop": mala → velika → legne, pa se skupi
     const dw = Math.round(img.width * s), dh = Math.round(img.height * s);
     b.drawImage(img, Math.round(x - dw / 2), Math.round(y - dh / 2), dw, dh);
   }

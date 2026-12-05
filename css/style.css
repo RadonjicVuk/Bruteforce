@@ -38,7 +38,8 @@ button:hover { --bg: #ff5a4a; transform: translateY(-2px) }
 button.alt { --bg: #2c5cff; --hi: #7a9cff; --lo: #18307a }
 button.alt:hover { --bg: #4a78ff }
 button:active { transform: translateY(2px); box-shadow: inset 4px 4px 0 var(--lo), inset -4px -4px 0 var(--hi), 0 0 0 4px var(--k); padding: 16px 22px 14px }
-button:focus-visible { outline: 4px solid var(--b); outline-offset: 6px }
+button:focus { outline: none }
+button:focus-visible { outline: none; filter: brightness(1.15) } /* fokus tastaturom: malo svetlije, bez plavog okvira */
 
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 4px }
 @media (max-width: 640px) { .cards { grid-template-columns: 1fr } }

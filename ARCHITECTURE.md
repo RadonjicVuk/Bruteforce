@@ -129,7 +129,7 @@ Za više boja dodaj `variants: ['r', 'b']` i napiši `art` kao funkciju koja od 
 
 ### Juice (sočnost)
 Svi brojevi su u `JUICE` u `src/config.js` (tresenje, koliko reči, kombo, usporenje, trajanje tabli). Nova strip reč: dopiši string u `src/data/hitwords.js`.
-U sistemu pozovi nešto iz `systems/fx.js`: `shake(trauma)`, `flash(t)`, `word(x, y, 'hit'|'big'|'kill'|'boom'|...)`, `impact(x, y, big)`, `puff(...)`, `decal(...)`, `splash(naslov, podnaslov, 'wave'|'boss')`, `slowmo(t)`.
+U sistemu pozovi nešto iz `systems/fx.js`: `shake(trauma)`, `flash(t)`, `word(x, y, 'hit'|'big'|'kill'|'boss')` (reči samo za pogodak neprijatelja), `impact(x, y, big)`, `puff(...)`, `decal(...)`, `splash(naslov, podnaslov, 'wave'|'boss')`, `slowmo(t)`.
 Pri pokretanju igra je u `app.mode = 'boot'` (uvodna tabla) dok ne istekne `JUICE.boot` ili igrač ne pritisne taster/klikne; tada `endBoot()` prikazuje meni.
 
 ### Nov zvuk

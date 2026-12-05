@@ -3,7 +3,7 @@ import { G, P, S, pile, junk, prune } from '../core/state.js';
 import { PLAYER, PILE, FIRE, JUICE } from '../config.js';
 import { GA, rnd } from '../util/math.js';
 import { SFX } from '../data/sounds.js';
-import { part, sparks, ring, ftext, hitstop, shake, word } from './fx.js';
+import { part, sparks, ring, ftext, hitstop, shake } from './fx.js';
 import { emit } from './upgrades.js';
 
 // Raspored "suncokret": svaki komad dobija stalni ugao, a poluprečnik raste sa ukupnom površinom.
@@ -97,7 +97,6 @@ export function fire() {
   P.vx -= ca * recoil; P.vy -= sa * recoil;
   hitstop(Math.min(.12, .03 + m / 3000)); SFX.fire(m);
   shake(JUICE.shake.fire + m * JUICE.shake.firePerMass); G.sqP = .18; // ekran se trese, junak se zgnječi od trzaja
-  if (n >= 5) word(P.x + ca * 40, P.y + sa * 40 - 20, 'fire', true);
   for (let i = 0; i < 18 + Math.min(40, n / 3); i++) { const d = a + rnd(-.5, .5), v = rnd(200, 900); part(P.x + ca * 20, P.y + sa * 20, Math.cos(d) * v, Math.sin(d) * v, rnd(.15, .4), Math.random() < .6 ? '#ffe02c' : '#2cf0ff', rnd(1.5, 3), 0); }
   ring(P.x, P.y, 60 + Math.min(200, n * 1.2), '#2cf0ff', .3);
   emit('onFire');

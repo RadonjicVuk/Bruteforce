@@ -13,7 +13,7 @@ import { updateMusic } from '../systems/music.js';
 import { updateSuper } from '../systems/super.js';
 import { hideAll, showPause, showOver, showMenu } from '../ui/screens.js';
 import { autoStartHand } from './hand.js';
-import { shake, word } from '../systems/fx.js';
+import { shake } from '../systems/fx.js';
 
 export function newGame() {
   resetState();
@@ -47,7 +47,7 @@ export function gameOver() {
   app.mode = 'over';
   G.dieAt = performance.now() / 1000; // za animaciju smrti junaka
   SFX.over();
-  shake(.8); word(P.x, P.y - 40, 'boss', true, 'K.O.!');
+  shake(.8);
   showOver();
 }
 
