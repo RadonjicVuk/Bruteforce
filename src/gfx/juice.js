@@ -113,8 +113,10 @@ export function drawSplash(b, bw, bh) {
     prect(b, X(ly) + lx + 40, ly, ll, 1, lines);
   }
   const shakeX = t < inT + .1 && t > inT ? (Math.floor(t * 60) % 2 ? 2 : -2) : 0; // tabla "udari" kad stane
-  bold(b, sp.title, bw / 2 + off + shakeX, y0 + 6, boss ? PAL.y : PAL.r, k, boss ? PAL.R : PAL.R);
-  if (sp.sub) bold(b, sp.sub, bw / 2 + off * 1.3, y0 + 10 + k * 5, PAL.w, Math.max(1, k >> 1), null);
+  // natpis (i podnaslov) vertikalno u sredini žute trake
+  const ks = Math.max(1, k >> 1), th = k * 5 + (sp.sub ? 4 + ks * 5 : 0), ty = y0 + Math.round((ph - th) / 2);
+  bold(b, sp.title, bw / 2 + off + shakeX, ty, boss ? PAL.y : PAL.r, k, boss ? PAL.R : PAL.R);
+  if (sp.sub) bold(b, sp.sub, bw / 2 + off * 1.3, ty + k * 5 + 4, PAL.w, ks, null);
 }
 
 // Uvodna tabla pri pokretanju (app.mode 'boot'): slova MAGNETKO padaju jedno po jedno i udaraju,
