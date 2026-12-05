@@ -1,6 +1,6 @@
 // Arkadni HUD u baferu niske rezolucije, bitmap fontom 3x5 (gfx/font.js).
 import { G, P, pile, enemies, hand } from '../core/state.js';
-import { ENERGY } from '../config.js';
+import { ENERGY, HAND } from '../config.js';
 import { GESTURES } from '../data/gestures.js';
 import { PAL } from '../data/palette.js';
 import { prect } from './pixel.js';
@@ -70,8 +70,10 @@ export function drawHandPreview(b, bw, bh) {
   prect(b, x - 1, y, 1, h, PAL.B); prect(b, x + w, y, 1, h, PAL.B);
   const col = hand.gesture === 'open' ? PAL.y : hand.gesture === 'fist' ? PAL.b : hand.gesture === 'peace' ? PAL.o : PAL.w;
   if (hand.lm) for (const p of hand.lm) prect(b, x + (1 - p.x) * w, y + p.y * h, 1, 1, col);
-  // centar kadra i nišan: linija od centra ka pesnici
-  const cx = x + w / 2, cy = y + h / 2;
+  // centar nišana (centar džojstika ili centar kadra) i linija u pravcu nišana
+  const st = hand.stick, joy = HAND.aimMode === 'joystick';
+  if (joy && !st.on) { const g = GESTURES.find(q => q.k === hand.gesture); btext(b, !hand.seen ? 'NEMA RUKE' : g ? g.n : '...', x + w, bh - 9, hand.seen ? col : PAL.S, 1, 'right'); return; }
+  const cx = joy ? x + st.x * w : x + w / 2, cy = joy ? y + st.y * h : y + h / 2;
   prect(b, cx - 1, cy, 3, 1, PAL.S); prect(b, cx, cy - 1, 1, 3, PAL.S);
   for (let i = 3; i < 14; i += 2) prect(b, cx + Math.cos(P.face) * i, cy + Math.sin(P.face) * i, 1, 1, PAL.y);
   const g = GESTURES.find(q => q.k === hand.gesture);

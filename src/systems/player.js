@@ -5,6 +5,28 @@ import { clamp } from '../util/math.js';
 import { fire } from './pile.js';
 import { trySuper } from './super.js';
 
+let lostT = 0;
+
+// Nišan rukom. 'joystick': mesto gde si stisnuo pesnicu je centar, nišan je pravac od centra ka ruci.
+// Kad ruka ode dalje od stickMax, centar se vuče za njom (kao povodac), pa za promenu pravca uvek je dovoljan
+// kratak pokret na suprotnu stranu, gde god da ti je ruka u kadru. 'center': pravac od centra kadra ka ruci.
+function aimHand(dt) {
+  const st = hand.stick;
+  if (hand.gesture !== 'fist') { st.on = false; return; }
+  if (!hand.seen) { if ((lostT += dt) > HAND.stickLost) st.on = false; return; }
+  lostT = 0;
+  const ar = hand.ar; // x je u delovima širine, y u delovima visine: x * ar prebacuje u delove visine
+  if (HAND.aimMode === 'center') {
+    const hx = (hand.x - .5) * ar, hy = hand.y - .5;
+    if (Math.hypot(hx, hy) > HAND.aimDead) P.face = Math.atan2(hy, hx);
+    return;
+  }
+  if (!st.on) { st.on = true; st.x = hand.x; st.y = hand.y; return; }
+  const dx = (hand.x - st.x) * ar, dy = hand.y - st.y, d = Math.hypot(dx, dy);
+  if (d > HAND.stickMax) { const k = (d - HAND.stickMax) / d; st.x += dx * k / ar; st.y += dy * k; }
+  if (d > HAND.stickDead) P.face = Math.atan2(dy, dx);
+}
+
 export function updatePlayer(dt) {
   const K = input.keys, C = PLAYER.core, H = WORLD.half;
   let ix = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0);
@@ -18,12 +40,10 @@ export function updatePlayer(dt) {
   if (Math.abs(P.y) > H - C) { P.y = Math.sign(P.y) * (H - C); P.vy *= -.3; }
   P.inv -= dt;
   if (S.regen) P.hp = Math.min(P.mhp, P.hp + S.regen * dt);
-  // nišan sa kamerom: pravac od centra kadra ka pesnici (samo dok je pesnica, pa otvaranje dlana ne pomera nišan).
+  // Nišan sa kamerom: samo dok je pesnica, pa otvaranje dlana ne pomera nišan (vidi aimHand).
   // Bez kamere: pravac u koji se krećeš; kad staneš, ostaješ okrenut kao poslednji put.
-  if (hand.on) {
-    const hx = hand.x - .5, hy = hand.y - .5;
-    if (hand.seen && hand.gesture === 'fist' && Math.hypot(hx, hy) > HAND.aimDead) P.face = Math.atan2(hy, hx);
-  } else if (ix || iy) P.face = Math.atan2(iy, ix);
+  if (hand.on) aimHand(dt);
+  else if (ix || iy) P.face = Math.atan2(iy, ix);
   P.walk = Math.hypot(P.vx, P.vy) > 30;
   G.fireCd -= dt; G.atk = (G.atk || 0) - dt;
   if (input.fire) { input.fire = 0; fire(); }

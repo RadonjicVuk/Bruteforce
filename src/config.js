@@ -126,7 +126,14 @@ export const HAND = {
   model: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
   pickHold: 0.7,      // koliko sekundi držiš 1, 2 ili 3 prsta da izabereš nadogradnju
   pickGrace: 0.3,    // kraće treperenje od ovoga (u sekundama) ne poništava brojanje izbora
-  aimDead: 0.06,     // nišan pesnicom: koliko daleko od centra kadra (0..0.5) ruka mora biti da bi okrenula nišan
+  // Nišan pesnicom. 'joystick': kad stisneš pesnicu, to mesto postaje centar, a nišan je pravac od centra ka ruci
+  // (plutajući džojstik: centar se vuče za rukom kad odeš dalje od stickMax). 'center': pravac od centra kadra ka ruci.
+  // Debug taster I prebacuje između njih. Razdaljine su u delovima visine kadra.
+  aimMode: 'joystick',
+  aimDead: 0.06,     // 'center': koliko daleko od centra kadra ruka mora biti da bi okrenula nišan
+  stickDead: 0.035,  // 'joystick': koliko daleko od centra džojstika ruka mora da ode da bi okrenula nišan
+  stickMax: 0.09,    // 'joystick': dalje od ovoga centar ide za rukom, pa je promena pravca uvek kratak pokret
+  stickLost: 0.3,    // ako ruke nema duže od ovoliko sekundi, sledeća pesnica postavlja nov centar
   confirm: 0.12,     // koliko sekundi pokret mora da traje da bi se prihvatio (protiv treperenja)
 };
 

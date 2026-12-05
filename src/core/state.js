@@ -10,7 +10,9 @@ export const input = { keys: {}, mx: 0, my: 0, fire: 0, super: 0 };
 // Ruka sa kamere (core/hand.js): on = kamera uključena, seen = šaka u kadru, fingers = ispruženi prsti,
 // up = koji prsti su ispruženi [palac, kažiprst, srednji, domali, mali],
 // x/y = sredina dlana u kadru (0..1, već okrenuto kao ogledalo), gesture = ključ aktivnog pokreta iz data/gestures.js
-export const hand = { on: false, status: '', seen: false, fingers: 0, up: [], x: .5, y: .5, lm: null, gesture: null, video: null };
+// ar = širina/visina kadra, stick = centar plutajućeg džojstika za nišan (systems/player.js), u istim koordinatama kao x/y
+export const hand = { on: false, status: '', seen: false, fingers: 0, up: [], x: .5, y: .5, ar: 4 / 3, lm: null, gesture: null, video: null,
+  stick: { on: false, x: .5, y: .5 } };
 
 export const G = {};      // stanje partije (talas, ubistva, gomila...)
 export const P = {};      // igrač

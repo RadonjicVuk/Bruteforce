@@ -64,4 +64,5 @@ export function readHand() {
   hand.fingers = countFingers(l);
   const c = [0, 5, 9, 13, 17].reduce((a, i) => ({ x: a.x + l[i].x / 5, y: a.y + l[i].y / 5 }), { x: 0, y: 0 });
   hand.x = 1 - c.x; hand.y = c.y; // ogledalo: pomeriš ruku desno, ide desno
+  const v = hand.video; if (v.videoWidth && v.videoHeight) hand.ar = v.videoWidth / v.videoHeight; // da kosi pravci ne budu iskrivljeni
 }
