@@ -11,7 +11,7 @@ import { updateEnemies, updateBullets } from '../systems/enemies.js';
 import { startWave, updateWaves } from '../systems/waves.js';
 import { updateMusic } from '../systems/music.js';
 import { updateSuper } from '../systems/super.js';
-import { hideAll, showPause, showOver } from '../ui/screens.js';
+import { hideAll, showPause, showOver, showMenu } from '../ui/screens.js';
 import { autoStartHand } from './hand.js';
 
 export function newGame() {
@@ -32,6 +32,14 @@ export function start() {
 export function setPause(on) {
   app.mode = on ? 'pause' : 'play';
   showPause(on);
+}
+
+// Iz pauze nazad na početnu stranu: partija se prekida, iza menija je nov svet (kao pri pokretanju).
+export function toMenu() {
+  newGame();
+  app.mode = 'menu';
+  hideAll();
+  showMenu();
 }
 
 export function gameOver() {

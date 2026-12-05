@@ -18,6 +18,7 @@ let choices = [];
 
 export function hideAll() { for (const s of SCREENS) $(s).classList.add('hid'); }
 export function showPause(on) { $('pause').classList.toggle('hid', !on); }
+export function showMenu() { $('menu').classList.remove('hid'); $('play').focus(); }
 
 export function openPick() {
   G.wState = 'pick';
@@ -92,10 +93,11 @@ export function showOver() {
   setTimeout(() => { if (app.mode === 'over') $('over').classList.remove('hid'); }, 700);
 }
 
-export function bindScreens({ onStart, onResume }) {
+export function bindScreens({ onStart, onResume, onMenu }) {
   $('play').onclick = onStart;
   $('again').onclick = onStart;
   $('resume').onclick = onResume;
+  $('toMenu').onclick = onMenu;
   $('cards').addEventListener('click', e => { const b = e.target.closest('.card'); if (b) choose(+b.dataset.i); });
   $('mapsBtn').onclick = openMaps;
   $('mapsBack').onclick = closeMaps;
