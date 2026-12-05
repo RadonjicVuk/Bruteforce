@@ -6,8 +6,9 @@ const W = 16, H = 19;
 // kolone prstiju (po 2 piksela) i red gde počinje vrh kad je prst ispružen: kažiprst, srednji, domali, mali
 const FINGERS = [{ x: 3, tip: 2 }, { x: 6, tip: 0 }, { x: 9, tip: 1 }, { x: 12, tip: 4 }];
 
-// n = broj ispruženih prstiju (kažiprst, pa srednji, pa domali...), cuff = slovo boje manžetne iz palete
-export function handRows(n, cuff = 'b') {
+// n = broj ispruženih prstiju (kažiprst, pa srednji, pa domali...), cuff = slovo boje manžetne iz palete,
+// thumb = palac ispružen u stranu (otvoren dlan) umesto savijen preko dlana
+export function handRows(n, cuff = 'b', thumb = false) {
   const g = Array.from({ length: H }, () => new Array(W).fill('.'));
   const put = (x, y, c) => { if (x >= 0 && x < W && y >= 0 && y < H) g[y][x] = c; };
   FINGERS.forEach((f, i) => {
@@ -16,12 +17,24 @@ export function handRows(n, cuff = 'b') {
   });
   for (let y = 9; y <= 15; y++) for (let x = 3; x <= 13; x++) put(x, y, 'w');   // dlan
   for (let y = 10; y <= 14; y++) put(14, y, 'w');                               // ivica dlana
-  for (let x = 3; x <= 8; x++) { put(x, 11, 's'); put(x, 12, 's'); }            // palac preko dlana
-  for (let x = 4; x <= 8; x++) put(x, 13, 'S');
-  put(2, 11, 'w'); put(2, 12, 'w'); put(2, 13, 'w');                            // koren palca
+  if (thumb) for (const [x, y] of [[0, 7], [1, 7], [0, 8], [1, 8], [1, 9], [2, 9], [1, 10], [2, 10], [2, 11], [2, 12]]) put(x, y, 'w'); // palac u stranu
+  else {
+    for (let x = 3; x <= 8; x++) { put(x, 11, 's'); put(x, 12, 's'); }          // palac preko dlana
+    for (let x = 4; x <= 8; x++) put(x, 13, 'S');
+    put(2, 11, 'w'); put(2, 12, 'w'); put(2, 13, 'w');                          // koren palca
+  }
   for (let y = 16; y <= 18; y++) for (let x = 4; x <= 12; x++) put(x, y, y === 16 ? 'S' : cuff); // manžetna
   return g.map(r => r.join(''));
 }
+
+const canv = {};
+// Šaka kao canvas (za crtanje u canvas-u, npr. demo na početnoj strani).
+export function handCanvas(n, cuff = 'b', thumb = false) {
+  const k = n + cuff + thumb;
+  return canv[k] ||= gridCanvas(handRows(n, cuff, thumb));
+}
+export const FIST = cuff => handCanvas(0, cuff);
+export const PALM = cuff => handCanvas(4, cuff, true);
 
 const cache = {};
 // Slika šake kao data URL (za <img> u HTML kartici), pravi se jednom po broju i boji.

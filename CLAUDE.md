@@ -18,7 +18,7 @@ Content goes in `src/data/`, numbers go in `src/config.js`, logic goes in `src/s
 - `src/data/`: `enemies.js` (8 Star Wars droid types, behaviors, spawn weights), `upgrades.js` (hooks: stats/onPick/update/onFire/onHit/onProjectileHit), `junk.js` (props + 3 salvage parts per enemy), `sheets.js` (big JSON-like atlas config: frame size, anchor, anims per role), `gestures.js`, `sounds.js`, `palette.js`, `player.js`.
 - `src/systems/`: `player`, `pile` (layout, capacity, knock-off, fire), `junk` (magnet pull, flying, ambient spawn/despawn), `enemies` (movement, collisions, bullets), `combat` (damage, death, drops), `waves`, `upgrades` (computeStats + `emit` hooks), `gestures` (two-hand combos + `handMove()`: move from open palm toward fist), `handpick` (upgrade pick by showing fingers), `super` (energy + supernova), `fx`, `music`.
 - `src/gfx/`: `render.js` (~320x180 buffer, integer upscale), `entities`, `hud`, `font` (3x5 bitmap), `sheets` (PNG atlas animation), `sprites`, `pixel`, `ground`, `crt`.
-- `src/ui/screens.js` (HTML menu, pick and game over screens in `index.html`), `src/debug/debug.js` (`DEBUG_KEYS`).
+- `src/ui/screens.js` (HTML menu, pick and game over screens in `index.html`), `src/ui/demo.js` (animated how-to-play scene on the start screen), `src/debug/debug.js` (`DEBUG_KEYS`).
 - `assets/sprites/*.png` (enemy and player atlases), `assets/objects/*.png` (props + salvage), `assets/backgrounds/`.
 - Junk state `st`: 0 loose, 1 on the pile, 2 flying. `app.mode`: menu | play | pick | pause | over.
 

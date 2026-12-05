@@ -6,7 +6,8 @@ import { rollChoices, applyUpgrade, level } from '../systems/upgrades.js';
 import { startWave } from '../systems/waves.js';
 import { TAGS } from '../data/upgrades.js';
 import { PAL } from '../data/palette.js';
-import { handImage, iconImage } from '../gfx/hands.js';
+import { handImage, iconImage, FIST, PALM } from '../gfx/hands.js';
+import { startDemo } from './demo.js';
 
 const $ = id => document.getElementById(id);
 const SCREENS = ['menu', 'over', 'pick', 'pause'];
@@ -72,4 +73,8 @@ export function bindScreens({ onStart, onResume }) {
   $('resume').onclick = onResume;
   $('cam').onclick = () => import('../core/hand.js').then(m => m.toggleHand());
   $('cards').addEventListener('click', e => { const b = e.target.closest('.card'); if (b) choose(+b.dataset.i); });
+  // početna strana: male šake u legendi i animacija kako se igra rukama
+  const img = { palm: PALM('y').toDataURL(), fist: FIST('b').toDataURL() };
+  document.querySelectorAll('.legend img').forEach(el => { const h = el.dataset.h; el.src = img[h] || handImage(+h); });
+  startDemo($('demo'), document.querySelectorAll('.legend li'));
 }
