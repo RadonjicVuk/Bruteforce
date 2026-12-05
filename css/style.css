@@ -119,3 +119,6 @@ kbd { font: 9px/1 var(--pix); color: var(--k); background: var(--s); padding: 5p
 .mapcard .pick { margin: 6px 0 4px; width: 100%; font-size: 12px }
 .mapcard .pick.buy { background: var(--mc); color: var(--k); box-shadow: 0 0 0 4px var(--k), 0 6px 0 4px var(--d) }
 .mapcard .pick.on { background: var(--d); color: var(--s); box-shadow: 0 0 0 4px var(--k); cursor: default; transform: none }
+#mapsMsg { min-height: 1.2em; margin: 0 }
+#mapsMsg.ok { color: var(--g, #3cf04a) }
+#mapsMsg.err { color: var(--r) }

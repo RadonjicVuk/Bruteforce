@@ -9,7 +9,7 @@ import { PAL } from '../data/palette.js';
 import { handImage, iconImage, FIST, PALM } from '../gfx/hands.js';
 import { startDemo } from './demo.js';
 import { MAPS } from '../data/maps.js';
-import { owns, selectedMap, buyMap, selectMap } from '../systems/maps.js';
+import { owns, selectedMap, buyMap, selectMap, syncMaps, shopProvider, handlePaymentReturn } from '../systems/maps.js';
 import { mapPreview } from '../gfx/ground.js';
 
 const $ = id => document.getElementById(id);
@@ -58,14 +58,18 @@ function renderMaps() {
     const own = owns(m.k), on = m.k === sel;
     const btn = on ? '<button class="pick on" disabled>✓ Izabrana</button>'
       : own ? '<button class="pick alt" data-sel="' + m.k + '">Izaberi</button>'
-      : '<button class="pick buy" data-buy="' + m.k + '">Kupi · ' + m.price + '</button>';
+      : '<button class="pick buy" data-buy="' + m.k + '">Kupi · ' + m.price + ' RSD</button>';
     return '<div class="mapcard' + (on ? ' on' : '') + '" style="--mc:' + m.border + '">'
       + '<canvas width="168" height="84" data-prev="' + m.k + '"></canvas>'
-      + '<div class="mt"><span class="t">' + m.n + '</span>' + (own ? '' : '<span class="price">' + m.price + '</span>') + '</div>'
+      + '<div class="mt"><span class="t">' + m.n + '</span>' + (own ? '' : '<span class="price">' + m.price + ' RSD</span>') + '</div>'
       + '<span class="d">' + m.d + '</span>' + btn + '</div>';
   }).join('');
   $('mapcards').querySelectorAll('canvas').forEach(c => mapPreview(MAPS.find(m => m.k === c.dataset.prev), c));
+  $('mapsNote').textContent = shopProvider() === 'payten'
+    ? 'Plaćanje karticom preko Payten-a. Posle plaćanja vraćaš se ovde.'
+    : 'Demo: server nema Payten podatke (.env), pa je kupovina besplatna.';
 }
+const mapsMsg = (text, ok) => { const e = $('mapsMsg'); e.textContent = text || ''; e.className = 'small ' + (ok ? 'ok' : 'err'); };
 
 // Ruka bira karticu (systems/handpick.js): i = kartica koja se puni, f = 0..1, info = šta kamera vidi.
 export function setPickProgress(i, f, info) {
@@ -105,10 +109,16 @@ export function bindScreens({ onStart, onResume, onMenu }) {
   $('mapcards').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.buy) { buyMap(b.dataset.buy); selectMap(b.dataset.buy); SFX.up(); } // demo: bez plaćanja
-    else if (b.dataset.sel) selectMap(b.dataset.sel);
+    if (b.dataset.buy) { // Payten: odlazak na stranicu za plaćanje; demo: odmah otključano
+      b.disabled = true; b.textContent = 'Otvaram plaćanje...'; mapsMsg('');
+      buyMap(b.dataset.buy).then(r => { if (r.redirect) return; if (r.error) mapsMsg(r.error); else SFX.up(); renderMaps(); });
+      return;
+    }
+    if (b.dataset.sel) selectMap(b.dataset.sel);
     renderMaps();
   });
+  // kupljene mape sa servera; posle povratka sa Paytena otvori prodavnicu i javi ishod
+  syncMaps().then(handlePaymentReturn).then(r => { if (mapsOpen()) renderMaps(); if (r) { openMaps(); mapsMsg(r.text, r.ok); } });
   // početna strana: male šake u legendi i animacija kako se igra rukama
   const img = { palm: PALM('y').toDataURL(), fist: FIST('b').toDataURL() };
   document.querySelectorAll('.legend img').forEach(el => { const h = el.dataset.h; el.src = img[h] || handImage(+h); });
