@@ -73,3 +73,4 @@ button:focus-visible { outline: 4px solid var(--b); outline-offset: 6px }
 #hsName { font: 14px var(--pix); background: var(--k); color: var(--y); border: 0; box-shadow: 0 0 0 4px var(--d); padding: 14px; width: 14em; text-transform: uppercase }
 #hsName:focus { outline: 4px solid var(--b) }
 button:disabled { opacity: .5; cursor: wait }
+#payDemo { z-index: 50 }

@@ -6,6 +6,9 @@ import { rollChoices, applyUpgrade, level } from '../systems/upgrades.js';
 import { startWave } from '../systems/waves.js';
 import { HIGHSCORES } from '../config.js';
 import { scoreOf, submitScore, topScores, online, cleanName } from '../services/highscores.js';
+import { REVIVE } from '../config.js';
+import { canRevive, revive } from '../systems/revive.js';
+import { buyRevive } from '../payments/index.js';
 
 const $ = id => document.getElementById(id);
 const SCREENS = ['menu', 'over', 'pick', 'pause'];
@@ -56,6 +59,11 @@ export function showOver() {
   $('hsForm').classList.remove('hid'); $('hsSave').disabled = false;
   $('hsMsg').textContent = online() ? '' : 'Lista je samo u ovom pregledaču dok Firebase nije podešen.';
   $('overScores').innerHTML = '';
+  const rb = $('revive');
+  rb.textContent = 'Oživi · ' + REVIVE.label;
+  rb.disabled = false;
+  rb.classList.toggle('hid', !canRevive());
+  $('reviveMsg').textContent = '';
   setTimeout(() => { if (app.mode === 'over') $('over').classList.remove('hid'); }, 700);
 }
 
@@ -64,6 +72,7 @@ export function bindScreens({ onStart, onResume }) {
   $('again').onclick = onStart;
   $('hsForm').onsubmit = e => { e.preventDefault(); saveScore(); };
   refreshScores();
+  $('revive').onclick = buyAndRevive;
   $('resume').onclick = onResume;
   $('cam').onclick = () => import('../core/hand.js').then(m => m.toggleHand());
   $('cards').addEventListener('click', e => { const b = e.target.closest('.card'); if (b) choose(+b.dataset.i); });
@@ -95,4 +104,15 @@ async function saveScore() {
   $('hsMsg').textContent = (me ? 'Upisan si na ' + (list.indexOf(me) + 1) + '. mesto!' : 'Upisano, ali nisi u top ' + HIGHSCORES.top + '.') + (r.where === 'local' ? ' (lokalno)' : '');
   renderScores($('overScores'), list, me);
   renderScores($('scores'), list);
+}
+
+// Revive se kupuje (src/payments/), a tek posle potvrde igra nastavlja.
+async function buyAndRevive() {
+  const rb = $('revive');
+  if (rb.disabled || !canRevive()) return;
+  rb.disabled = true; $('again').disabled = true; app.paying = true;
+  const res = await buyRevive(t => { $('reviveMsg').textContent = t; });
+  app.paying = false; $('again').disabled = false;
+  if (res.ok && canRevive()) { $('over').classList.add('hid'); revive(); return; }
+  rb.disabled = false;
 }

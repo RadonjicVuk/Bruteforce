@@ -41,7 +41,7 @@ export function resetState() {
     vars: {},        // slobodan prostor za stanje nadogradnji (tajmeri i sl.)
     god: false, spin: 0, slot: 0, fireCd: 0, fired: 0, firstFire: false,
     hs: 0, hurtF: 0, ban: null, junkT: 2, pendingScrap: [],
-    pileR: PLAYER.core, pileMass: 0, capM: PILE.capBase, capN: PILE.max, energy: 0, superT: 0,
+    pileR: PLAYER.core, pileMass: 0, capM: PILE.capBase, capN: PILE.max, energy: 0, superT: 0, revives: 0,
   });
   Object.assign(P, { x: 0, y: 0, vx: 0, vy: 0, hp: PLAYER.hp, mhp: PLAYER.hp, inv: 0, face: 0 });
   for (const a of [junk, pile, enemies, bullets, parts, texts, bolts, corpses]) a.length = 0;

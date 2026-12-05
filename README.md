@@ -30,6 +30,9 @@ Taster F ili dugme "Kamera: ruka" u meniju. Prepoznavanje šake radi MediaPipe H
 ## Highscore
 
 Na kraju igre upišeš ime, a meni pokazuje top 10. Dok Firebase nije podešen, lista je samo u pregledaču. Podešavanje je u [HIGHSCORES.md](HIGHSCORES.md).
+## Revive
+
+Posle smrti možeš jednom po partiji da kupiš revive (Payten). Dok Payten nije podešen, radi demo bez pravog novca. Detalji su u [PAYMENTS.md](PAYMENTS.md).
 
 ## Sprajtovi
 

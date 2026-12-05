@@ -15,7 +15,7 @@ function onKey(c) {
   if (c === 'KeyF') { toggleHand(); return; }
   const m = app.mode;
   if (m === 'menu' && (c === 'Enter' || c === 'Space')) return start();
-  if (m === 'over' && (c === 'KeyR' || c === 'Enter')) return start();
+  if (m === 'over' && !app.paying && (c === 'KeyR' || c === 'Enter')) return start(); // ne restartuj dok traje plaćanje revive-a
   if (m === 'pick' && /^Digit[1-3]$/.test(c)) return choose(+c[5] - 1);
   if ((c === 'Escape' || c === 'KeyP') && (m === 'play' || m === 'pause')) return setPause(m === 'play');
   if (m === 'play' && (c === 'Space' || c === 'KeyE')) input.fire = 1;

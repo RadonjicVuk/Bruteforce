@@ -159,3 +159,15 @@ export const HIGHSCORES = {
   perPile: 5,
   maxScore: 10000000, // isto ograničenje stoji i u firestore.rules
 };
+
+// Revive posle smrti, plaća se mikrotransakcijom (src/payments/). Cenu čita i server, klijent je ne bira.
+export const REVIVE = {
+  price: '99.00',    // iznos za Payten (decimalni string, sa porezom)
+  currency: 'RSD',   // ISO alfa kod; proveriti da li ga Payten nalog podržava
+  label: '99 RSD',   // kako se cena prikazuje u igri
+  maxPerRun: 1,      // koliko puta po partiji možeš da kupiš revive
+  hpFrac: 0.5,       // sa ovolikim delom maksimalnog zdravlja se vraćaš
+  inv: 3,            // sekunde neranjivosti posle oživljavanja
+  pushRadius: 320,   // neprijatelji u ovom krugu budu odbačeni
+  pushKnock: 700,    // koliko jako
+};
