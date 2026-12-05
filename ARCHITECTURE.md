@@ -35,6 +35,7 @@ src/
     palette.js        paleta ARKADA-16 (slovo → boja)
     player.js         pixel mreža junaka (2 frejma hoda)
     gestures.js       pokreti ruke (šaka, dlan...) i šta rade
+    hitwords.js       strip reči pri pogocima (KLIK, BUM, TRAS...), pohvale za kombo, podnaslovi tabli talasa
     sheets.js         config sprite sheetova po ulozi (frejm, animacije, fps, skala, anchor)
 
   systems/            pravila igre
@@ -46,7 +47,7 @@ src/
     waves.js          talasi i prelaz na izbor nadogradnje
     upgrades.js       računa statistike i poziva kuke nadogradnji
     gestures.js       pretvara ruku u pokrete, G.hold
-    fx.js             čestice, prstenovi, tekst, tresenje, natpisi
+    fx.js             čestice, prstenovi, tekst, natpisi + juice: tresenje, blic, strip reči, kombo, usporenje, gar, strip table
     music.js          bas ritam koji ubrzava sa brojem neprijatelja
 
   gfx/                samo crtanje, bez logike
@@ -58,6 +59,7 @@ src/
     pixel.js          alati: mreža → slika, bela/otrovna verzija, pixel linije i krugovi
     ground.js         tlo, mreža tačaka, granica
     crt.js            linije skeniranja i tamne ivice
+    juice.js          strip reči u oblačićima, gar na podu, blic, strip tabla talasa/bosa, uvodna tabla MAGNETKO
     sheets.js         učitava PNG sheetove i crta frejm animacije
 
   ui/screens.js       HTML ekrani (izbor nadogradnje, kraj igre)
@@ -124,6 +126,11 @@ Nova kuka: pozovi `emit('imeKuke', ...)` na mestu u sistemu gde se to dešava.
 ### Nova vrsta otpada
 Dodaj unos u `src/data/junk.js` na mesto po težini, sa pixel mrežom u `art` (oko `r` piksela širine). `mirror: true` znači da crtaš samo levu polovinu.
 Za više boja dodaj `variants: ['r', 'b']` i napiši `art` kao funkciju koja od slova boje pravi redove (pogledaj `carArt`). Bela verzija za blic se pravi sama.
+
+### Juice (sočnost)
+Svi brojevi su u `JUICE` u `src/config.js` (tresenje, koliko reči, kombo, usporenje, trajanje tabli). Nova strip reč: dopiši string u `src/data/hitwords.js`.
+U sistemu pozovi nešto iz `systems/fx.js`: `shake(trauma)`, `flash(t)`, `word(x, y, 'hit'|'big'|'kill'|'boss')` (reči samo za pogodak neprijatelja), `impact(x, y, big)`, `puff(...)`, `decal(...)`, `splash(naslov, podnaslov, 'wave'|'boss')`, `slowmo(t)`.
+Pri pokretanju igra je u `app.mode = 'boot'` (uvodna tabla) dok ne istekne `JUICE.boot` ili igrač ne pritisne taster/klikne; tada `endBoot()` prikazuje meni.
 
 ### Nov zvuk
 Dodaj funkciju u `src/data/sounds.js` i pozovi je sa `SFX.ime()`.

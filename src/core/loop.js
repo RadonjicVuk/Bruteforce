@@ -1,13 +1,14 @@
 // Glavna petlja: vreme, hit-stop, kamera, crtanje.
 import { app, cam, G, P } from './state.js';
-import { CAMERA } from '../config.js';
+import { CAMERA, JUICE } from '../config.js';
 import { clamp } from '../util/math.js';
 import { update } from './game.js';
 import { readHand } from './hand.js';
 import { updateHandPick } from '../systems/handpick.js';
-import { updateFx } from '../systems/fx.js';
+import { updateFx, updateFxReal } from '../systems/fx.js';
 import { render } from '../gfx/render.js';
 import { updateDebugPanel } from '../debug/debug.js';
+import { endBoot } from '../ui/screens.js';
 
 let last = performance.now(), fps = 60, fpsT = 0, fpsN = 0;
 
@@ -29,9 +30,12 @@ function frame(now) {
 
   if (app.mode === 'play') {
     let dt = raw * app.timeScale;
+    if (G.slowT > 0) { G.slowT -= raw; dt *= JUICE.slowScale; } // usporenje (poslednje ubistvo u talasu, bos, supernova)
     if (G.hs > 0) { G.hs -= raw; dt = 0; } // hit-stop: kratko zamrzavanje
     if (dt > 0) { update(dt); updateFx(dt); }
   } else if (app.mode === 'over') updateFx(raw);
+  if (app.mode === 'play' || app.mode === 'over') updateFxReal(raw);
+  else if (app.mode === 'boot') { app.bootT += raw; if (app.bootT >= JUICE.boot) endBoot(); }
 
   readHand();
   updateHandPick(raw);

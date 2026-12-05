@@ -2,10 +2,10 @@
 // dve pesnice (data/gestures.js) ili taster Q pokreće SUPERNOVU: udarni talas oko tebe, sav otpad
 // sa gomile leti na sve strane, a ti si kratko neranjiv.
 import { G, P, S, pile, enemies } from '../core/state.js';
-import { ENERGY, WAVES } from '../config.js';
+import { ENERGY, WAVES, JUICE } from '../config.js';
 import { rnd, TAU } from '../util/math.js';
 import { SFX } from '../data/sounds.js';
-import { part, ring, hitstop, banner, ftext } from './fx.js';
+import { part, ring, hitstop, banner, ftext, shake, flash, word, slowmo } from './fx.js';
 import { hurtE } from './combat.js';
 
 export const superReady = () => G.energy >= ENERGY.max;
@@ -38,6 +38,7 @@ export function trySuper() {
   ring(P.x, P.y, R, '#2cf0ff', .5); ring(P.x, P.y, R * .7, '#ffffff', .35); ring(P.x, P.y, R * .4, '#ffe02c', .25);
   for (let i = 0; i < 60; i++) { const a = rnd(0, TAU), v = rnd(200, 1100); part(P.x, P.y, Math.cos(a) * v, Math.sin(a) * v, rnd(.3, .7), Math.random() < .5 ? '#2cf0ff' : '#ffe02c', rnd(2, 4), 0); }
   hitstop(.12); SFX.slam(); SFX.fire(300);
+  shake(JUICE.shake.super); flash(.06); slowmo(.35);
   banner('SUPERNOVA', 1.4, '#2cf0ff');
   ftext(P.x, P.y - 30, 'SUPERNOVA!', '#2cf0ff', 22);
 }

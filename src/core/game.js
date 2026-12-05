@@ -1,5 +1,5 @@
 // Tok partije: nova igra, start, pauza, kraj i redosled ažuriranja u jednom frejmu.
-import { app, G, resetState } from './state.js';
+import { app, G, P, resetState } from './state.js';
 import { initAudio } from './audio.js';
 import { SFX } from '../data/sounds.js';
 import { computeStats, emit } from '../systems/upgrades.js';
@@ -13,6 +13,7 @@ import { updateMusic } from '../systems/music.js';
 import { updateSuper } from '../systems/super.js';
 import { hideAll, showPause, showOver, showMenu } from '../ui/screens.js';
 import { autoStartHand } from './hand.js';
+import { shake } from '../systems/fx.js';
 
 export function newGame() {
   resetState();
@@ -46,6 +47,7 @@ export function gameOver() {
   app.mode = 'over';
   G.dieAt = performance.now() / 1000; // za animaciju smrti junaka
   SFX.over();
+  shake(.8);
   showOver();
 }
 

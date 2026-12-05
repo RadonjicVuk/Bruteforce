@@ -19,6 +19,8 @@ let choices = [];
 export function hideAll() { for (const s of SCREENS) $(s).classList.add('hid'); }
 export function showPause(on) { $('pause').classList.toggle('hid', !on); }
 export function showMenu() { $('menu').classList.remove('hid'); $('play').focus(); }
+// Kraj uvodne strip table (gfx/juice.js → drawBoot): istekla je ili je igrač pritisnuo taster / kliknuo.
+export function endBoot() { if (app.mode !== 'boot') return; app.mode = 'menu'; if (!mapsOpen()) showMenu(); }
 
 export function openPick() {
   G.wState = 'pick';
@@ -30,16 +32,14 @@ export function openPick() {
   $('pick').classList.remove('hid');
 }
 
-// Kartica nadogradnje: gore znak rukom (koliko prstiju pokazati) i taster, pa ikonica, kategorija, ime,
+// Kartica nadogradnje (bez uputstva sa šakom; to je na početnoj strani): ikonica, kategorija, ime,
 // nivoi, opis i šta tačno dobijaš (sada → posle). Boja kartice je boja kategorije (TAGS u data/upgrades.js).
 function card(u, i) {
-  const l = level(u.k), n = i + 1, col = PAL[TAGS[u.tag]] || PAL.y;
+  const l = level(u.k), col = PAL[TAGS[u.tag]] || PAL.y;
   const pips = u.max < 20 ? '<div class="pips">' + Array.from({ length: u.max }, (_, j) => '<i class="' + (j < l ? 'on' : j === l ? 'nx' : '') + '"></i>').join('') + '</div>' : '';
   const fx = !u.fx ? '' : l ? '<span class="fx">' + u.fx(l) + '<br>→ <b>' + u.fx(l + 1) + '</b></span>' : '<span class="fx"><b>' + u.fx(1) + '</b></span>';
   const ico = u.icon ? '<img class="ico" alt="" src="' + iconImage(u.icon) + '" style="width:' + u.icon[0].length * 4 + 'px;height:' + u.icon.length * 4 + 'px">' : '';
   return '<button class="card" data-i="' + i + '" style="--tag:' + col + '">'
-    + '<div class="sign"><img class="hand" alt="' + n + (n === 1 ? ' prst' : ' prsta') + '" src="' + handImage(n) + '">'
-    + '<span class="or">ili</span><span class="key">' + n + '</span></div>'
     + '<div class="head">' + ico + '<div><span class="tag">' + (u.tag || '') + '</span><span class="t">' + u.n + '</span></div></div>'
     + '<div class="lvl">' + pips + '<span class="n">' + (l ? 'nivo ' + l + ' > ' + (l + 1) : 'NOVO') + '</span></div>'
     + '<span class="d">' + u.d + '</span>' + fx + '</button>';

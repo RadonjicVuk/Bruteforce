@@ -2,7 +2,7 @@
 // pa ih svaki modul može bezbedno da importuje.
 import { PLAYER, PILE } from '../config.js';
 
-export const app = { mode: 'menu', debug: false, hitboxes: false, timeScale: 1, muted: false, crt: true }; // mode: menu | play | pick | pause | over
+export const app = { mode: 'boot', bootT: 0, debug: false, hitboxes: false, timeScale: 1, muted: false, crt: true }; // mode: boot | menu | play | pick | pause | over
 export const view = { cv: null, ctx: null, W: 0, H: 0, DPR: 1 };
 // ppu: CSS piksela po svetskoj jedinici, sx/sy: centar kamere na ekranu, viewW/H: koliko sveta se vidi (računa gfx/render.js)
 export const cam = { x: 0, y: 0, z: 1, ppu: 1, sx: 0, sy: 0, viewW: 640, viewH: 360 };
@@ -24,6 +24,8 @@ export const parts = [];
 export const texts = [];
 export const bolts = [];
 export const corpses = []; // animacije smrti iz sprite sheetova: { role, x, y, flip, t }
+export const words = [];   // strip reči (systems/fx.js → gfx/juice.js): { x, y, txt, tier, l, ml, vx }
+export const decals = [];  // tragovi na podu (gar, ulje): { x, y, r, c, v, l, ml }
 
 // Filtriranje niza u mestu.
 export function prune(a, keep) {
@@ -40,11 +42,11 @@ export function resetState() {
     lv: {},          // nivoi nadogradnji po ključu
     vars: {},        // slobodan prostor za stanje nadogradnji (tajmeri i sl.)
     god: false, spin: 0, slot: 0, fireCd: 0, fired: 0, firstFire: false,
-    hs: 0, hurtF: 0, ban: null, junkT: 2, pendingScrap: [],
+    hs: 0, hurtF: 0, ban: null, shake: 0, flash: 0, flashC: '#ffffff', wordT: 0, combo: 0, comboT: 0, comboPop: 0, slowT: 0, splash: null, junkT: 2, pendingScrap: [],
     pileR: PLAYER.core, pileMass: 0, capM: PILE.capBase, capN: PILE.max, energy: 0, superT: 0,
   });
   Object.assign(P, { x: 0, y: 0, vx: 0, vy: 0, hp: PLAYER.hp, mhp: PLAYER.hp, inv: 0, face: 0 });
-  for (const a of [junk, pile, enemies, bullets, parts, texts, bolts, corpses]) a.length = 0;
+  for (const a of [junk, pile, enemies, bullets, parts, texts, bolts, corpses, words, decals]) a.length = 0;
   cam.x = 0;
   cam.y = 0;
 }

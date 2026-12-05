@@ -1,7 +1,7 @@
 // Crta svet u mali bafer (~320x180 piksela igre), pa ga uvećava CELIM brojem, bez zamućenja i polu-piksela.
 // Slojevi: tlo → polje magneta → otpad → neprijatelji → gomila i igrač → efekti → HUD → CRT.
 import { app, view, cam, G, P, S, junk, pile, enemies, bullets, parts, texts, bolts, corpses } from '../core/state.js';
-import { RETRO, JUNK } from '../config.js';
+import { RETRO, JUNK, JUICE } from '../config.js';
 import { PAL } from '../data/palette.js';
 import { rnd } from '../util/math.js';
 import { canvas, prect, pring, pline } from './pixel.js';
@@ -10,6 +10,7 @@ import { drawGround } from './ground.js';
 import { drawItem, drawEnemy, drawPlayer, drawCorpse } from './entities.js';
 import { drawHud, drawHandPreview } from './hud.js';
 import { drawCrt } from './crt.js';
+import { drawWords, drawDecals, drawFlash, drawSplash, drawBoot } from './juice.js';
 
 const buf = canvas(1, 1), b = buf.getContext('2d');
 const hbuf = canvas(1, 1), hb = hbuf.getContext('2d'); // HUD u manjem baferu, pa uvećan (RETRO.hudScale)
@@ -34,12 +35,27 @@ export function render() {
   const { bw, bh, Z } = V;
   V.ox = (bw >> 1) - Math.round(cam.x * Z);
   V.oy = (bh >> 1) - Math.round(cam.y * Z);
+  // tresenje ekrana: ceo svet se pomeri za ceo broj piksela (trauma² * shakeMax)
+  if ((app.mode === 'play' || app.mode === 'over') && G.shake > 0) {
+    const a = JUICE.shakeMax * G.shake * G.shake;
+    V.ox += Math.round(rnd(-a, a)); V.oy += Math.round(rnd(-a, a));
+  }
   const vis = (x, y, r) => { const sx = x * Z + V.ox, sy = y * Z + V.oy, m = r * Z + 8; return sx > -m && sx < bw + m && sy > -m && sy < bh + m; };
-  const playing = app.mode !== 'menu';
+  const playing = app.mode !== 'menu' && app.mode !== 'boot';
+  if (app.mode === 'boot') { // uvodna strip tabla, svet se još ne crta
+    b.setTransform(1, 0, 0, 1, 0, 0); b.imageSmoothingEnabled = false;
+    drawBoot(b, bw, bh, app.bootT);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(buf, 0, 0, bw * V.PX, bh * V.PX);
+    drawCrt(ctx, V.PX);
+    return;
+  }
 
   b.setTransform(1, 0, 0, 1, 0, 0);
   b.imageSmoothingEnabled = false;
   drawGround(b, V, vis);
+  drawDecals(b, V, toB);
   if (playing) drawField();
   drawLooseJunk(vis);
   b.setTransform(1, 0, 0, 1, 0, 0);
@@ -50,6 +66,8 @@ export function render() {
   b.setTransform(1, 0, 0, 1, 0, 0);
   drawEffects();
   if (app.hitboxes) drawHitboxes();
+  drawFlash(b, bw, bh);
+  if (playing) drawSplash(b, bw, bh);
   if (G.hurtF > 0) { const t = Math.ceil(G.hurtF * 6); prect(b, 0, 0, bw, t, PAL.r); prect(b, 0, bh - t, bw, t, PAL.r); prect(b, 0, 0, t, bh, PAL.r); prect(b, bw - t, 0, t, bh, PAL.r); }
   const hs = RETRO.hudScale, hw = Math.ceil(bw / hs), hh = Math.ceil(bh / hs);
   if (hbuf.width !== hw || hbuf.height !== hh) { hbuf.width = hw; hbuf.height = hh; } else { hb.setTransform(1, 0, 0, 1, 0, 0); hb.clearRect(0, 0, hw, hh); }
@@ -131,6 +149,15 @@ function drawEffects() {
     if (p.k === 0) { prect(b, x, y, 1, 1, p.c); if (a > .5) prect(b, x - p.vx * .02 * V.Z, y - p.vy * .02 * V.Z, 1, 1, p.c); }
     else if (p.k === 1) { const s = p.s * V.Z > 1.5 ? 2 : 1; prect(b, x, y, s, s, p.c); }
     else if (p.k === 2) pring(b, x, y, (p.s * (1 - a * a) + 4) * V.Z, p.c, 3);
+    else if (p.k === 4) { // oblačić dima: raste i proređuje se
+      const r = Math.max(1, Math.round(p.s * (1.6 - a) * V.Z * .6)), c = a > .6 ? p.c : PAL.d;
+      for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) if (xx * xx + yy * yy <= r * r && ((xx + yy + x + y) & 1 || a > .7)) prect(b, x + xx, y + yy, 1, 1, c);
+    }
+    else if (p.k === 5) { // blesak udarca: zvezdica koja se širi pa skuplja
+      const r = Math.max(1, Math.round(p.s * Math.sin(a * Math.PI) * V.Z + 1));
+      prect(b, x - r, y, r * 2 + 1, 1, p.c); prect(b, x, y - r, 1, r * 2 + 1, p.c);
+      if (r > 2) { const q = r >> 1; for (let i = 1; i <= q; i++) { prect(b, x - i, y - i, 1, 1, PAL.y); prect(b, x + i, y - i, 1, 1, PAL.y); prect(b, x - i, y + i, 1, 1, PAL.y); prect(b, x + i, y + i, 1, 1, PAL.y); } }
+    }
     else { const s = Math.min(3, Math.max(1, Math.round(p.s * (2 - a) * V.Z * .5))); prect(b, x - (s >> 1), y - (s >> 1), s, s, a > .5 ? p.c : PAL.d); }
   }
   for (const t of texts) {
@@ -138,6 +165,7 @@ function drawEffects() {
     const [x, y] = toB(t.x, t.y);
     btext(b, t.txt, x, y - 3, t.c, t.s >= 20 ? 2 : 1, 'center');
   }
+  drawWords(b, toB);
 }
 
 function drawHitboxes() {

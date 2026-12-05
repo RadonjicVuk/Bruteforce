@@ -4,7 +4,7 @@ import { PLAYER, PILE, WAVES } from '../config.js';
 import { ENEMIES, playAction } from '../data/enemies.js';
 import { rnd, wpick, TAU } from '../util/math.js';
 import { SFX } from '../data/sounds.js';
-import { part, sparks } from './fx.js';
+import { part, sparks, impact } from './fx.js';
 import { hurtE, killE, hurtP } from './combat.js';
 import { knockOff } from './pile.js';
 import { inWorld } from './junk.js';
@@ -14,7 +14,7 @@ export function spawnEnemy(k, x, y) {
   const sc = WAVES.hpMult * (t.boss ? 1 + (w / WAVES.bossEvery - 1) * .7 : 1 + (w - 1) * WAVES.hpPerWave + (w - 1) ** 2 * WAVES.hpQuad);
   const n = t.boss ? 16 : 10;
   const e = { k, t, x, y, vx: 0, vy: 0, kx: 0, ky: 0, r: t.r, hp: t.hp * sc, mhp: t.hp * sc, mass: (t.r / 14) ** 2,
-    fl: 0, at: 0, action: 'attack', actionT: 0, hitT: 0, hitElapsed: 0, hitAnim: 'hit', facing: x > P.x, pt: 0, pd: 0, cd: rnd(1, 3), wob: rnd(0, TAU), rot: rnd(0, TAU), zap: 0, dead: 0,
+    fl: 0, sqT: 0, at: 0, action: 'attack', actionT: 0, hitT: 0, hitElapsed: 0, hitAnim: 'hit', facing: x > P.x, pt: 0, pd: 0, cd: rnd(1, 3), wob: rnd(0, TAU), rot: rnd(0, TAU), zap: 0, dead: 0,
     sp: t.s * (1 + Math.min(WAVES.speedMaxBonus, (w - 1) * WAVES.speedPerWave)) * rnd(.9, 1.1),
     sh: Array.from({ length: n }, (_, i) => t.spike ? (i % 2 ? .8 : 1.18) : rnd(.86, 1.1)) };
   enemies.push(e);
@@ -44,7 +44,7 @@ export function updateEnemies(dt) {
       if (Math.random() < dt * 8) part(e.x + rnd(-e.r, e.r), e.y + rnd(-e.r, e.r), 0, -30, .5, '#3cf04a', 2.5, 1);
       if (e.hp <= 0) { killE(e); continue; }
     }
-    e.fl -= dt; e.zap -= dt; e.rot += dt * (t.boss ? 1.5 : .6);
+    e.fl -= dt; e.sqT -= dt; e.zap -= dt; e.rot += dt * (t.boss ? 1.5 : .6);
     const dx = P.x - e.x, dy = P.y - e.y, d = Math.hypot(dx, dy) || 1, nx = dx / d, ny = dy / d;
     const info = { d, nx, ny, tx: nx * e.sp, ty: ny * e.sp };
     if (t.behavior) t.behavior(e, dt, info);
@@ -77,7 +77,7 @@ function hitPile(e, pv, knock, dt) {
     it.cd = PILE.hitCooldown;
     const mult = (.7 + .5 * pv / 275 + .25 * S.spin) * (PILE.idleDmg + (1 - PILE.idleDmg) * ram); // nabijanje i vrtnja jačaju udarac
     hurtE(e, it.t.d * S.dmg * mult, qx, qy, 170 * (PILE.idleKnock + (1 - PILE.idleKnock) * ram));
-    sparks((e.x + it.x) / 2, (e.y + it.y) / 2, 3, 240); SFX.hit();
+    impact((e.x + it.x) / 2, (e.y + it.y) / 2, ram > .7); SFX.hit();
     it.hp -= e.t.bite * PILE.biteMult; if (!e.dead) playAction(e, e.flying ? 'fly_attack' : 'attack'); // animacija napada
     if (it.hp <= 0 && !knock.includes(it)) knock.push(it);
     if (e.dead) break;

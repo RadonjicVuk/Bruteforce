@@ -5,7 +5,7 @@ import { JUNK_TYPES as JT, junkIndex } from '../data/junk.js';
 import { rnd, ri, clamp, wpick, TAU } from '../util/math.js';
 import { attach, canAttach } from './pile.js';
 import { hurtE, explode } from './combat.js';
-import { sparks } from './fx.js';
+import { sparks, impact } from './fx.js';
 import { emit } from './upgrades.js';
 import { SFX } from '../data/sounds.js';
 
@@ -65,7 +65,7 @@ function updateFlying(it, dt) {
     if (q < (e.r + it.r) ** 2) {
       it.hits.add(e);
       hurtE(e, it.t.d * FIRE.dmgMult * S.dmg * S.fire * clamp(sp / 850, .5, 1.4), it.vx / (sp || 1), it.vy / (sp || 1), 220 + it.m * 8);
-      sparks(it.x, it.y, 4, 300); SFX.hit();
+      impact(it.x, it.y, it.m >= 8); SFX.hit();
       if (!it.t.pierce) { it.vx *= .8; it.vy *= .8; }
       emit('onProjectileHit', it, e);
       if (it.t.boom) { explode(it.x, it.y, 45 + it.r * 3, it.t.d * 3 * S.dmg); it.st = 0; it.life = 0; return; } // kanister se raspadne u eksploziji
