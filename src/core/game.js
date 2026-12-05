@@ -34,7 +34,7 @@ export function setPause(on) {
   showPause(on);
 }
 
-// Iz pauze nazad na početnu stranu: partija se prekida, iza menija je nov svet (kao pri pokretanju).
+// Iz pauze ili sa ekrana kraja igre nazad na početnu stranu: partija se prekida, iza menija je nov svet (kao pri pokretanju).
 export function toMenu() {
   newGame();
   app.mode = 'menu';

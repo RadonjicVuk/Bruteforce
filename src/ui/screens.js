@@ -98,6 +98,7 @@ export function bindScreens({ onStart, onResume, onMenu }) {
   $('again').onclick = onStart;
   $('resume').onclick = onResume;
   $('toMenu').onclick = onMenu;
+  $('overMenu').onclick = onMenu;
   $('cards').addEventListener('click', e => { const b = e.target.closest('.card'); if (b) choose(+b.dataset.i); });
   $('mapsBtn').onclick = openMaps;
   $('mapsBack').onclick = closeMaps;
