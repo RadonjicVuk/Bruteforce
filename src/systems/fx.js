@@ -1,4 +1,4 @@
-// Efekti: čestice, prstenovi, leteći tekst, tresenje ekrana, natpisi.
+// Efekti: čestice, prstenovi, leteći tekst, zamrzavanje (hit-stop), natpisi.
 import { G, parts, texts, bolts, corpses, prune } from '../core/state.js';
 import { SHEETS } from '../data/sheets.js';
 import { rnd, TAU } from '../util/math.js';
@@ -16,7 +16,6 @@ export function ftext(x, y, txt, c, s) {
   if (texts.length > 60) texts.shift();
   texts.push({ x, y, txt, c, s: s || 16, l: .7 });
 }
-export const shake = v => { G.tr = Math.min(1, G.tr + v); };
 export const hitstop = t => { G.hs = Math.max(G.hs, t); };
 export const banner = (txt, t, col) => { G.ban = { txt, t, ml: t, col: col || '#ffe02c' }; };
 

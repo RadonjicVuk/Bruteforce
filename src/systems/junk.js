@@ -4,7 +4,7 @@ import { WORLD, JUNK, MAGNET, FIRE } from '../config.js';
 import { JUNK_TYPES as JT, junkIndex } from '../data/junk.js';
 import { rnd, ri, clamp, wpick, TAU } from '../util/math.js';
 import { attach, canAttach } from './pile.js';
-import { hurtE } from './combat.js';
+import { hurtE, explode } from './combat.js';
 import { sparks } from './fx.js';
 import { emit } from './upgrades.js';
 import { SFX } from '../data/sounds.js';
@@ -37,18 +37,18 @@ export function inWorld(x, y, m) { const H = WORLD.half; return [clamp(x, -H + m
 export function seedJunk() {
   const s = JUNK.start;
   // Jedan jedini veliki predmet, u početnom kadru i u dometu telekineze.
-  const heavy = JT[JT.length - 1];
+  const heavy = JT[junkIndex('car')];
   const giant = mkJunk(heavy, 130, -45, sizeForPixels(heavy, JUNK.giantPixels));
-  if (giant) giant.giant = true;
+  if (giant) { giant.giant = true; giant.keep = true; }
   // Garantuj sve četiri manje veličine; ostale biraj nasumično.
   for (let i=0;i<s.loose-1;i++) {
-    const a=rnd(0,TAU), d=rnd(280,800), t=jtype(JT.length-1);
+    const a=rnd(0,TAU), d=rnd(s.minD,s.maxD), t=jtype(JT.length-1); // gušće bliže početku
     const size=i<JUNK.sizes.length ? sizeForPixels(t,JUNK.sizes[i].pixels) : ambientSize(t);
-    mkJunk(t,Math.cos(a)*d,Math.sin(a)*d,size);
+    const j=mkJunk(t,Math.cos(a)*d,Math.sin(a)*d,size); if(j) j.keep=true;
   }
   for (let i=0;i<s.starters;i++) {
     const a=i/s.starters*TAU, d=rnd(62,95), t=JT[ri(0,2)];
-    mkJunk(t,Math.cos(a)*d,Math.sin(a)*d,ambientSize(t));
+    const j=mkJunk(t,Math.cos(a)*d,Math.sin(a)*d,ambientSize(t)); if(j) j.keep=true;
   }
 }
 
@@ -66,8 +66,9 @@ function updateFlying(it, dt) {
       it.hits.add(e);
       hurtE(e, it.t.d * FIRE.dmgMult * S.dmg * S.fire * clamp(sp / 850, .5, 1.4), it.vx / (sp || 1), it.vy / (sp || 1), 220 + it.m * 8);
       sparks(it.x, it.y, 4, 300); SFX.hit();
-      it.vx *= .8; it.vy *= .8;
+      if (!it.t.pierce) { it.vx *= .8; it.vy *= .8; }
       emit('onProjectileHit', it, e);
+      if (it.t.boom) { explode(it.x, it.y, 45 + it.r * 3, it.t.d * 3 * S.dmg); it.st = 0; it.life = 0; return; } // kanister se raspadne u eksploziji
     }
   }
   if (sp < FIRE.settleSpeed) { it.st = 0; it.pt = S.recall ? 0 : .5; }
@@ -101,8 +102,8 @@ export function updateJunk(dt) {
   for (const it of junk.slice()) {
     if (it.st === 1) continue; // carried items do not despawn
     if (it.st === 2) { updateFlying(it,dt); continue; } // never remove active projectiles
-    it.life -= dt;
-    const far=Math.hypot(it.x-P.x,it.y-P.y)>JUNK.farDistance;
+    if (!it.keep) it.life -= dt; // početni otpad sa poda ne nestaje sam
+    const far=!it.keep && Math.hypot(it.x-P.x,it.y-P.y)>JUNK.farDistance;
     it.far=far?it.far+dt:0;
     if(it.life<=0 || it.far>=JUNK.farLife) continue;
     updateLoose(it,dt,range);

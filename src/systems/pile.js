@@ -3,7 +3,7 @@ import { G, P, S, pile, junk, prune } from '../core/state.js';
 import { PLAYER, PILE, FIRE } from '../config.js';
 import { GA, rnd } from '../util/math.js';
 import { SFX } from '../data/sounds.js';
-import { part, sparks, ring, ftext, shake, hitstop } from './fx.js';
+import { part, sparks, ring, ftext, hitstop } from './fx.js';
 import { emit } from './upgrades.js';
 
 // Raspored "suncokret": svaki komad dobija stalni ugao, a poluprečnik raste sa ukupnom površinom.
@@ -19,7 +19,7 @@ function decayPile(dt) {
   for (const it of pile) {
     it.age += dt;
     it.r = it.t.r * compactK(it);
-    if (it.age >= it.life) { it.gone = 1; gone++; }
+    if (it.age >= it.crumble) { it.gone = 1; gone++; }
   }
   if (!gone) return;
   for (const it of pile) if (it.gone) {
@@ -62,12 +62,12 @@ export function canAttach(it) {
 }
 export function attach(it) {
   if (!canAttach(it)) return false;
-  it.age = it.age || 0; it.life = it.life || PILE.crumbleAt + rnd(0, PILE.crumbleJitter); // starost se pamti i kad ga ispališ
+  it.age = it.age || 0; it.crumble = it.crumble || PILE.crumbleAt + rnd(0, PILE.crumbleJitter); // starost se pamti i kad ga ispališ
   it.st = 1; it.sa = G.slot++ * GA; it.hp = it.t.hp + S.armor; it.sc = 1.7; it.fired = 0; it.vx = it.vy = 0;
   pile.push(it); G.pileMass += it.m;
   if (pile.length > G.best) G.best = pile.length;
   SFX.clink(it.m);
-  if (it.m >= 10) { sparks(it.x, it.y, 10, 260, '#2cf0ff'); shake(.12 + it.m / 300); ftext(it.x, it.y - it.r, it.t.n.toUpperCase() + '!', '#2cf0ff', 18); }
+  if (it.m >= 10) { sparks(it.x, it.y, 10, 260, '#2cf0ff'); ftext(it.x, it.y - it.r, it.t.n.toUpperCase() + '!', '#2cf0ff', 18); }
   return true;
 }
 
@@ -95,7 +95,7 @@ export function fire() {
   G.fireCd = FIRE.cooldown / S.fire; G.fired++; G.firstFire = true; G.atk = .47;
   const recoil = Math.min(FIRE.recoilMax, FIRE.recoilBase + m * FIRE.recoilPerMass);
   P.vx -= ca * recoil; P.vy -= sa * recoil;
-  shake(Math.min(1, .25 + m / 350)); hitstop(Math.min(.12, .03 + m / 3000)); SFX.fire(m);
+  hitstop(Math.min(.12, .03 + m / 3000)); SFX.fire(m);
   for (let i = 0; i < 18 + Math.min(40, n / 3); i++) { const d = a + rnd(-.5, .5), v = rnd(200, 900); part(P.x + ca * 20, P.y + sa * 20, Math.cos(d) * v, Math.sin(d) * v, rnd(.15, .4), Math.random() < .6 ? '#ffe02c' : '#2cf0ff', rnd(1.5, 3), 0); }
   ring(P.x, P.y, 60 + Math.min(200, n * 1.2), '#2cf0ff', .3);
   emit('onFire');

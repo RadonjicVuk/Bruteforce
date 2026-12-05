@@ -26,7 +26,7 @@ function finishWave(delay) {
 export function startWave() {
   const w = ++G.wave;
   refreshCapacity();
-  if (w > 1) { P.mhp += PLAYER.hpPerWave; P.hp = Math.min(P.mhp, P.hp + PLAYER.hpPerWave); } // zdravlje raste sa talasima
+  if (w > 1) { P.mhp += PLAYER.hpPerWave; P.hp = Math.min(P.mhp, P.hp + PLAYER.hpPerWave + P.mhp * PLAYER.waveHeal); } // zdravlje raste sa talasima
   G.toSpawn = Math.round(WAVES.base + w * WAVES.perWave + w * w * WAVES.quad);
   G.spawnT = WAVES.firstSpawn; G.wState = 'fight';
   G.bossQ = w % WAVES.bossEvery === 0 ? 1 : 0;
@@ -37,7 +37,7 @@ export function startWave() {
 
 export function updateWaves(dt) {
   if (G.wState === 'fight') {
-    if (G.bossQ) { G.bossQ = 0; spawnAround('boss', 1); SFX.slam(); G.tr = Math.max(G.tr, .6); }
+    if (G.bossQ) { G.bossQ = 0; spawnAround('boss', 1); SFX.slam(); }
     if (G.toSpawn > 0) {
       G.spawnT -= dt;
       if (G.spawnT <= 0 && enemies.length < WAVES.maxAlive) {
