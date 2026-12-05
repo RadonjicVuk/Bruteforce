@@ -103,3 +103,19 @@ button:focus-visible { outline: 4px solid var(--b); outline-offset: 6px }
 .note { color: var(--S); padding-bottom: 6px }
 .keys2 { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 6px; color: var(--S) }
 kbd { font: 9px/1 var(--pix); color: var(--k); background: var(--s); padding: 5px 7px; margin-right: 6px; box-shadow: 0 3px 0 var(--S); display: inline-block; transform: translateY(-2px) }
+
+/* prodavnica mapa: pregled poda, ime, cena, dugme; izabrana mapa ima okvir u boji mape (--mc) */
+.box.shop { width: min(900px, 100%) }
+.mapcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 4px; margin-bottom: 8px }
+@media (max-width: 720px) { .mapcards { grid-template-columns: 1fr } }
+.mapcard { display: flex; flex-direction: column; gap: 8px; padding: 12px; box-shadow: 0 0 0 4px var(--d); position: relative }
+.mapcard:before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--mc) }
+.mapcard.on { box-shadow: 0 0 0 4px var(--mc) }
+.mapcard canvas { width: 100%; height: auto; aspect-ratio: 2 / 1; image-rendering: pixelated; cursor: default; margin-top: 6px }
+.mt { display: flex; justify-content: space-between; align-items: baseline; gap: 8px }
+.mapcard .t { font: 11px/1.5 var(--pix); color: var(--w) }
+.price { font: 10px var(--pix); color: var(--mc) }
+.mapcard .d { color: var(--s); flex: 1 }
+.mapcard .pick { margin: 6px 0 4px; width: 100%; font-size: 12px }
+.mapcard .pick.buy { background: var(--mc); color: var(--k); box-shadow: 0 0 0 4px var(--k), 0 6px 0 4px var(--d) }
+.mapcard .pick.on { background: var(--d); color: var(--s); box-shadow: 0 0 0 4px var(--k); cursor: default; transform: none }

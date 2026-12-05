@@ -8,9 +8,12 @@ import { TAGS } from '../data/upgrades.js';
 import { PAL } from '../data/palette.js';
 import { handImage, iconImage, FIST, PALM } from '../gfx/hands.js';
 import { startDemo } from './demo.js';
+import { MAPS } from '../data/maps.js';
+import { owns, selectedMap, buyMap, selectMap } from '../systems/maps.js';
+import { mapPreview } from '../gfx/ground.js';
 
 const $ = id => document.getElementById(id);
-const SCREENS = ['menu', 'over', 'pick', 'pause'];
+const SCREENS = ['menu', 'over', 'pick', 'pause', 'maps'];
 let choices = [];
 
 export function hideAll() { for (const s of SCREENS) $(s).classList.add('hid'); }
@@ -39,6 +42,28 @@ function card(u, i) {
     + '<div class="head">' + ico + '<div><span class="tag">' + (u.tag || '') + '</span><span class="t">' + u.n + '</span></div></div>'
     + '<div class="lvl">' + pips + '<span class="n">' + (l ? 'nivo ' + l + ' > ' + (l + 1) : 'NOVO') + '</span></div>'
     + '<span class="d">' + u.d + '</span>' + fx + '</button>';
+}
+
+// --- prodavnica mapa (dugme "Mape" na početnoj strani) ---
+
+export const mapsOpen = () => !$('maps').classList.contains('hid');
+export function openMaps() { renderMaps(); $('menu').classList.add('hid'); $('maps').classList.remove('hid'); $('mapsBack').focus(); }
+export function closeMaps() { $('maps').classList.add('hid'); $('menu').classList.remove('hid'); $('mapsBtn').focus(); }
+
+// Kartica po mapi: pregled poda, ime, opis i dugme (Kupi → Izaberi → Izabrana).
+function renderMaps() {
+  const sel = selectedMap().k;
+  $('mapcards').innerHTML = MAPS.map(m => {
+    const own = owns(m.k), on = m.k === sel;
+    const btn = on ? '<button class="pick on" disabled>✓ Izabrana</button>'
+      : own ? '<button class="pick alt" data-sel="' + m.k + '">Izaberi</button>'
+      : '<button class="pick buy" data-buy="' + m.k + '">Kupi · ' + m.price + '</button>';
+    return '<div class="mapcard' + (on ? ' on' : '') + '" style="--mc:' + m.border + '">'
+      + '<canvas width="168" height="84" data-prev="' + m.k + '"></canvas>'
+      + '<div class="mt"><span class="t">' + m.n + '</span>' + (own ? '' : '<span class="price">' + m.price + '</span>') + '</div>'
+      + '<span class="d">' + m.d + '</span>' + btn + '</div>';
+  }).join('');
+  $('mapcards').querySelectorAll('canvas').forEach(c => mapPreview(MAPS.find(m => m.k === c.dataset.prev), c));
 }
 
 // Ruka bira karticu (systems/handpick.js): i = kartica koja se puni, f = 0..1, info = šta kamera vidi.
@@ -72,6 +97,15 @@ export function bindScreens({ onStart, onResume }) {
   $('again').onclick = onStart;
   $('resume').onclick = onResume;
   $('cards').addEventListener('click', e => { const b = e.target.closest('.card'); if (b) choose(+b.dataset.i); });
+  $('mapsBtn').onclick = openMaps;
+  $('mapsBack').onclick = closeMaps;
+  $('mapcards').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.buy) { buyMap(b.dataset.buy); selectMap(b.dataset.buy); SFX.up(); } // demo: bez plaćanja
+    else if (b.dataset.sel) selectMap(b.dataset.sel);
+    renderMaps();
+  });
   // početna strana: male šake u legendi i animacija kako se igra rukama
   const img = { palm: PALM('y').toDataURL(), fist: FIST('b').toDataURL() };
   document.querySelectorAll('.legend img').forEach(el => { const h = el.dataset.h; el.src = img[h] || handImage(+h); });

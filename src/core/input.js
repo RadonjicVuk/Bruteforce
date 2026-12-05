@@ -2,7 +2,7 @@
 import { app, input } from './state.js';
 import { initAudio } from './audio.js';
 import { start, setPause } from './game.js';
-import { choose } from '../ui/screens.js';
+import { choose, mapsOpen, closeMaps } from '../ui/screens.js';
 import { toggleDebug, handleDebugKey } from '../debug/debug.js';
 import { toggleHand } from './hand.js';
 
@@ -14,6 +14,7 @@ function onKey(c) {
   if (c === 'KeyV') { app.crt = !app.crt; return; }
   if (c === 'KeyF') { toggleHand(); return; }
   const m = app.mode;
+  if (mapsOpen()) { if (c === 'Escape') closeMaps(); return; } // u prodavnici mapa rade samo miš i Esc
   if (m === 'menu' && (c === 'Enter' || c === 'Space')) return start();
   if (m === 'over' && (c === 'KeyR' || c === 'Enter')) return start();
   if (m === 'pick' && /^Digit[1-3]$/.test(c)) return choose(+c[5] - 1);
