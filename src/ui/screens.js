@@ -123,6 +123,6 @@ export function bindScreens({ onStart, onResume, onMenu }) {
   syncMaps().then(handlePaymentReturn).then(r => { if (mapsOpen()) renderMaps(); if (r) { openMaps(); mapsMsg(r.text, r.ok); } });
   // početna strana: male šake u legendi i animacija kako se igra rukama
   const img = { palm: PALM('y').toDataURL(), fist: FIST('b').toDataURL() };
-  document.querySelectorAll('.legend img').forEach(el => { const h = el.dataset.h; el.src = img[h] || handImage(+h); });
+  document.querySelectorAll('.legend img, .pickhelp img').forEach(el => { const h = el.dataset.h; el.src = img[h] || handImage(+h); });
   startDemo($('demo'), document.querySelectorAll('.legend li'));
 }

@@ -105,6 +105,9 @@ button:focus-visible { outline: none; filter: brightness(1.15) } /* fokus tastat
 .legend li.on b { color: var(--y) }
 .hs { display: flex; gap: 2px; flex: none; width: 104px; justify-content: center }
 .hs img { width: 32px; height: 38px; image-rendering: pixelated }
+/* izbor nadogradnje: uputstvo kako se bira rukom (prebačeno sa početne strane) */
+.pickhelp { display: flex; align-items: center; gap: 12px; padding: 8px 10px; margin: 0 0 16px; color: var(--S); box-shadow: 0 0 0 3px var(--y); background: #10101c }
+.pickhelp b { display: block; font: 9px/1.6 var(--pix); color: var(--y) }
 .go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px }
 .note { color: var(--S); padding-bottom: 6px }
 .keys2 { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 6px; color: var(--S) }
