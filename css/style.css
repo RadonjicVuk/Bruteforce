@@ -1,12 +1,13 @@
 /* VOICE: arkadni automat iz 80-ih, glasno i zdepasto
    IDEA: ekran starog automata na otpadu: crni ekran, žuto-crne trake, tvrdi pikseli
    PICTURE: sama igra preko celog ekrana, meniji kao table iz pikselskih okvira
-   COLOUR and TYPE: paleta ARKADA-16 (src/data/palette.js); Press Start 2P za naslove, VT323 za tekst
+   COLOUR and TYPE: paleta ARKADA-16 (src/data/palette.js); Press Start 2P za logo i dugmad, Tiny5 za naslove (ima naša slova), VT323 za tekst
    LAYOUT: platno preko celog prozora, table u sredini */
 :root {
   --k: #000000; --d: #30304a; --S: #6c6c80; --s: #b8b8c8; --w: #ffffff;
   --R: #a01818; --r: #ff2c2c; --y: #ffe02c; --b: #2cf0ff; --panel: #000000;
   --pix: 'Press Start 2P', monospace; --txt: 'VT323', monospace;
+  --head: 'Tiny5', 'Press Start 2P', monospace; /* naslovi: Press Start 2P ima zgnječena velika Č, Ć, Š, Ž */
 }
 * { box-sizing: border-box; min-width: 0 }
 html, body { margin: 0; height: 100%; background: var(--k); color: var(--w); overflow: hidden; font: 22px/1.15 var(--txt) }
@@ -19,7 +20,7 @@ canvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; image-r
   box-shadow: 0 0 0 4px var(--k), 0 0 0 8px var(--y), 0 0 0 12px var(--k), 12px 12px 0 12px rgba(0, 0, 0, .55) }
 .box:before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; background: repeating-linear-gradient(90deg, var(--y) 0 16px, var(--k) 16px 32px) }
 h1 { font: clamp(26px, 7vw, 60px)/1.1 var(--pix); margin: 14px 0 14px; color: var(--r); text-shadow: 4px 4px 0 var(--R), 8px 8px 0 var(--k) }
-h2 { font: clamp(14px, 3vw, 22px)/1.4 var(--pix); margin: 10px 0 16px; color: var(--y); text-shadow: 3px 3px 0 var(--k) }
+h2 { font: clamp(24px, 5vw, 38px)/1.2 var(--head); letter-spacing: 2px; margin: 10px 0 16px; color: var(--y); text-shadow: 3px 3px 0 var(--k) }
 p { margin: 0 0 12px; color: var(--s) }
 .keys { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 16px 0 22px }
 .keys b { font: 10px/2 var(--pix); color: var(--b); white-space: nowrap }
@@ -61,16 +62,63 @@ button:focus-visible { outline: 4px solid var(--b); outline-offset: 6px }
 .card.held { box-shadow: 0 0 0 4px var(--y) }
 #pickHand { min-height: 1.2em; color: var(--b) }
 
-/* highscore lista i unos imena */
-.row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center }
-.note { min-height: 1.4em; margin-top: 12px; color: var(--s); font-size: 14px }
-.scores { list-style: none; padding: 0; margin: 10px 0 18px; display: grid; gap: 4px; font: 12px/1.6 var(--pix) }
-.scores li { display: flex; gap: 10px; background: var(--k); padding: 4px 10px; color: var(--s) }
-.scores li span { margin-left: auto; color: var(--y) }
-.scores li.me { color: var(--k); background: var(--y) }
-.scores li.me span { color: var(--k) }
-.scores li.empty { color: var(--S) }
-#hsName { font: 14px var(--pix); background: var(--k); color: var(--y); border: 0; box-shadow: 0 0 0 4px var(--d); padding: 14px; width: 14em; text-transform: uppercase }
-#hsName:focus { outline: 4px solid var(--b) }
-button:disabled { opacity: .5; cursor: wait }
-#payDemo { z-index: 50 }
+/* kartice nadogradnje: znak rukom + taster gore, boja kategorije (--tag) za traku, oznaku i ono što dobijaš */
+#pick .box { width: min(940px, 100%) }
+.card { box-shadow: 0 0 0 4px var(--d); padding-top: 18px; gap: 10px; justify-content: flex-start }
+.card:before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--tag) }
+.card:hover, .card:focus-visible { box-shadow: 0 0 0 4px var(--tag) }
+.card.held { box-shadow: 0 0 0 4px var(--y) }
+.sign { display: flex; align-items: flex-end; justify-content: center; gap: 12px; padding-bottom: 12px; border-bottom: 2px dashed var(--d) }
+.hand { width: 80px; height: 95px; image-rendering: pixelated; transition: transform .1s steps(2) }
+.card.held .hand { transform: scale(1.15) }
+.or { font: 18px var(--txt); color: var(--S); padding-bottom: 8px }
+.key { font: 16px/1 var(--pix); color: var(--k); background: var(--w); padding: 8px 10px; margin-bottom: 6px; box-shadow: 0 4px 0 var(--S) }
+.head { display: flex; align-items: center; gap: 12px }
+.ico { image-rendering: pixelated; flex: none }
+.tag { display: inline-block; font: 8px/1 var(--pix); color: var(--k); background: var(--tag); padding: 4px 6px; margin-bottom: 6px }
+.card .t { display: block; color: var(--w) }
+.lvl { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.pips i.nx { background: var(--tag); animation: blink 1s steps(1) infinite }
+@media (prefers-reduced-motion: reduce) { .pips i.nx { animation: none } }
+.card .d { color: var(--s) }
+.fx { margin-top: auto; font: 20px/1.1 var(--txt); color: var(--S); background: #0c0c16; padding: 8px 10px; box-shadow: inset 4px 0 0 var(--tag) }
+.fx b { color: var(--tag); font-weight: normal }
+
+/* početna strana: animacija kako se igra (ui/demo.js) + legenda pokreta; red trenutne faze svetli */
+.box.menu { width: min(1000px, 100%) }
+.menu h1 { margin-bottom: 8px }
+.lead { font-size: 23px; margin-bottom: 18px }
+.lead b { color: var(--y); font-weight: normal }
+.howto { display: grid; grid-template-columns: minmax(0, 600px) minmax(240px, 1fr); gap: 20px; align-items: center; margin-bottom: 20px }
+@media (max-width: 860px) { .howto { grid-template-columns: 1fr } }
+#demo { width: 100%; height: auto; aspect-ratio: 2 / 1; cursor: default; image-rendering: pixelated; background: var(--k); box-shadow: 0 0 0 4px var(--d) }
+.legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px }
+.legend li { display: flex; align-items: center; gap: 12px; padding: 8px 10px; color: var(--S); box-shadow: 0 0 0 3px var(--d); transition: color .1s steps(2) }
+.legend li b { display: block; font: 9px/1.6 var(--pix); color: var(--s) }
+.legend li.on { color: var(--s); box-shadow: 0 0 0 3px var(--y); background: #10101c }
+.legend li.on b { color: var(--y) }
+.hs { display: flex; gap: 2px; flex: none; width: 104px; justify-content: center }
+.hs img { width: 32px; height: 38px; image-rendering: pixelated }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px }
+.note { color: var(--S); padding-bottom: 6px }
+.keys2 { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 6px; color: var(--S) }
+kbd { font: 9px/1 var(--pix); color: var(--k); background: var(--s); padding: 5px 7px; margin-right: 6px; box-shadow: 0 3px 0 var(--S); display: inline-block; transform: translateY(-2px) }
+
+/* prodavnica mapa: pregled poda, ime, cena, dugme; izabrana mapa ima okvir u boji mape (--mc) */
+.box.shop { width: min(900px, 100%) }
+.mapcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 4px; margin-bottom: 8px }
+@media (max-width: 720px) { .mapcards { grid-template-columns: 1fr } }
+.mapcard { display: flex; flex-direction: column; gap: 8px; padding: 12px; box-shadow: 0 0 0 4px var(--d); position: relative }
+.mapcard:before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--mc) }
+.mapcard.on { box-shadow: 0 0 0 4px var(--mc) }
+.mapcard canvas { width: 100%; height: auto; aspect-ratio: 2 / 1; image-rendering: pixelated; cursor: default; margin-top: 6px }
+.mt { display: flex; justify-content: space-between; align-items: baseline; gap: 8px }
+.mapcard .t { font: 11px/1.5 var(--pix); color: var(--w) }
+.price { font: 10px var(--pix); color: var(--mc) }
+.mapcard .d { color: var(--s); flex: 1 }
+.mapcard .pick { margin: 6px 0 4px; width: 100%; font-size: 12px }
+.mapcard .pick.buy { background: var(--mc); color: var(--k); box-shadow: 0 0 0 4px var(--k), 0 6px 0 4px var(--d) }
+.mapcard .pick.on { background: var(--d); color: var(--s); box-shadow: 0 0 0 4px var(--k); cursor: default; transform: none }
+#mapsMsg { min-height: 1.2em; margin: 0 }
+#mapsMsg.ok { color: var(--g, #3cf04a) }
+#mapsMsg.err { color: var(--r) }

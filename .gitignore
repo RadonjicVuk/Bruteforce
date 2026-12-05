@@ -2,5 +2,7 @@ node_modules/
 .DS_Store
 Thumbs.db
 *.log
+# tajni podaci i lokalne kupovine (nikad na GitHub)
 .env
-.idea/
+.data/
+PayTenDoc/

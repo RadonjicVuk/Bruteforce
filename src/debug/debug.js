@@ -2,7 +2,7 @@
 import { app, G, P, S, junk, pile, enemies, parts, cam } from '../core/state.js';
 import { JUNK_TYPES as JT, junkIndex } from '../data/junk.js';
 import { UPGRADES } from '../data/upgrades.js';
-import { PLAYER } from '../config.js';
+import { PLAYER, HAND } from '../config.js';
 import { rnd, TAU } from '../util/math.js';
 import { ftext } from '../systems/fx.js';
 import { killE, hurtP } from '../systems/combat.js';
@@ -30,6 +30,7 @@ export const DEBUG_KEYS = [
   { code: 'KeyO', label: () => 'napuni gomilu do limita', run() { computeStats(); refreshCapacity(); for (let i=0;i<G.capN && pile.length<G.capN;i++){const j=mkJunk(JT[0],P.x,P.y); if(!attach(j)) break;} } },
   { code: 'KeyZ', label: () => 'umri (test kraja igre)', run() { G.god = false; P.inv = 0; hurtP(Math.ceil(P.hp), P.x + 1, P.y); } },
   { code: 'KeyT', label: () => 'usporeno: ' + onOff(app.timeScale < 1), run() { app.timeScale = app.timeScale < 1 ? 1 : .3; } },
+  { code: 'KeyR', label: () => 'filter ruke: ' + onOff(HAND.filter), run() { HAND.filter = !HAND.filter; ftext(P.x, P.y - 40, HAND.filter ? 'FILTER ON' : 'FILTER OFF', '#2cf0ff', 18); } },
   { code: 'KeyX', label: () => 'hitboksovi: ' + onOff(app.hitboxes), run() { app.hitboxes = !app.hitboxes; } },
 ];
 

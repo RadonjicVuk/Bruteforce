@@ -116,7 +116,7 @@ export const ENERGY = {
   knock: 900,
   shardSpeed: 950,   // brzina otpada koji leti na sve strane
   inv: 1.5,          // sekunde neranjivosti posle
-  confirm: 0.3,      // koliko dugo moraš držati znak V da bi se aktivirao
+  confirm: 0.3,      // koliko dugo moraš držati dve pesnice da bi se aktivirala
 };
 
 // Kontrola rukom preko kamere (taster F).
@@ -126,7 +126,20 @@ export const HAND = {
   model: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
   pickHold: 0.7,      // koliko sekundi držiš 1, 2 ili 3 prsta da izabereš nadogradnju
   pickGrace: 0.3,    // kraće treperenje od ovoga (u sekundama) ne poništava brojanje izbora
-  aimDead: 0.06,     // nišan pesnicom: koliko daleko od centra kadra (0..0.5) ruka mora biti da bi okrenula nišan
+  // Ruke: pesnica = najviše fistMax ispruženih prstiju, otvoren dlan = bar openMin.
+  camera: [640, 480], // rezolucija kamere (obe ruke moraju da stanu u kadar)
+  fistMax: 1,
+  openMin: 4,
+  // Kretanje: pravac od otvorene šake ka pesnici. Razmak ruku je u delovima visine kadra.
+  moveStop: 0.15,    // ruke bliže od ovoga: stojiš
+  moveFull: 0.45,    // ruke bar ovoliko razmaknute: puna brzina (između raste postepeno)
+  lostReset: 0.3,    // ako ruke nema duže od ovoliko sekundi, filter kreće iz početka
+  // Filter za podrhtavanje položaja ruku (One Euro filter, util/filter.js). Debug taster R ga uključuje/isključuje.
+  // Dok ruka miruje, jako izglađuje (minCutoff), a što se brže kreće, to manje izglađuje (beta), pa nema kašnjenja.
+  filter: true,
+  minCutoff: 1.2,    // Hz: manje = mirnije kad ruka stoji, ali tromije
+  beta: 10,          // veće = manje kašnjenja pri brzim pokretima (ali više podrhtavanja tokom njih)
+  dCutoff: 1,        // Hz: izglađivanje procene brzine
   confirm: 0.12,     // koliko sekundi pokret mora da traje da bi se prihvatio (protiv treperenja)
 };
 
@@ -145,29 +158,4 @@ export const MUSIC = {
   slow: 0.42,
   fast: 0.16,
   perEnemy: 0.004,
-};
-
-// Highscore lista (src/services/highscores.js). Firebase podaci su u src/services/firebase.config.js.
-export const HIGHSCORES = {
-  sdk: 'https://www.gstatic.com/firebasejs/13.4.0/', // Firebase JS SDK sa CDN-a, učitava se tek kad zatreba
-  collection: 'scores',
-  top: 10,           // koliko mesta prikazuje meni
-  nameMax: 10,       // najduže ime
-  localKey: 'magnetko.scores', // rezerva u pregledaču dok Firebase nije podešen
-  perKill: 10,       // skor = ubistva * perKill + pređeni talasi * perWave + najveća gomila * perPile
-  perWave: 250,
-  perPile: 5,
-  maxScore: 10000000, // isto ograničenje stoji i u firestore.rules
-};
-
-// Revive posle smrti, plaća se mikrotransakcijom (src/payments/). Cenu čita i server, klijent je ne bira.
-export const REVIVE = {
-  price: '99.00',    // iznos za Payten (decimalni string, sa porezom)
-  currency: 'RSD',   // ISO alfa kod; proveriti da li ga Payten nalog podržava
-  label: '99 RSD',   // kako se cena prikazuje u igri
-  maxPerRun: 1,      // koliko puta po partiji možeš da kupiš revive
-  hpFrac: 0.5,       // sa ovolikim delom maksimalnog zdravlja se vraćaš
-  inv: 3,            // sekunde neranjivosti posle oživljavanja
-  pushRadius: 320,   // neprijatelji u ovom krugu budu odbačeni
-  pushKnock: 700,    // koliko jako
 };

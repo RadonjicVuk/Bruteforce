@@ -2,7 +2,7 @@
 import { app, input } from './state.js';
 import { initAudio } from './audio.js';
 import { start, setPause } from './game.js';
-import { choose } from '../ui/screens.js';
+import { choose, mapsOpen, closeMaps } from '../ui/screens.js';
 import { toggleDebug, handleDebugKey } from '../debug/debug.js';
 import { toggleHand } from './hand.js';
 
@@ -14,8 +14,9 @@ function onKey(c) {
   if (c === 'KeyV') { app.crt = !app.crt; return; }
   if (c === 'KeyF') { toggleHand(); return; }
   const m = app.mode;
+  if (mapsOpen()) { if (c === 'Escape') closeMaps(); return; } // u prodavnici mapa rade samo miš i Esc
   if (m === 'menu' && (c === 'Enter' || c === 'Space')) return start();
-  if (m === 'over' && !app.paying && (c === 'KeyR' || c === 'Enter')) return start(); // ne restartuj dok traje plaćanje revive-a
+  if (m === 'over' && (c === 'KeyR' || c === 'Enter')) return start();
   if (m === 'pick' && /^Digit[1-3]$/.test(c)) return choose(+c[5] - 1);
   if ((c === 'Escape' || c === 'KeyP') && (m === 'play' || m === 'pause')) return setPause(m === 'play');
   if (m === 'play' && (c === 'Space' || c === 'KeyE')) input.fire = 1;
@@ -26,7 +27,6 @@ function onKey(c) {
 export function setupInput() {
   const K = input.keys;
   addEventListener('keydown', e => {
-    if (e.target instanceof HTMLInputElement) return; // kucanje imena za highscore ne pokreće kontrole
     if (NO_SCROLL.includes(e.code)) e.preventDefault();
     K[e.code] = 1;
     initAudio();

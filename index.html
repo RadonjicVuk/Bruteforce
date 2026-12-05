@@ -5,55 +5,50 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MAGNETKO</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Tiny5&family=VT323&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <canvas id="c"></canvas>
 
-<div id="menu" class="scr"><div class="box">
+<div id="menu" class="scr"><div class="box menu">
   <h1>MAGNETKO</h1>
-  <p>Ti si svemirski mistik bez oružja. Telekinezom podižeš olupine i otpad sa bojišta, vrtiš ih oko sebe i melješ robote koji ti priđu. Što je gomila veća, jači si, ali sporiji.</p>
-  <div class="keys">
-    <b>WASD / strelice</b><span>kretanje, nabijaj neprijatelje gomilom</span>
-    <b>Desni klik / Space</b><span>ispali SVE što nosiš u pravcu gde si okrenut, kao top</span>
-    <b>F (kamera)</b><span>upravljaj rukom: stisnuta šaka drži otpad i nišani (pomeri pesnicu levo, desno, gore ili dole od sredine kadra), otvoren dlan ispaljuje, znak V (✌) pušta super moć</span>
-    <b>Q</b><span>SUPERNOVA kad je energija puna (puni se ubijanjem neprijatelja)</span>
-    <b>Esc / P</b><span>pauza</span>
-    <b>M</b><span>zvuk uključi/isključi</span>
-    <b>V</b><span>CRT efekat uključi/isključi</span>
-    <b>` (ili F2)</b><span>debug meni</span>
+  <p class="lead">Ti si svemirski mistik bez oružja. Silom podižeš otpad, vrtiš ga oko sebe i melješ robote koji ti priđu. Igra se <b>obema rukama ispred kamere</b>.</p>
+  <div class="howto">
+    <canvas id="demo" aria-label="Animacija: pesnica kruži oko dlana, a lik hoda u pravcu od dlana ka pesnici"></canvas>
+    <ul class="legend">
+      <li data-phase="move"><span class="hs"><img alt="" data-h="palm"><img alt="" data-h="fist"></span><span><b>Pesnica + dlan</b>Ideš od dlana ka pesnici i skupljaš otpad. Ruke bliže = sporije.</span></li>
+      <li data-phase="fire"><span class="hs"><img alt="" data-h="palm"><img alt="" data-h="palm"></span><span><b>Otvori pesnicu</b>Ispališ sav otpad u pravcu kretanja.</span></li>
+      <li data-phase="super"><span class="hs"><img alt="" data-h="fist"><img alt="" data-h="fist"></span><span><b>Dve pesnice</b>Supernova, kad je energija puna.</span></li>
+      <li data-phase="pick"><span class="hs"><img alt="" data-h="1"><img alt="" data-h="2"><img alt="" data-h="3"></span><span><b>1, 2 ili 3 prsta</b>Biraš nadogradnju posle talasa.</span></li>
+    </ul>
   </div>
-  <div class="blink">PRITISNI ENTER</div>
-  <button id="play">Igraj</button><button id="cam" class="alt">Kamera: ruka</button>
-  <h3>NAJBOLJI</h3>
-  <ol id="scores" class="scores"></ol>
-  <div class="small">Posle svakog talasa biraš 1 od 3 nadogradnje. Teže stvari (sanduci, šatlovi) možeš da podigneš tek kad ti gomila naraste.</div>
+  <div class="go"><button id="play">Igraj</button><button id="mapsBtn" class="alt">Mape</button><span class="note">Kamera se uključuje sama kad počne igra.</span></div>
+  <div class="keys2"><span><kbd>Enter</kbd> igraj</span><span><kbd>F</kbd> kamera uklj./isklj.</span><span><kbd>Esc</kbd> pauza</span><span><kbd>M</kbd> zvuk</span></div>
+</div></div>
+
+<div id="maps" class="scr hid"><div class="box shop">
+  <h2>MAPE</h2>
+  <p>Izaberi izgled arene. Izabrana mapa se odmah vidi iza menija.</p>
+  <div class="mapcards" id="mapcards"></div>
+  <p id="mapsMsg" class="small"></p>
+  <p id="mapsNote" class="small"></p>
+  <button id="mapsBack">Nazad</button>
 </div></div>
 
 <div id="pick" class="scr hid"><div class="box">
   <h2 id="pickT">TALAS OČIŠĆEN</h2>
-  <p>Izaberi nadogradnju: taster 1, 2, 3 ili pokaži kameri 1, 2 ili 3 prsta i kratko ih drži</p>
+  <p>Pokaži kameri znak sa kartice jednom rukom i kratko ga drži, ili pritisni taster 1, 2 ili 3.</p>
   <div class="cards" id="cards"></div>
   <p id="pickHand" class="small"></p>
 </div></div>
 
-<div id="pause" class="scr hid"><div class="box"><h2>PAUZA</h2><p>Esc ili P za nastavak.</p><button id="resume">Nastavi</button></div></div>
+<div id="pause" class="scr hid"><div class="box"><h2>PAUZA</h2><p>Esc ili P za nastavak.</p><button id="resume">Nastavi</button><button id="toMenu" class="alt">Početna strana</button></div></div>
 
 <div id="over" class="scr hid"><div class="box">
   <h2>PAO SI</h2>
   <div class="stats" id="ostats"></div>
-  <form id="hsForm" class="row">
-    <input id="hsName" maxlength="10" placeholder="TVOJE IME" autocomplete="off" spellcheck="false">
-    <button id="hsSave" class="alt">Upiši skor</button>
-  </form>
-  <p id="hsMsg" class="note"></p>
-  <ol id="overScores" class="scores"></ol>
-  <div class="row">
-    <button id="revive" class="alt hid">Oživi</button>
-    <button id="again">Ponovo (R)</button>
-  </div>
-  <p id="reviveMsg" class="note"></p>
+  <button id="again">Ponovo (R)</button><button id="overMenu" class="alt">Početna strana</button>
 </div></div>
 
 <!-- id ne sme biti "dbg": MediaPipe tada pukne jer je window.dbg element umesto funkcije -->

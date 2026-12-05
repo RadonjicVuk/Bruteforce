@@ -1,6 +1,6 @@
 // Ulazna tačka: priprema platno, slike i kontrole, pa pokreće petlju.
 import { view } from './core/state.js';
-import { newGame, start, setPause } from './core/game.js';
+import { newGame, start, setPause, toMenu } from './core/game.js';
 import { setupInput } from './core/input.js';
 import { startLoop } from './core/loop.js';
 import { buildSprites } from './gfx/sprites.js';
@@ -22,6 +22,6 @@ resize();
 
 try { await Promise.all([buildSprites(),loadSheets(),buildGround()]); } catch (err) { document.getElementById('play').disabled=true; document.getElementById('play').textContent='Nedostaju spriteovi'; throw err; }
 setupInput();
-bindScreens({ onStart: start, onResume: () => setPause(false) });
+bindScreens({ onStart: start, onResume: () => setPause(false), onMenu: toMenu });
 newGame(); // svet iza menija
 startLoop();

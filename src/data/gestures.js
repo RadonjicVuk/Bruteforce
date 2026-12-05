@@ -1,29 +1,31 @@
-// Pokreti ruke. Nov pokret = nov unos ovde, sistem (systems/gestures.js) ga sam prepoznaje i poziva.
-//   k: ključ   n: ime   d: opis (za budući level-up meni)
+// Pokreti rukama (obe ruke). Nov pokret = nov unos ovde, sistem (systems/gestures.js) ga sam prepoznaje i poziva.
+//   k: ključ   n: ime   d: opis
 //   unlocked: da li je dostupan od početka (kasnije ga nadogradnja može otključati)
-//   detect(h): da li ruka trenutno pravi ovaj pokret. h = { fingers, x, y, lm } iz core/hand.js
+//   detect(h): da li ruke trenutno prave ovaj pokret. h = hand iz core/state.js,
+//              h.hands = vidljive ruke: { x, y, fingers, up, fist, open, slot, lm }
 //              Prvi unos koji odgovara pobeđuje, pa preciznije pokrete stavljaj gore.
 //   hold: true dok traje pokret telekineza privlači otpad (G.hold)
 //   confirm: koliko sekundi pokret mora da traje pre nego što se prihvati (podrazumevano HAND.confirm)
 //   Kuke: onStart(), onHold(dt), onEnd()
+// Kretanje (od otvorene šake ka pesnici) računa systems/gestures.js → handMove(), svaki frejm.
 import { fire } from '../systems/pile.js';
 import { trySuper } from '../systems/super.js';
 import { ENERGY } from '../config.js';
 
+const two = h => h.hands.length === 2;
+const fists = h => h.hands.filter(x => x.fist).length;
+const opens = h => h.hands.filter(x => x.open).length;
+
 export const GESTURES = [
-  { k: 'peace', n: 'Znak V', d: 'Kažiprst i srednji prst gore: kad je energija puna, SUPERNOVA.', unlocked: true, hold: false,
+  { k: 'fist2', n: 'Dve pesnice', d: 'Obe ruke stisnute: kad je energija puna, SUPERNOVA.', unlocked: true, hold: true,
     confirm: ENERGY.confirm,
-    detect: h => h.up[1] && h.up[2] && !h.up[3] && !h.up[4],
-    onHold() { trySuper(); } }, // na svakom frejmu, pa radi i kad se energija napuni dok držiš V
+    detect: h => two(h) && fists(h) === 2,
+    onHold() { trySuper(); } }, // na svakom frejmu, pa radi i kad se energija napuni dok držiš
 
-  { k: 'fist', n: 'Stisnuta šaka', d: 'Telekineza drži i privlači sav otpad oko tebe.', unlocked: true, hold: true,
-    detect: h => h.fingers <= 1 },
+  { k: 'move', n: 'Pesnica + dlan', d: 'Ideš od otvorene šake ka pesnici, telekineza skuplja otpad.', unlocked: true, hold: true,
+    detect: h => two(h) && fists(h) === 1 && opens(h) === 1 },
 
-  { k: 'open', n: 'Otvoren dlan', d: 'Pusti sve: otpad odleti u pravcu gde si okrenut.', unlocked: true, hold: false,
-    detect: h => h.fingers >= 4,
+  { k: 'open2', n: 'Dva dlana', d: 'Otvoriš i pesnicu: otpad odleti u pravcu kretanja.', unlocked: true, hold: false,
+    detect: h => two(h) && opens(h) === 2,
     onStart() { fire(); } },
-
-  // Primer za kasnije (zaključan): kažiprst ispružen = ručno vučeš gomilu ka pravcu ruke.
-  // { k: 'point', n: 'Kažiprst', d: 'Pomeri otpad rukom.', unlocked: false, hold: true,
-  //   detect: h => h.fingers === 1 && ..., onHold(dt) { ... } },
 ];
