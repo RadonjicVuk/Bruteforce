@@ -71,7 +71,6 @@ export function bindScreens({ onStart, onResume }) {
   $('play').onclick = onStart;
   $('again').onclick = onStart;
   $('resume').onclick = onResume;
-  $('cam').onclick = () => import('../core/hand.js').then(m => m.toggleHand());
   $('cards').addEventListener('click', e => { const b = e.target.closest('.card'); if (b) choose(+b.dataset.i); });
   // početna strana: male šake u legendi i animacija kako se igra rukama
   const img = { palm: PALM('y').toDataURL(), fist: FIST('b').toDataURL() };

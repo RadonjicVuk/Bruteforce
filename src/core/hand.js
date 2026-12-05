@@ -6,8 +6,15 @@ import { HAND } from '../config.js';
 import { oneEuro } from '../util/filter.js';
 
 let landmarker = null, stream = null, lastTs = -1, lastVt = -1, busy = false;
+let optOut = false; // igrač je sam isključio kameru (F) ili je nema / nije dao dozvolu: ne uključuje se više sama
 
-export async function toggleHand() { if (hand.on || busy) stopHand(); else await startHand(); }
+export async function toggleHand() {
+  if (hand.on || busy) { stopHand(); optOut = true; }
+  else { optOut = false; await startHand(); }
+}
+
+// Zove se na početku partije (core/game.js): igra se rukama, pa se kamera uključuje sama.
+export function autoStartHand() { if (!hand.on && !busy && !optOut) startHand(); }
 
 export async function startHand() {
   busy = true; hand.status = 'UČITAVAM';
@@ -30,6 +37,7 @@ export async function startHand() {
     console.warn('kamera:', err);
     stopHand();
     hand.status = 'NEMA KAMERE';
+    optOut = true; // bez kamere se igra tastaturom; F pokušava ponovo
   }
   busy = false;
 }

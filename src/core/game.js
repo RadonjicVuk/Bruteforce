@@ -12,6 +12,7 @@ import { startWave, updateWaves } from '../systems/waves.js';
 import { updateMusic } from '../systems/music.js';
 import { updateSuper } from '../systems/super.js';
 import { hideAll, showPause, showOver } from '../ui/screens.js';
+import { autoStartHand } from './hand.js';
 
 export function newGame() {
   resetState();
@@ -21,6 +22,7 @@ export function newGame() {
 
 export function start() {
   initAudio();
+  autoStartHand(); // igra se rukama: kamera se uključuje sama (F je isključuje)
   newGame();
   hideAll();
   app.mode = 'play';
