@@ -6,6 +6,7 @@ import { selectedMap } from '../systems/maps.js';
 import { MAPS } from '../data/maps.js';
 import { canvas } from './pixel.js';
 import { btext } from './font.js';
+import { DECO } from './mapdeco.js';
 
 let floor = null;
 const tiles = {}; // ključ mape → pod (canvas) u bojama mape
@@ -49,9 +50,10 @@ function themeTile(img, m) {
     d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2];
   }
   g.putImageData(im, 0, 0);
+  if (DECO[m.deco]) DECO[m.deco].bake(g, m); // motiv firme (gfx/mapdeco.js)
   if (m.mark) { // natpis farbom na sletnoj platformi, ispod krstića u sredini
     g.globalAlpha = .8;
-    btext(g, m.mark, W >> 1, 142, m.markCol || '#ffffff', 3, 'center', '#000000');
+    btext(g, m.mark, W >> 1, 154, m.markCol || '#ffffff', 3, 'center', '#000000');
     g.globalAlpha = 1;
   }
   return c;
@@ -67,6 +69,7 @@ export function mapPreview(m, cv) {
 
 export function drawGround(b, V) {
   const { Z, ox, oy, bw, bh } = V, H = WORLD.half, m = selectedMap(), tile = tiles[m.k] || floor;
+  const deco = tiles[m.k] && DECO[m.deco], t = performance.now() / 1000; // animacije teku i iza menija
   b.fillStyle = m.outside; b.fillRect(0, 0, bw, bh);
   const x0 = Math.round(-H * Z + ox), y0 = Math.round(-H * Z + oy), x1 = Math.round(H * Z + ox), y1 = Math.round(H * Z + oy);
   const cx0 = Math.max(0, x0), cy0 = Math.max(0, y0), cx1 = Math.min(bw, x1), cy1 = Math.min(bh, y1);
@@ -85,13 +88,16 @@ export function drawGround(b, V) {
         for (let wy = wy0; wy * Z + oy < cy1; wy += th) {
           const y = Math.round(wy*Z+oy), h = Math.round((wy+th)*Z+oy)-y;
           b.drawImage(tile,x,y,w,h);
+          if (deco) { b.setTransform(w / tile.width, 0, 0, h / tile.height, x, y); deco.anim(b, t, m); b.setTransform(1, 0, 0, 1, 0, 0); }
         }
       }
       b.restore();
     }
   }
   // Existing visible arena boundary, without changing collisions.
+  // Na mapama firmi ivica "maršira" (crtice se pomeraju).
   b.fillStyle = m.border;
-  for (let x = x0; x <= x1; x += 8) if (x >= -4 && x <= bw) { b.fillRect(x, y0 - 1, 4, 1); b.fillRect(x, y1, 4, 1); }
-  for (let y = y0; y <= y1; y += 8) if (y >= -4 && y <= bh) { b.fillRect(x0 - 1, y, 1, 4); b.fillRect(x1, y, 1, 4); }
+  const sh = m.deco ? Math.floor(t * 10) % 8 : 0;
+  for (let x = x0 + sh - 8; x <= x1; x += 8) if (x >= Math.max(-4, x0 - 4) && x <= Math.min(bw, x1)) { b.fillRect(x, y0 - 1, 4, 1); b.fillRect(x1 - (x - x0) - 3, y1, 4, 1); }
+  for (let y = y0 + sh - 8; y <= y1; y += 8) if (y >= Math.max(-4, y0 - 4) && y <= Math.min(bh, y1)) { b.fillRect(x1, y, 1, 4); b.fillRect(x0 - 1, y1 - (y - y0) - 3, 1, 4); }
 }
