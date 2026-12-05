@@ -39,6 +39,24 @@ export function stopHand() {
 
 const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
+// One Euro filter (Casiez i dr., 2012): niskopropusni filter čija granična frekvencija raste sa brzinom.
+// Miran položaj se jako izglađuje (nema podrhtavanja), a brz pokret skoro ne kasni.
+const alpha = (cutoff, dt) => 1 / (1 + 1 / (2 * Math.PI * cutoff * dt));
+function oneEuro() {
+  let x = null, dx = 0;
+  return {
+    reset() { x = null; dx = 0; },
+    step(v, dt) {
+      if (x === null) { x = v; return v; }
+      dx += ((v - x) / dt - dx) * alpha(HAND.dCutoff, dt);
+      x += (v - x) * alpha(HAND.minCutoff + HAND.beta * Math.abs(dx), dt);
+      return x;
+    },
+  };
+}
+const fx = oneEuro(), fy = oneEuro();
+let lastSeen = -1;
+
 // Prst je ispružen ako mu je vrh dalje od zgloba šake nego srednji zglob prsta.
 // Upisuje u hand.up koji su prsti ispruženi i vraća koliko ih je.
 function countFingers(l) {
@@ -63,6 +81,11 @@ export function readHand() {
   hand.seen = true; hand.lm = l;
   hand.fingers = countFingers(l);
   const c = [0, 5, 9, 13, 17].reduce((a, i) => ({ x: a.x + l[i].x / 5, y: a.y + l[i].y / 5 }), { x: 0, y: 0 });
-  hand.x = 1 - c.x; hand.y = c.y; // ogledalo: pomeriš ruku desno, ide desno
+  // Posle duže pauze (ruka van kadra) filter kreće iz početka, da ne izglađuje skok sa starog mesta.
+  const dt = (ts - lastSeen) / 1000;
+  if (lastSeen < 0 || dt > HAND.stickLost || !HAND.filter) { fx.reset(); fy.reset(); }
+  lastSeen = ts;
+  const px = fx.step(1 - c.x, dt), py = fy.step(c.y, dt);
+  hand.x = HAND.filter ? px : 1 - c.x; hand.y = HAND.filter ? py : c.y; // ogledalo: pomeriš ruku desno, ide desno
   const v = hand.video; if (v.videoWidth && v.videoHeight) hand.ar = v.videoWidth / v.videoHeight; // da kosi pravci ne budu iskrivljeni
 }

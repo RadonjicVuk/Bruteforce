@@ -134,6 +134,12 @@ export const HAND = {
   stickDead: 0.035,  // 'joystick': koliko daleko od centra džojstika ruka mora da ode da bi okrenula nišan
   stickMax: 0.09,    // 'joystick': dalje od ovoga centar ide za rukom, pa je promena pravca uvek kratak pokret
   stickLost: 0.3,    // ako ruke nema duže od ovoliko sekundi, sledeća pesnica postavlja nov centar
+  // Filter za podrhtavanje položaja ruke (One Euro filter, core/hand.js). Debug taster R ga uključuje/isključuje.
+  // Dok ruka miruje, jako izglađuje (minCutoff), a što se brže kreće, to manje izglađuje (beta), pa nema kašnjenja.
+  filter: true,
+  minCutoff: 1.2,    // Hz: manje = mirnije kad ruka stoji, ali tromije
+  beta: 10,          // veće = manje kašnjenja pri brzim pokretima (ali više podrhtavanja tokom njih)
+  dCutoff: 1,        // Hz: izglađivanje procene brzine
   confirm: 0.12,     // koliko sekundi pokret mora da traje da bi se prihvatio (protiv treperenja)
 };
 
