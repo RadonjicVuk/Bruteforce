@@ -74,11 +74,6 @@ button:focus-visible { outline: none; filter: brightness(1.15) } /* fokus tastat
 .card:before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--tag) }
 .card:hover, .card:focus-visible { box-shadow: 0 0 0 4px var(--tag) }
 .card.held { box-shadow: 0 0 0 4px var(--y) }
-.sign { display: flex; align-items: flex-end; justify-content: center; gap: 12px; padding-bottom: 12px; border-bottom: 2px dashed var(--d) }
-.hand { width: 80px; height: 95px; image-rendering: pixelated; transition: transform .1s steps(2) }
-.card.held .hand { transform: scale(1.15) }
-.or { font: 18px var(--txt); color: var(--S); padding-bottom: 8px }
-.key { font: 16px/1 var(--pix); color: var(--k); background: var(--w); padding: 8px 10px; margin-bottom: 6px; box-shadow: 0 4px 0 var(--S) }
 .head { display: flex; align-items: center; gap: 12px }
 .ico { image-rendering: pixelated; flex: none }
 .tag { display: inline-block; font: 8px/1 var(--pix); color: var(--k); background: var(--tag); padding: 4px 6px; margin-bottom: 6px }
