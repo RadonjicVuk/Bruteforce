@@ -196,16 +196,3 @@ button.big { font-size: 22px; padding: 18px 42px 20px; min-height: 64px }
   .march::after, .hazard, .rivet.on, .wave .ch, .drop .ch, .rainbow .ch, .tv-on, .deal, .bob, .shine > .gl, button.juicy, .shake, .glitch::before, .glitch::after,
   .stats.pop div, .keys2.press kbd, .swing, .scan::after, .segbar i, .card.lift::before, .card.lift::after, .card.lift .ico { animation: none !important }
 }
-
-/* ---------- traka dok se model za ruke zagreva (ui/loader.js → freezeCover) ----------
-   Zagrevanje na grafičkoj blokira stranicu par sekundi, pa se platno ne crta. Ove animacije menjaju samo
-   transform i opacity, a njih vrti kompozitor, pa se pomeraju i dok je stranica zauzeta. */
-#warm { position: fixed; left: 50%; bottom: 9vh; transform: translateX(-50%); width: min(520px, 70vw); pointer-events: none; z-index: 6;
-  font: 10px/1 var(--pix); color: var(--y); text-align: center }
-#warm .strip { height: 10px; overflow: hidden; box-shadow: 0 0 0 3px var(--k); margin-top: 8px }
-#warm .strip i { display: block; width: calc(100% + 34px); height: 100%; margin-left: -34px; will-change: transform;
-  background: repeating-linear-gradient(-45deg, var(--y) 0 8px, var(--k) 8px 17px); animation: warmRun .34s steps(4) infinite }
-#warm b { display: inline-block; will-change: opacity; animation: warmBlink .68s steps(1) infinite }
-@keyframes warmBlink { 50% { opacity: 0 } }
-@keyframes warmRun { to { transform: translateX(34px) } }
-@media (prefers-reduced-motion: reduce) { #warm .strip i, #warm b { animation: none } }

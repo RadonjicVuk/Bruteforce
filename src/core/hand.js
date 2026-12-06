@@ -4,7 +4,6 @@
 import { hand } from './state.js';
 import { HAND } from '../config.js';
 import { oneEuro } from '../util/filter.js';
-import { freezeCover } from '../ui/loader.js';
 
 // Prepoznavanje radi na glavnoj niti (najmanje kašnjenje), a uz HAND.worker u Web Workeru (core/hand-worker.js).
 // Na glavnoj niti detectForVideo blokira frejm igre (hand.detMs u debug panelu) na svaku sliku kamere (30 u sekundi);
@@ -57,16 +56,12 @@ async function startMain(v) {
   const { FilesetResolver, HandLandmarker } = await import(HAND.lib);
   const files = await FilesetResolver.forVisionTasks(HAND.wasm);
   hand.load = 'model';
-  freezeCover(true); // priprema modela i prvo prepoznavanje blokiraju stranicu: traka koju vrti kompozitor (ui/loader.js)
-  await new Promise(r => requestAnimationFrame(() => setTimeout(r))); // da traka stigne da se nacrta pre zamrzavanja
-  try {
-    const lm = await HandLandmarker.createFromOptions(files, {
-      baseOptions: { modelAssetPath: HAND.model, delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 2 });
-    hand.load = 'warm';
-    await new Promise(r => requestAnimationFrame(() => setTimeout(r))); // da ekran učitavanja stigne da pokaže ZAGREVANJE pre zamrzavanja
-    lm.detectForVideo(v, lastTs = performance.now());
-    det = { lm };
-  } finally { freezeCover(false); }
+  const lm = await HandLandmarker.createFromOptions(files, {
+    baseOptions: { modelAssetPath: HAND.model, delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 2 });
+  hand.load = 'warm';
+  await new Promise(r => requestAnimationFrame(() => setTimeout(r))); // da ekran učitavanja stigne da pokaže ZAGREVANJE pre zamrzavanja
+  lm.detectForVideo(v, lastTs = performance.now());
+  det = { lm };
   return det;
 }
 
