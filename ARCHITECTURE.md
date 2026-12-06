@@ -25,6 +25,7 @@ src/
     loop.js           requestAnimationFrame, hit-stop, kamera
     input.js          tastatura i miš
     hand.js           kamera + MediaPipe: čita šaku i broji ispružene prste
+    hand-worker.js    MediaPipe u Web Workeru (prepoznavanje ne blokira frejm igre)
     audio.js          sintisajzer (tone, nz)
 
   data/               SADRŽAJ: ovde dodaješ nove stvari

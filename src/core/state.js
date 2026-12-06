@@ -10,7 +10,7 @@ export const input = { keys: {}, mx: 0, my: 0, fire: 0, super: 0 };
 // Ruke sa kamere (core/hand.js): on = kamera uključena, seen = bar jedna šaka u kadru,
 // hands = vidljive ruke (do 2): { x, y (sredina dlana, 0..1, već kao ogledalo), fingers, up, fist, open, slot (0 levo, 1 desno), lm },
 // ar = širina/visina kadra, gesture = ključ aktivnog pokreta iz data/gestures.js
-export const hand = { on: false, status: '', seen: false, hands: [], ar: 4 / 3, gesture: null, video: null };
+export const hand = { on: false, status: '', seen: false, hands: [], ar: 4 / 3, gesture: null, video: null, detMs: 0 }; // detMs: koliko traje prepoznavanje jedne slike (debug panel)
 
 export const G = {};      // stanje partije (talas, ubistva, gomila...)
 export const P = {};      // igrač

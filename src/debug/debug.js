@@ -1,5 +1,5 @@
 // Debug meni (` ili F2). Nova debug komanda = nov red u DEBUG_KEYS, panel se sam ažurira.
-import { app, G, P, S, junk, pile, enemies, parts, cam } from '../core/state.js';
+import { app, G, P, S, junk, pile, enemies, parts, cam, hand } from '../core/state.js';
 import { JUNK_TYPES as JT, junkIndex } from '../data/junk.js';
 import { UPGRADES } from '../data/upgrades.js';
 import { PLAYER, HAND } from '../config.js';
@@ -48,6 +48,6 @@ export function updateDebugPanel(fps) {
   panel().textContent = 'DEBUG (' + fps + ' fps)\n'
     + DEBUG_KEYS.map(d => d.code.replace('Key', '') + '  ' + d.label()).join('\n')
     + '\n\nneprijatelji ' + enemies.length + '  otpad ' + junk.length + '  gomila ' + pile.length + '/' + G.capN
-    + '\nčestice ' + parts.length + '  zoom ' + cam.z.toFixed(2) + '  nosivost ' + G.capM.toFixed(1)
+    + '\nčestice ' + parts.length + '  zoom ' + cam.z.toFixed(2) + (hand.on ? '  ruke ' + hand.detMs.toFixed(1) + ' ms' : '') + '  nosivost ' + G.capM.toFixed(1)
     + '\nnivoi ' + JSON.stringify(G.lv);
 }
