@@ -133,6 +133,41 @@ export const ENERGY = {
   show: 1.6,         // koliko dugo traje prikaz eksplozije posle punjenja (zraci, talasi, natpis)
 };
 
+// Rivalski magnet (bos svakog 5. talasa, systems/rival.js): mračna verzija tebe sa svojom gomilom otpada.
+// Isti komad vučete kao konopac (it.tug: +1 = njegov, -1 = tvoj); ispod novaAt zdravlja puni svoju supernovu,
+// a ako tada pokreneš svoju, supernove se sudare i pobeđuje veća gomila.
+export const RIVAL = {
+  keepDist: 140,     // na ovoliko staje od tebe (plus četvrtina tvoje gomile), dovoljno blizu za otimanje
+  range: 190,        // domet njegovog magneta izvan sopstvenog tela
+  pullBase: 300,     // privlačenje slobodnog otpada (kao MAGNET, malo slabije od tvog)
+  pullStrength: 1300,
+  maxSpeed: 700,
+  maxN: 16,          // najviše komada na njegovoj gomili...
+  capMass: 70,       // ... i najveća ukupna masa
+  steal: 3,          // koliko brzo otima komad sa tvoje gomile (po sekundi, kad je komad tik uz njega)
+  holdFist: 1,       // koliko brzo ti vraćaš komad dok držiš pesnicu (bez kamere uvek), puta jačina telekineze
+  holdIdle: 0.35,    // ... a koliko kad ne držiš pesnicu
+  reclaim: 2.6,      // koliko brzo ti otimaš komad sa njegove gomile (tik uz tebe, pesnica)
+  rivalHold: 0.6,    // koliko on drži svoje komade
+  spin: -1.8,        // njegova gomila se vrti na drugu stranu
+  armorDiv: 140,     // gomila je oklop: upija masa/armorDiv štete...
+  armorMax: 0.5,     // ... najviše ovoliko
+  chip: 1.0,         // pogodak oštećuje komad njegove gomile za ovoliko puta štete; kad mu hp padne na 0, otpadne
+  throwMin: 3,       // napad: baca gomilu na tebe ako ima bar ovoliko komada
+  throwSpeed: 520,
+  throwDmg: 0.8,     // šteta od bačenog komada = d komada * ovo
+  novaAt: 0.3,       // ispod ovoliko zdravlja puni supernovu
+  novaCharge: 4.5,   // sekundi punjenja (tada ti je energija puna, imaš vremena da otmeš komade)
+  novaEvery: 12,     // ako preživi, ponovo puni posle ovoliko sekundi
+  chargePull: 1.6,   // dok puni, magnet mu je ovoliko puta jači
+  novaRadius: 460,   // njegova supernova pogađa tebe u ovom krugu
+  novaDmg: 10,       // šteta njegove supernove: osnovno + po masi gomile
+  novaPerMass: 0.25,
+  clashWin: 0.6,     // dvoboj dobijen: on gubi ovoliki deo najvećeg zdravlja
+  clashLose: 16,     // dvoboj izgubljen: tvoja šteta (prolazi kroz neranjivost supernove)
+  clashShow: 1.4,    // koliko traje prikaz sudara
+};
+
 // Kontrola rukom preko kamere (taster F).
 export const HAND = {
   // MediaPipe biblioteka i model su u assets/mediapipe/ (radi i bez interneta), putanje su u odnosu na ovaj fajl.

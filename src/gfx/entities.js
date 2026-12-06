@@ -34,7 +34,7 @@ export function drawEnemy(b, e, V) {
   else if (Math.hypot(e.vx,e.vy)>15) anim=t.run && Math.hypot(e.vx,e.vy)>100 && hasAnim(t.role,'run') ? 'run' : 'walk';
   // gnječenje pri pogotku (systems/combat.js postavlja e.sqT): širi se i spljošti, pa se vrati
   const q = e.sqT > 0 ? e.sqT / JUICE.squash : 0, sq = 1 + .28 * q;
-  const r=drawSheet(b,t.role,anim,time,cx+(q>.5?(Math.floor(G.t*60)%2?1:-1):0),cy,V.ss,e.facing,e.pt>0?'poison':e.fl>0?'white':'n',sq);
+  const r=drawSheet(b,t.role,anim,time,cx+(q>.5?(Math.floor(G.t*60)%2?1:-1):0),cy,V.ss,e.facing,e.pt>0?'poison':e.fl>0?'white':t.look||'n',sq);
   const w=Math.min(r.w,Math.round(e.r*2*V.Z)), y0=r.top;
   if (t.bar && !t.boss && e.hp < e.mhp) {
     const bw = Math.max(6, w);
@@ -67,5 +67,5 @@ export function drawPlayer(b, V) {
 // Animacije smrti iz sheetova (neprijatelj je već uklonjen iz igre, ovo je samo slika).
 export function drawCorpse(b, c, V) {
   if (!hasAnim(c.role, 'death')) return;
-  drawSheet(b, c.role, 'death', c.t, c.x * V.Z + V.ox, c.y * V.Z + V.oy, V.ss, c.flip);
+  drawSheet(b, c.role, 'death', c.t, c.x * V.Z + V.ox, c.y * V.Z + V.oy, V.ss, c.flip, c.look || 'n');
 }

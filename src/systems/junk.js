@@ -7,6 +7,7 @@ import { attach, canAttach } from './pile.js';
 import { hurtE, explode } from './combat.js';
 import { sparks, impact } from './fx.js';
 import { emit } from './upgrades.js';
+import { foeHit } from './rival.js';
 import { SFX } from '../data/sounds.js';
 
 // Nasumična vrsta do indeksa maxI; bias > 0 daje teže stvari češće.
@@ -23,7 +24,7 @@ export function mkJunk(t, x, y, size = 1) {
     d: Math.max(1, Math.round(t.d * size)), hp: Math.max(1, Math.round(t.hp * size)) };
   [x,y] = inWorld(x,y,t.r);
   const j = { t, size, x, y, vx: 0, vy: 0, a: rnd(0, TAU), va: 0, r: t.r, m: t.m, hp: t.hp,
-    st: 0,       // 0 slobodan, 1 na gomili, 2 leti
+    st: 0,       // 0 slobodan, 1 na gomili, 2 leti, 3 na gomili rivala (systems/rival.js)
     pt: 0,       // vreme dok magnet ne može da ga uhvati
     cd: 0, sc: 1, sa: 0, ao: rnd(0, TAU),
     v: t.k, // ključ spritea
@@ -59,6 +60,10 @@ function updateFlying(it, dt) {
   if (Math.abs(it.x) > H) { it.x = Math.sign(it.x) * H; it.vx *= -.6; }
   if (Math.abs(it.y) > H) { it.y = Math.sign(it.y) * H; it.vy *= -.6; }
   const sp = Math.hypot(it.vx, it.vy);
+  if (it.foe) { // komad koji je rival bacio leti na tebe, ne na neprijatelje
+    if (!foeHit(it) && sp < FIRE.settleSpeed) { it.st = 0; it.foe = 0; it.pt = .3; }
+    return;
+  }
   for (const e of enemies) {
     if (e.dead || it.hits.has(e)) continue;
     const q = (e.x - it.x) ** 2 + (e.y - it.y) ** 2;
@@ -100,7 +105,7 @@ export function queueScrap(type,x,y,delay,big=false) {
 export function updateJunk(dt) {
   const range = G.pileR + S.range;
   for (const it of junk.slice()) {
-    if (it.st === 1) continue; // carried items do not despawn
+    if (it.st === 1 || it.st === 3) continue; // komadi na gomili (tvojoj ili rivalovoj) ne nestaju
     if (it.st === 2) { updateFlying(it,dt); continue; } // never remove active projectiles
     if (!it.keep) it.life -= dt; // početni otpad sa poda ne nestaje sam
     const far=!it.keep && Math.hypot(it.x-P.x,it.y-P.y)>JUNK.farDistance;

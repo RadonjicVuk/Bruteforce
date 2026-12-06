@@ -24,6 +24,8 @@ function recolor(src, fn) {
   return c;
 }
 export const whiteOf = c => recolor(c, () => [255, 255, 255]);
+// Mračna verzija (rivalski magnet): tamno ljubičasto, najsvetlija mesta svetle magentom.
+export const darkOf = c => recolor(c, (r, g, b) => { const l = (r * .3 + g * .59 + b * .11) / 255; return l < .1 ? [0, 0, 0] : l < .35 ? [26, 11, 46] : l < .55 ? [59, 20, 102] : l < .75 ? [122, 31, 168] : hex(PAL.p); });
 export const poisonOf = c => recolor(c, (r, g, b) => { const l = (r * .3 + g * .59 + b * .11) / 255; return l < .1 ? [0, 0, 0] : l < .45 ? hex(PAL.G) : hex(PAL.g); });
 
 // --- crtanje u baferu niske rezolucije (koordinate su pikseli bafera) ---

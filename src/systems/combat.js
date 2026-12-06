@@ -10,9 +10,11 @@ import { emit } from './upgrades.js';
 import { queueScrap } from './junk.js';
 import { gameOver } from '../core/game.js';
 import { gainEnergy } from './super.js';
+import { rivalShield } from './rival.js';
 
 export function hurtE(e, dmg, nx, ny, kb) {
   if (e.dead) return;
+  if (e.t.rival) dmg = rivalShield(e, dmg, nx, ny); // rivalova gomila je oklop
   e.hp -= dmg; e.fl = .08;
   const anims = SHEETS[e.t.role].anims;
   if (e.hitT <= 0) {
@@ -34,7 +36,7 @@ export function hurtE(e, dmg, nx, ny, kb) {
 export function killE(e) {
   if (e.dead) return;
   e.dead = 1; G.kills++;
-  if (e.t.role) corpses.push({ role: e.t.role, x: e.x, y: e.y, flip: e.facing, t: 0 });
+  if (e.t.role) corpses.push({ role: e.t.role, x: e.x, y: e.y, flip: e.facing, t: 0, look: e.t.look });
   const t = e.t, big = e.r >= 25;
   for (let i = 0; i < 8 + e.r * .6; i++) { const a = rnd(0, TAU), v = rnd(60, big ? 420 : 260); part(e.x, e.y, Math.cos(a) * v, Math.sin(a) * v, rnd(.4, .9), Math.random() < .5 ? t.c : t.c2, rnd(2, big ? 7 : 4), 1); }
   sparks(e.x, e.y, 10, 320, '#ff8a1c'); ring(e.x, e.y, e.r * 2.4, t.c, .35);

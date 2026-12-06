@@ -159,3 +159,51 @@ console.log('PASS: exactly one 44px giant, all other ambient props <=21px, all s
   hand.on = false; hand.hands.length = 0; for (let i = 0; i < 60; i++) update(1 / 60);
   console.log('PASS: blaster (poza pištolja puca ' + fired + '/s u pravcu gledanja i pogađa, 2 prsta ne pucaju, puca i dok hoda)');
 }
+
+// Rivalski magnet (bos): otima komade, ti ih vraćaš pesnicom, gomila mu je oklop, baca je na tebe, a dvoboj supernova dobija veća gomila.
+{
+  const R = await import('../src/systems/rival.js');
+  const { RIVAL, ENERGY } = await import('../src/config.js');
+  const { hurtE } = await import('../src/systems/combat.js');
+  const { trySuper, updateNova } = await import('../src/systems/super.js');
+  const tick = (t, f) => { for (let i = 0; i < Math.ceil(t * 60); i++) { G.t += 1 / 60; updatePile(1 / 60); R.updateRivals(1 / 60); updateJunk(1 / 60); if (f) f(); } };
+  const setup = hold => { reset(); G.capN = 20; G.capM = 200; for (let i = 0; i < 8; i++) attach(mkJunk(JT[3], 0, 0)); updatePile(.1); const e = spawnEnemy('boss', 150, 0); e.novaCd = 1e9; G.hold = hold; return e; };
+  assert(ENEMIES.boss.rival, 'bos je rivalski magnet');
+  // otimanje: bez pesnice otme više nego sa pesnicom
+  let e = setup(false); tick(4); const stolenIdle = R.rivalPile(e).length;
+  assert(stolenIdle > 0 && pile.length + stolenIdle === 8, 'otima komade ' + stolenIdle);
+  assert(junk.filter(j => j.st === 3).every(j => j.owner === e));
+  e = setup(true); tick(4); const stolenHold = R.rivalPile(e).length;
+  assert(stolenHold < stolenIdle && stolenHold > 0, 'pesnica drži jače, ali ne potpuno ' + stolenHold + ' < ' + stolenIdle);
+  // vuče i slobodan otpad
+  reset(); e = spawnEnemy('boss', 600, 0); e.novaCd = 1e9; const loose = mkJunk(JT[1], 600, 120); tick(2); assert.equal(loose.st, 3, 'vuče slobodan otpad');
+  // vraćanje: njegov komad tik uz tebe, pesnica ga vraća na tvoju gomilu
+  reset(); e = spawnEnemy('boss', 150, 0); e.novaCd = 1e9; R.updateRivals(0); const own = mkJunk(JT[3], 150, 0); R.rivalAttach(e, own); e.x = 40; G.hold = true;
+  let back = false; tick(4, () => { e.x = 40; e.y = 0; if (own.st === 1 && pile.includes(own)) back = true; }); assert(back, 'pesnica vraća komad');
+  // oklop: sa gomilom prima manje štete, a pogoci obijaju komade
+  reset(); e = spawnEnemy('boss', 300, 0); e.novaCd = 1e9; e.hp = e.mhp = 1e6; for (let i = 0; i < 8; i++) R.rivalAttach(e, mkJunk(JT[3], 300, 0));
+  let h0 = e.hp; hurtE(e, 100, 1, 0, 0); const armored = h0 - e.hp; assert(armored < 100 && armored >= 100 * (1 - RIVAL.armorMax), 'oklop ' + armored);
+  for (let i = 0; i < 60; i++) hurtE(e, 100, 1, 0, 0); assert(R.rivalPile(e).length < 8, 'pogoci obijaju komade');
+  // bacanje: bačen komad leti ka tebi i boli
+  reset(); G.god = false; P.inv = 0; e = spawnEnemy('boss', 250, 0); e.novaCd = 1e9; for (let i = 0; i < 5; i++) R.rivalAttach(e, mkJunk(JT[3], 250, 0));
+  R.updateRivals(1 / 60); assert(R.rivalThrow(e)); assert(junk.every(j => j.st !== 3)); assert(junk.some(j => j.foe));
+  const hp0 = P.hp; for (let i = 0; i < 120; i++) { e.x = 250; updateJunk(1 / 60); } assert(P.hp < hp0, 'bačen otpad boli'); assert(junk.every(j => !j.foe || j.st === 2));
+  // dvoboj: pobeda (veća gomila) i poraz (manja gomila, šteta prolazi kroz neranjivost)
+  const duel = (mine, his) => {
+    reset(); G.god = false; G.capN = 30; G.capM = 300; e = spawnEnemy('boss', 200, 0); R.updateRivals(0);
+    for (let i = 0; i < mine; i++) attach(mkJunk(JT[3], 0, 0)); for (let i = 0; i < his; i++) R.rivalAttach(e, mkJunk(JT[3], 200, 0));
+    e.hp = e.mhp * RIVAL.novaAt * .9; R.updateRivals(1 / 60); assert(e.nova, 'puni supernovu'); assert.equal(G.energy, ENERGY.max, 'tvoja supernova je spremna');
+    const eh = e.hp, ph = P.hp; trySuper(); updateNova(ENERGY.charge + .01); assert(G.clash, 'sudar');
+    return { won: G.clash.win, dmgE: eh - e.hp, dmgP: ph - P.hp };
+  };
+  let r = duel(10, 6); assert(r.won && (r.dmgE > 0 || e.dead) && r.dmgP === 0, 'pobeda ' + JSON.stringify(r)); assert.equal(R.rivalPile(e).length, 0);
+  r = duel(3, 9); assert(!r.won && r.dmgP > 0, 'poraz ' + JSON.stringify(r));
+  // bez odgovora njegova supernova eksplodira sama
+  reset(); G.god = false; P.inv = 0; e = spawnEnemy('boss', 200, 0); e.hp = e.mhp * .1; const ph = P.hp; tick(RIVAL.novaCharge + .1); assert(P.hp < ph && !e.nova, 'njegova supernova');
+  // smrt: njegova gomila se rasipa
+  reset(); e = spawnEnemy('boss', 200, 0); R.updateRivals(0); for (let i = 0; i < 5; i++) R.rivalAttach(e, mkJunk(JT[3], 200, 0)); killE(e); R.updateRivals(1 / 60); assert(junk.every(j => j.st !== 3), 'rasipa se posle smrti');
+  // cela igra sa bosom: bez NaN i bez izgubljenih komada
+  reset(); G.god = true; seedJunk(); G.toSpawn = 0; G.bossQ = 1; G.hold = true;
+  for (let i = 0; i < 2400; i++) { update(1 / 60); updateFx(1 / 60); if (i % 600 === 300) { const b = enemies.find(x => x.t.rival); if (b) b.hp = Math.min(b.hp, b.mhp * .2); } assert(junk.every(j => Number.isFinite(j.x) && Number.isFinite(j.y))); assert(junk.every(j => j.st !== 3 || (j.owner && R.rivalPile(j.owner).includes(j)))); }
+  console.log('PASS: rivalski magnet (otima ' + stolenIdle + ' bez pesnice / ' + stolenHold + ' sa pesnicom, vraćanje, oklop, bacanje, dvoboj supernova pobeda i poraz, rasipanje posle smrti)');
+}

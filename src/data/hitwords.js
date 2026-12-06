@@ -14,4 +14,4 @@ export const COMBO_WORDS = [
   { n: 25, txt: 'UNSTOPPABLE!' }, { n: 40, txt: 'FORCE MASTER!' }, { n: 60, txt: 'LEGENDARY!' },
 ];
 
-export const BOSS_TAGLINE = 'GLAVNI DROID STIŽE';
+export const BOSS_TAGLINE = 'RIVALSKI MAGNET STIŽE';

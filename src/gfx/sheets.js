@@ -1,6 +1,6 @@
 // Učitava sprite sheetove iz data/sheets.js i crta frejmove. Sheet koji ne postoji se tiho preskače.
 import { SHEETS, SHEET_DIR } from '../data/sheets.js';
-import { whiteOf, poisonOf } from './pixel.js';
+import { whiteOf, poisonOf, darkOf } from './pixel.js';
 
 const READY = {}; // uloga → { cfg, n, white, poison }
 
@@ -36,10 +36,11 @@ export function animLength(role, a) {
   return an ? an.frames / an.fps : 0;
 }
 
-// t = vreme od početka animacije u sekundama. look: 'n' | 'white' | 'poison'. flip: gleda levo.
+// t = vreme od početka animacije u sekundama. look: 'n' | 'white' | 'poison' | 'dark' (pravi se tek kad zatreba). flip: gleda levo.
 // sq: gnječenje (1 = normalno, >1 = širi i niži, za pogotke); oslonac (anchor) ostaje na mestu.
 export function drawSheet(b, role, anim, t, x, y, k, flip, look = 'n', sq = 1) {
   const s = READY[role], cfg = s.cfg, an = cfg.anims[resolve(cfg, anim)];
+  if (look === 'dark' && !s.dark) s.dark = darkOf(s.n);
   let f = Math.max(0, Math.floor(t * an.fps));
   f = an.loop === false ? Math.min(an.frames - 1, f) : f % an.frames;
   const [fw, fh] = cfg.frame, sc = cfg.scale * k, w = Math.round(fw * sc), h = Math.round(fh * sc);

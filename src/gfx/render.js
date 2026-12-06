@@ -12,6 +12,7 @@ import { drawHud, drawHandPreview, drawHandGloves } from './hud.js';
 import { drawCrt } from './crt.js';
 import { drawWords, drawDecals, drawFlash, drawSplash, drawBoot, drawNovaUnder, drawNovaOver, drawReadyAura } from './juice.js';
 import { superReady } from '../systems/super.js';
+import { drawRivalWorld, drawRivalPile, drawRivalClash, foeTrail } from './rival.js';
 
 const buf = canvas(1, 1), b = buf.getContext('2d');
 const hbuf = canvas(1, 1), hb = hbuf.getContext('2d'); // HUD u manjem baferu, pa uvećan (RETRO.hudScale)
@@ -63,12 +64,15 @@ export function render() {
   drawBullets();
   drawShots();
   for (const c of corpses) drawCorpse(b, c, V);
+  if (playing) drawRivalWorld(b, bw, bh, toB, Z); // rivalski magnet: polje, vuča, konopci, punjenje
   for (const e of enemies) if (vis(e.x, e.y, e.r * 2.5)) drawEnemy(b, e, V);
+  drawRivalPile(b, V, vis);
   if (playing) { b.setTransform(1, 0, 0, 1, 0, 0); drawNovaUnder(b, bw, bh, toB); } // supernova: tama i punjenje ispod igrača
   if (playing || pile.length) drawPileAndPlayer();
   b.setTransform(1, 0, 0, 1, 0, 0);
   drawEffects();
   if (playing) drawNovaOver(b, bw, bh, toB); // zraci, talasi, natpis
+  if (playing) drawRivalClash(b, bw, bh, toB); // sudar dve supernove
   if (app.hitboxes) drawHitboxes();
   drawFlash(b, bw, bh);
   if (playing) drawSplash(b, bw, bh);
@@ -103,11 +107,11 @@ function drawField() {
 
 function drawLooseJunk(vis) {
   for (const it of junk) {
-    if (it.st === 1 || !vis(it.x, it.y, it.r * 2)) continue;
+    if (it.st === 1 || it.st === 3 || !vis(it.x, it.y, it.r * 2)) continue; // st 3 (gomila rivala) se crta preko njega
     const [x, y] = toB(it.x, it.y);
     b.setTransform(1, 0, 0, 1, 0, 0);
     if (it.st === 0 && it.hv === 2 && Math.floor(G.t * 2.5) % 2) pring(b, x, y, (it.r + 5) * V.Z, PAL.R, 3); // preteško
-    if (it.st === 2) { b.fillStyle = PAL.o; for (let k = 1; k < 4; k++) b.fillRect(Math.round(x - it.vx * .012 * k * V.Z), Math.round(y - it.vy * .012 * k * V.Z), 1, 1); }
+    if (it.st === 2 && !foeTrail(b, it, x, y, V.Z)) { b.fillStyle = PAL.o; for (let k = 1; k < 4; k++) b.fillRect(Math.round(x - it.vx * .012 * k * V.Z), Math.round(y - it.vy * .012 * k * V.Z), 1, 1); }
     if(it.st===0 && it.life<JUNK.warnTime && Math.floor(G.t*5)%2) continue;
     drawItem(b, it, V);
   }

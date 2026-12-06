@@ -16,7 +16,7 @@ export const G = {};      // stanje partije (talas, ubistva, gomila...)
 export const P = {};      // igrač
 export const S = {};      // izvedene statistike iz nadogradnji, računaju se svaki frejm
 
-export const junk = [];   // sav otpad: st 0 slobodan, 1 na gomili, 2 leti
+export const junk = [];   // sav otpad: st 0 slobodan, 1 na gomili, 2 leti, 3 na gomili rivala
 export const pile = [];   // otpad koji je trenutno na gomili, redom kako je zakačen
 export const enemies = [];
 export const bullets = [];
@@ -44,7 +44,7 @@ export function resetState() {
     vars: {},        // slobodan prostor za stanje nadogradnji (tajmeri i sl.)
     god: false, spin: 0, slot: 0, fireCd: 0, fired: 0, firstFire: false,
     hs: 0, hurtF: 0, ban: null, shake: 0, flash: 0, flashC: '#ffffff', wordT: 0, combo: 0, comboT: 0, comboPop: 0, slowT: 0, splash: null, junkT: 2, pendingScrap: [],
-    pileR: PLAYER.core, pileMass: 0, capM: PILE.capBase, capN: PILE.max, energy: 0, superT: 0, nova: null, lvlUpAt: -99,
+    pileR: PLAYER.core, pileMass: 0, capM: PILE.capBase, capN: PILE.max, energy: 0, superT: 0, nova: null, lvlUpAt: -99, clash: null,
   });
   Object.assign(P, { x: 0, y: 0, vx: 0, vy: 0, hp: PLAYER.hp, mhp: PLAYER.hp, inv: 0, face: 0 });
   for (const a of [junk, pile, enemies, bullets, shots, parts, texts, bolts, corpses, words, decals]) a.length = 0;

@@ -12,6 +12,7 @@ import { updateEnemies, updateBullets } from '../systems/enemies.js';
 import { startWave, updateWaves } from '../systems/waves.js';
 import { updateMusic } from '../systems/music.js';
 import { updateSuper } from '../systems/super.js';
+import { updateRivals } from '../systems/rival.js';
 import { hideAll, showPause, showOver, showMenu } from '../ui/screens.js';
 import { autoStartHand } from './hand.js';
 import { shake } from '../systems/fx.js';
@@ -52,7 +53,7 @@ export function gameOver() {
   showOver();
 }
 
-// Redosled je bitan: igrač → blaster → gomila → otpad → neprijatelji → projektili → nadogradnje → talasi → muzika.
+// Redosled je bitan: igrač → blaster → gomila → otpad → neprijatelji → rival → projektili → nadogradnje → talasi → muzika.
 export function update(dt) {
   G.t += dt;
   computeStats();
@@ -62,6 +63,7 @@ export function update(dt) {
   updatePile(dt);
   updateJunk(dt);
   updateEnemies(dt);
+  updateRivals(dt);
   updateBullets(dt);
   emit('update', dt);
   updateSuper(dt);

@@ -1,13 +1,13 @@
 # BRUTEFORCE (formerly MAGNETKO): notes for Claude
 
-Gamejam prototype (48h): top-down arcade survival. The player (Anakin sprite) has no weapon. They use telekinesis to pull junk into an orbiting pile, ram enemies with it, and fire the whole pile (right click / Space / E). Waves of 8 droid types, a boss every 5th wave, a pick of 1 of 3 upgrades after each wave, and a supernova super (Q / V sign). Finger-gun pose (thumb + index up) fires a blaster in the facing direction (`systems/blaster.js`, numbers in `BLASTER`, key X without camera); upgrade pick by fingers ignores that pose; gun + open palm also walks (gun counts as the fist in movement). There is optional webcam hand control (MediaPipe, vendored in `assets/mediapipe/` so it works offline; key F). The webcam image is never shown: the bottom-right HUD box draws two pixel gloves (`gfx/hands.js`) that mirror hand position and pose (`drawHandGloves` in `gfx/hud.js`, drawn in the main buffer so they're half the HUD size; display only, gameplay reads MediaPipe landmarks directly).
+Gamejam prototype (48h): top-down arcade survival. The player (Anakin sprite) has no weapon. They use telekinesis to pull junk into an orbiting pile, ram enemies with it, and fire the whole pile (right click / Space / E). Waves of 8 droid types, a boss every 5th wave (the Rival Magnet, below), a pick of 1 of 3 upgrades after each wave, and a supernova super (Q / V sign). Finger-gun pose (thumb + index up) fires a blaster in the facing direction (`systems/blaster.js`, numbers in `BLASTER`, key X without camera); upgrade pick by fingers ignores that pose; gun + open palm also walks (gun counts as the fist in movement). There is optional webcam hand control (MediaPipe, vendored in `assets/mediapipe/` so it works offline; key F). The webcam image is never shown: the bottom-right HUD box draws two pixel gloves (`gfx/hands.js`) that mirror hand position and pose (`drawHandGloves` in `gfx/hud.js`, drawn in the main buffer so they're half the HUD size; display only, gameplay reads MediaPipe landmarks directly).
 
 - Plain JS ES modules, canvas 2D, Web Audio. **No build step, no dependencies**: only `node` is needed.
 - `npm start`: serves at http://localhost:5173 (`tools/serve.mjs`). Modules don't work over file://.
 - Map purchases are real Payten payments (sandbox): `tools/shop.mjs` (server, `/api/maps/*`: SESSIONTOKEN → Payten hosted page → return → verified with QUERYTRANSACTION) + `src/systems/maps.js` (client). Credentials only in `.env` (gitignored; template `.env.example`); without them the shop runs in demo mode. Never commit `.env`, `.data/` or `PayTenDoc/`.
-- `npm test`: headless sim tests (`tests/objects.mjs`, 7 PASS lines). Run them after gameplay changes.
+- `npm test`: headless sim tests (`tests/objects.mjs`, 8 PASS lines). Run them after gameplay changes.
 - `npm run balance [games] [minutes]`: bot plays headless and reports pacing (`tools/balance-sim.mjs`).
-- In game, F2 or ` opens the debug menu (G god, N skip wave, Y spawn all 8 enemies, K kill all, O fill pile, L all upgrades, B boss).
+- In game, F2 or ` opens the debug menu (G god, N skip wave, Y spawn all 8 enemies, K kill all, O fill pile, L all upgrades, B boss, I boss starts the supernova duel now).
 - The user writes to Claude in English. **Code comments, UI text and docs are in Serbian (Latin script)**, so keep new comments and UI strings in Serbian.
 
 ## Golden rule
@@ -23,6 +23,12 @@ Content goes in `src/data/`, numbers go in `src/config.js`, logic goes in `src/s
 - `assets/sprites/*.png` (enemy and player atlases), `assets/objects/*.png` (props + salvage), `assets/backgrounds/`.
 - Junk state `st`: 0 loose, 1 on the pile, 2 flying. `app.mode`: boot (intro splash) | menu | play | pick | pause | over.
 - Juice (screen shake, comic hit words, combo, slow-mo, floor decals, wave splash panels): numbers in `JUICE` (`config.js`), words in `data/hitwords.js`, state in `systems/fx.js`, drawing in `gfx/juice.js`.
+
+## Boss: Rival Magnet (`systems/rival.js`, numbers in `RIVAL`, drawing in `gfx/rival.js`)
+- Enemies with `rival:1` (the Hailfire boss, drawn dark purple via `look:'dark'`) own a junk pile: junk `st 3`, `it.owner`, list `e.rp`.
+- Tug of war: it pulls loose junk like you do and steals pieces off your pile; each piece has `it.tug` (+1 his, -1 yours). Fist (`G.hold`) holds harder; pulling his pieces near you takes them back.
+- His pile is armor (`rivalShield`, called from `hurtE`) and a weapon (`rivalThrow`: thrown pieces have `it.foe`, hit you, not enemies).
+- Below `RIVAL.novaAt` HP he charges a supernova and fills your energy. Your supernova during his charge = clash (`novaClash` from `super.js`): bigger pile wins.
 
 ## Known doc drift (trust code over docs)
 - `OBJECTS_README.md` lists old JUNK numbers (spawn every 2–3 s, 30 s life); `config.js` now has 0.7 s and 60 s, plus per-wave pile growth (`PILE.slotsPerWave`, `capPerWave`).
