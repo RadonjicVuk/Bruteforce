@@ -134,8 +134,7 @@ export const ENERGY = {
 };
 
 // Rivalski magnet (bos svakog 5. talasa, systems/rival.js): mračna verzija tebe sa svojom gomilom otpada.
-// Isti komad vučete kao konopac (it.tug: +1 = njegov, -1 = tvoj); ispod novaAt zdravlja puni svoju supernovu,
-// a ako tada pokreneš svoju, supernove se sudare i pobeđuje veća gomila.
+// Isti komad vučete kao konopac (it.tug: +1 = njegov, -1 = tvoj). Nema supernovu, samo sakuplja otpad kao ti.
 export const RIVAL = {
   keepDist: 140,     // na ovoliko staje od tebe (plus četvrtina tvoje gomile), dovoljno blizu za otimanje
   range: 190,        // domet njegovog magneta izvan sopstvenog tela
@@ -156,16 +155,6 @@ export const RIVAL = {
   throwMin: 3,       // napad: baca gomilu na tebe ako ima bar ovoliko komada
   throwSpeed: 520,
   throwDmg: 0.8,     // šteta od bačenog komada = d komada * ovo
-  novaAt: 0.3,       // ispod ovoliko zdravlja puni supernovu
-  novaCharge: 4.5,   // sekundi punjenja (tada ti je energija puna, imaš vremena da otmeš komade)
-  novaEvery: 12,     // ako preživi, ponovo puni posle ovoliko sekundi
-  chargePull: 1.6,   // dok puni, magnet mu je ovoliko puta jači
-  novaRadius: 460,   // njegova supernova pogađa tebe u ovom krugu
-  novaDmg: 10,       // šteta njegove supernove: osnovno + po masi gomile
-  novaPerMass: 0.25,
-  clashWin: 0.6,     // dvoboj dobijen: on gubi ovoliki deo najvećeg zdravlja
-  clashLose: 16,     // dvoboj izgubljen: tvoja šteta (prolazi kroz neranjivost supernove)
-  clashShow: 1.4,    // koliko traje prikaz sudara
 };
 
 // Kontrola rukom preko kamere (taster F).

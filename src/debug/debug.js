@@ -2,7 +2,7 @@
 import { app, G, P, S, junk, pile, enemies, parts, cam } from '../core/state.js';
 import { JUNK_TYPES as JT, junkIndex } from '../data/junk.js';
 import { UPGRADES } from '../data/upgrades.js';
-import { PLAYER, HAND, RIVAL } from '../config.js';
+import { PLAYER, HAND } from '../config.js';
 import { rnd, TAU } from '../util/math.js';
 import { ftext } from '../systems/fx.js';
 import { killE, hurtP } from '../systems/combat.js';
@@ -23,7 +23,6 @@ export const DEBUG_KEYS = [
   { code: 'KeyU', label: () => 'odmah nadogradnja', run() { if (G.wState === 'fight') openPick(); } },
   { code: 'KeyL', label: () => '+1 nivo svih nadogradnji', run() { for (const u of UPGRADES) G.lv[u.k] = Math.min(u.max, (G.lv[u.k] || 0) + 1); P.mhp = PLAYER.hp + PLAYER.hpPerWave * Math.max(0, G.wave - 1) + 30 * (G.lv.hp || 0); P.hp = P.mhp; } },
   { code: 'KeyB', label: () => 'pozovi bosa', run() { spawnAround('boss', 1); } },
-  { code: 'KeyI', label: () => 'bos: dvoboj supernova odmah', run() { const e = enemies.find(x => x.t.rival); if (e) { e.hp = Math.min(e.hp, e.mhp * RIVAL.novaAt * .9); e.novaCd = 0; } } },
   { code: 'KeyY', label: () => 'test svih 8 neprijatelja', run() { Object.keys(ENEMIES).forEach((k,i) => { const a=i/8*TAU; spawnEnemy(k,P.x+Math.cos(a)*145,P.y+Math.sin(a)*145); }); } },
   { code: 'KeyH', label: () => 'izleči', run() { P.hp = P.mhp; } },
   { code: 'KeyJ', label: () => '+10 objekata okolo', run() { for (let i = 0; i < 10; i++) { const a = rnd(0, TAU), d = rnd(120, 420), t=jtype(junkIndex('barrel')); mkJunk(t, P.x + Math.cos(a) * d, P.y + Math.sin(a) * d, ambientSize(t)); } } },

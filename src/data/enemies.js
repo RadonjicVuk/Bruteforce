@@ -4,7 +4,7 @@ import { rnd } from '../util/math.js';
 import { SFX } from './sounds.js';
 import { PAL } from './palette.js';
 import { part, ring } from '../systems/fx.js';
-import { rivalBusy, rivalThrow } from '../systems/rival.js';
+import { rivalThrow } from '../systems/rival.js';
 import { RIVAL } from '../config.js';
 import { spawnEnemy } from '../systems/enemies.js';
 import { SHEETS } from './sheets.js';
@@ -68,10 +68,9 @@ export const ENEMIES = {
       if(e.cd<=0 && i.d<G.pileR+e.r+45 && playAction(e,'heavy')) { e.cd=3; ring(e.x,e.y,65,PAL.r,.25); }
     } },
   // Rivalski magnet (systems/rival.js): mračna verzija tebe sa svojom gomilom otpada. Prilazi dovoljno blizu da ti otima komade,
-  // baca svoju gomilu na tebe (bez gomile puca kao nekad), zove B1 pojačanje, a pri kraju puni supernovu za dvoboj.
+  // baca svoju gomilu na tebe (bez gomile puca kao nekad) i zove B1 pojačanje. Sakuplja otpad kao ti, bez supernove.
   boss: { role:'hailfire_droid',name:'RIVALSKI MAGNET',r:62,hp:1100,s:46,d:35,bite:4,drop:30,bar:1,boss:1,rival:1,look:'dark',c:PAL.p,c2:PAL.d,
     behavior(e,dt,i) {
-      if(rivalBusy(e)){i.tx=0;i.ty=0;e.moving=false;return;} // puni supernovu: stoji i vuče duplo jače
       e.cd-=dt;
       if(i.d<RIVAL.keepDist+G.pileR*.25){i.tx=0;i.ty=0; if(e.moving && e.at<=0) playAction(e,'stop'); e.moving=false;}
       else e.moving=true;

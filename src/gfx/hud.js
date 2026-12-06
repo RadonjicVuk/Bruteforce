@@ -7,7 +7,6 @@ import { prect } from './pixel.js';
 import { btext, textWidth } from './font.js';
 import { FIST, PALM, handCanvas } from './hands.js';
 import { isGun } from '../systems/blaster.js';
-import { drawRivalHud } from './rival.js';
 
 const pad = 4;
 
@@ -107,8 +106,7 @@ export function drawHud(b, bw, bh) {
   if (boss) {
     const w = Math.round(Math.min(160, bw * .5)), x = Math.round(bw / 2 - w / 2), y = pad + 22;
     prect(b, x, y, w, 3, PAL.R); prect(b, x, y, w * Math.max(0, boss.hp / boss.mhp), 3, PAL.r);
-    btext(b, boss.t.name || 'BOS', bw / 2, y + 6, PAL.o, 1, 'center');
-    drawRivalHud(b, boss, bw, y + 13);
+    if (!boss.t.rival) btext(b, boss.t.name || 'BOS', bw / 2, y + 6, PAL.o, 1, 'center'); // rivalski magnet: samo traka, bez natpisa
   }
 
   // veliki natpis, treperi pred kraj

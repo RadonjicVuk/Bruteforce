@@ -7,7 +7,6 @@ import { rnd, TAU } from '../util/math.js';
 import { SFX } from '../data/sounds.js';
 import { part, ring, hitstop, banner, shake, flash, slowmo, decal } from './fx.js';
 import { hurtE } from './combat.js';
-import { novaClash } from './rival.js';
 
 export const superReady = () => G.energy >= ENERGY.max;
 
@@ -47,9 +46,7 @@ function blast() {
   P.inv = Math.max(P.inv, ENERGY.inv);
   const R = ENERGY.radius + G.pileR;
   const dmg = ENERGY.dmg * S.dmg * (1 + (G.wave - 1) * WAVES.hpPerWave);
-  const duel = novaClash(pile.reduce((s, it) => s + it.m, 0)); // rival puni svoju: sudar supernova, veća gomila pobeđuje
   for (const e of enemies) {
-    if (e === duel) continue;
     const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1;
     if (d < R + e.r) hurtE(e, dmg * (1 - .5 * d / R), dx / d, dy / d, ENERGY.knock);
   }

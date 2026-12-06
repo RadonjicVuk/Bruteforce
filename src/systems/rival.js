@@ -3,22 +3,19 @@
 // - Vuče slobodan otpad kao i ti (ko jače vuče, taj ga dobija) i otima komade sa tvoje gomile:
 //   svaki komad ima it.tug od -1 (tvoj) do +1 (njegov), kao konopac; pesnica (G.hold) te drži jače.
 // - Gomila mu je oklop (upija deo štete, pogoci obijaju komade) i oružje (baca je na tebe, it.foe).
-// - Finale: ispod RIVAL.novaAt zdravlja puni svoju supernovu i tebi napuni energiju. Ako tada pokreneš
-//   svoju, supernove se sudare (novaClash) i pobeđuje veća gomila. Ako ne, njegova te pogodi sama.
+// - Nema supernovu: samo sakuplja otpad kao ti.
 // Brojevi su u RIVAL (config.js), crtanje u gfx/rival.js.
 import { G, P, S, junk, pile, enemies } from '../core/state.js';
-import { RIVAL, ENERGY, PILE } from '../config.js';
+import { RIVAL, PILE } from '../config.js';
 import { GA, rnd, TAU } from '../util/math.js';
 import { SFX } from '../data/sounds.js';
 import { attach, canAttach, detach, knockOff } from './pile.js';
-import { hurtE, hurtP } from './combat.js';
-import { part, sparks, ring, ftext, banner, shake, flash, hitstop, slowmo, impact } from './fx.js';
+import { hurtP } from './combat.js';
+import { sparks, ring, ftext, impact } from './fx.js';
 
 export const isRival = e => !!(e && e.t.rival);
 export const rivalPile = e => (e.rp || (e.rp = []));
 export const rivalMass = e => rivalPile(e).reduce((s, it) => s + it.m, 0);
-export const rivalBusy = e => !!e.nova; // dok puni supernovu stoji u mestu
-const playerMass = () => pile.reduce((s, it) => s + it.m, 0);
 
 export function rivalAttach(e, it) {
   const rp = rivalPile(e);
@@ -140,56 +137,7 @@ function tugOfWar(e, dt, mult) {
   }
 }
 
-function startNova(e) {
-  e.nova = { t: 0 };
-  G.energy = ENERGY.max; // dvoboj: tvoja supernova je odmah spremna
-  banner('DVOBOJ SUPERNOVA!', 2.2, '#ff3cf0');
-  SFX.charge(); shake(.4); flash(.06, '#ff3cf0');
-  ring(e.x, e.y, 200, '#ff3cf0', .5);
-}
-
-// Njegova supernova bez odgovora (ili posle izgubljenog dvoboja): pogađa tebe, rasipa tvoju gomilu, a njegova leti na sve strane.
-function rivalBlast(e, dmg, force) {
-  e.nova = null; e.novaCd = RIVAL.novaEvery;
-  const d = Math.hypot(P.x - e.x, P.y - e.y);
-  if (d < RIVAL.novaRadius + G.pileR) {
-    if (force) { const inv = P.inv; P.inv = 0; hurtP(dmg, e.x, e.y); P.inv = Math.max(P.inv, inv); }
-    else hurtP(dmg, e.x, e.y);
-    for (const it of pile.slice()) knockOff(it, e.x, e.y, rnd(320, 480));
-  }
-  for (const it of rivalPile(e).slice()) {
-    const a = Math.atan2(it.y - e.y, it.x - e.x) + rnd(-.2, .2), sp = rnd(.8, 1.1) * ENERGY.shardSpeed * .7;
-    rivalDrop(it, Math.cos(a) * sp, Math.sin(a) * sp, 0);
-    it.st = 2; it.foe = 1; it.hits = new Set(); it.va = rnd(-22, 22);
-  }
-  ring(e.x, e.y, RIVAL.novaRadius, '#ff3cf0', .5); ring(e.x, e.y, RIVAL.novaRadius * .6, '#a01818', .4);
-  for (let i = 0; i < 50; i++) { const a = rnd(0, TAU), v = rnd(200, 1000); part(e.x, e.y, Math.cos(a) * v, Math.sin(a) * v, rnd(.3, .7), Math.random() < .5 ? '#ff3cf0' : '#30304a', rnd(2, 4), 0); }
-  SFX.slam(); SFX.fire(200); shake(1); flash(.1, '#ff3cf0'); hitstop(.1);
-}
-
-// Zove se iz systems/super.js kad tvoja supernova eksplodira, sa masom tvoje gomile pre eksplozije.
-// Ako neki rival baš puni svoju, supernove se sudare: veća gomila pobeđuje. Vraća tog rivala (tvoja eksplozija ga onda ne dira posebno).
-export function novaClash(myMass) {
-  const e = enemies.find(x => !x.dead && isRival(x) && x.nova);
-  if (!e) return null;
-  const hisMass = rivalMass(e), win = myMass >= hisMass;
-  G.clash = { t: 0, x0: P.x, y0: P.y, x1: e.x, y1: e.y, win, my: Math.round(myMass), his: Math.round(hisMass) };
-  slowmo(.9);
-  if (win) {
-    e.nova = null; e.novaCd = RIVAL.novaEvery;
-    for (const it of rivalPile(e).slice()) { const a = Math.atan2(it.y - e.y, it.x - e.x) + rnd(-.3, .3), sp = rnd(200, 420); rivalDrop(it, Math.cos(a) * sp, Math.sin(a) * sp, .3); }
-    banner('TVOJA GOMILA JE VEĆA!', 2, '#2cf0ff');
-    const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1;
-    hurtE(e, e.mhp * RIVAL.clashWin, dx / d, dy / d, 900);
-  } else {
-    banner('NJEGOVA GOMILA JE VEĆA!', 2, '#ff3cf0');
-    rivalBlast(e, RIVAL.clashLose, true);
-  }
-  return e;
-}
-
 export function updateRivals(dt) {
-  if (G.clash) { G.clash.t += dt; if (G.clash.t >= RIVAL.clashShow) G.clash = null; }
   // komadi rivala koji je umro (ili nestao) se rasipaju
   for (const it of junk) {
     if (it.st !== 3) continue;
@@ -202,18 +150,8 @@ export function updateRivals(dt) {
   }
   for (const e of enemies) {
     if (e.dead || !isRival(e)) continue;
-    e.novaCd = (e.novaCd || 0) - dt;
-    if (!e.nova && e.novaCd <= 0 && e.hp < e.mhp * RIVAL.novaAt) startNova(e);
-    const mult = e.nova ? RIVAL.chargePull : 1;
     layout(e, dt);
-    pullLoose(e, dt, mult);
-    tugOfWar(e, dt, mult);
-    if (e.nova) {
-      e.nova.t += dt;
-      if (Math.random() < dt * 30) { const a = rnd(0, TAU), r = rnd(60, 160); part(e.x + Math.cos(a) * r, e.y + Math.sin(a) * r, -Math.cos(a) * r * 2, -Math.sin(a) * r * 2, .4, '#ff3cf0', 2, 0); }
-      if (e.nova.t >= RIVAL.novaCharge) rivalBlast(e, Math.round(RIVAL.novaDmg + rivalMass(e) * RIVAL.novaPerMass), false);
-    }
+    pullLoose(e, dt, 1);
+    tugOfWar(e, dt, 1);
   }
 }
-
-export { playerMass };

@@ -7,7 +7,7 @@ Gamejam prototype (48h): top-down arcade survival. The player (Anakin sprite) ha
 - Map purchases are real Payten payments (sandbox): `tools/shop.mjs` (server, `/api/maps/*`: SESSIONTOKEN → Payten hosted page → return → verified with QUERYTRANSACTION) + `src/systems/maps.js` (client). Credentials only in `.env` (gitignored; template `.env.example`); without them the shop runs in demo mode. Never commit `.env`, `.data/` or `PayTenDoc/`.
 - `npm test`: headless sim tests (`tests/objects.mjs`, 8 PASS lines). Run them after gameplay changes.
 - `npm run balance [games] [minutes]`: bot plays headless and reports pacing (`tools/balance-sim.mjs`).
-- In game, F2 or ` opens the debug menu (G god, N skip wave, Y spawn all 8 enemies, K kill all, O fill pile, L all upgrades, B boss, I boss starts the supernova duel now).
+- In game, F2 or ` opens the debug menu (G god, N skip wave, Y spawn all 8 enemies, K kill all, O fill pile, L all upgrades, B boss).
 - The user writes to Claude in English. **Code comments, UI text and docs are in Serbian (Latin script)**, so keep new comments and UI strings in Serbian.
 
 ## Golden rule
@@ -28,7 +28,7 @@ Content goes in `src/data/`, numbers go in `src/config.js`, logic goes in `src/s
 - Enemies with `rival:1` (the Hailfire boss, drawn dark purple via `look:'dark'`) own a junk pile: junk `st 3`, `it.owner`, list `e.rp`.
 - Tug of war: it pulls loose junk like you do and steals pieces off your pile; each piece has `it.tug` (+1 his, -1 yours). Fist (`G.hold`) holds harder; pulling his pieces near you takes them back.
 - His pile is armor (`rivalShield`, called from `hurtE`) and a weapon (`rivalThrow`: thrown pieces have `it.foe`, hit you, not enemies).
-- Below `RIVAL.novaAt` HP he charges a supernova and fills your energy. Your supernova during his charge = clash (`novaClash` from `super.js`): bigger pile wins.
+- No supernova of his own (Vuk's call): he only collects junk like you. The HUD shows only his HP bar, no name or pile text.
 
 ## Known doc drift (trust code over docs)
 - `OBJECTS_README.md` lists old JUNK numbers (spawn every 2–3 s, 30 s life); `config.js` now has 0.7 s and 60 s, plus per-wave pile growth (`PILE.slotsPerWave`, `capPerWave`).

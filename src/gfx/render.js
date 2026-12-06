@@ -12,7 +12,7 @@ import { drawHud, drawHandPreview, drawHandGloves } from './hud.js';
 import { drawCrt } from './crt.js';
 import { drawWords, drawDecals, drawFlash, drawSplash, drawBoot, drawNovaUnder, drawNovaOver, drawReadyAura } from './juice.js';
 import { superReady } from '../systems/super.js';
-import { drawRivalWorld, drawRivalPile, drawRivalClash, foeTrail } from './rival.js';
+import { drawRivalWorld, drawRivalPile, foeTrail } from './rival.js';
 
 const buf = canvas(1, 1), b = buf.getContext('2d');
 const hbuf = canvas(1, 1), hb = hbuf.getContext('2d'); // HUD u manjem baferu, pa uvećan (RETRO.hudScale)
@@ -64,7 +64,7 @@ export function render() {
   drawBullets();
   drawShots();
   for (const c of corpses) drawCorpse(b, c, V);
-  if (playing) drawRivalWorld(b, bw, bh, toB, Z); // rivalski magnet: polje, vuča, konopci, punjenje
+  if (playing) drawRivalWorld(b, toB, Z); // rivalski magnet: polje, vuča, konopci
   for (const e of enemies) if (vis(e.x, e.y, e.r * 2.5)) drawEnemy(b, e, V);
   drawRivalPile(b, V, vis);
   if (playing) { b.setTransform(1, 0, 0, 1, 0, 0); drawNovaUnder(b, bw, bh, toB); } // supernova: tama i punjenje ispod igrača
@@ -72,7 +72,6 @@ export function render() {
   b.setTransform(1, 0, 0, 1, 0, 0);
   drawEffects();
   if (playing) drawNovaOver(b, bw, bh, toB); // zraci, talasi, natpis
-  if (playing) drawRivalClash(b, bw, bh, toB); // sudar dve supernove
   if (app.hitboxes) drawHitboxes();
   drawFlash(b, bw, bh);
   if (playing) drawSplash(b, bw, bh);
