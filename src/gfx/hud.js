@@ -21,6 +21,7 @@ function icon(b, rows, x, y, swap) {
 function waveText(b, txt, x, y, col, k, dy, shadow) {
   [...String(txt).toUpperCase()].forEach((c, i) => btext(b, c, x + i * 4 * k, y + dy(i), col, k, 'left', shadow));
 }
+const EB = { n: 0, popI: -1, popT: -9, full: false, fullT: -9 }; // stanje trake energije za bljesak segmenata
 const clock = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
 
 export function drawHud(b, bw, bh) {
@@ -34,13 +35,31 @@ export function drawHud(b, bw, bh) {
   icon(b, HEART, pad - beat, pad - 1 - beat, low ? { r: PAL.y } : null);
   for (let i = 0; i < segs; i++) { const on = i < filled; prect(b, bx + i * 3, pad, 2, 5, on ? (low ? PAL.y : PAL.r) : PAL.d); if (on) prect(b, bx + i * 3, pad, 2, 1, low ? '#fff6a8' : '#ff8a7a'); }
   if (G.god) btext(b, 'GOD', bx + 4 + segs * 3, pad, PAL.b);
-  // energija za super moć: puni se ubistvima, treperi kad je puna
+  // energija za super moć: svaki novi segment bljesne belo; kad se napuni, traka blesne cela i zadrhti,
+  // pa dok je puna: okvir oko trake pulsira, beli sjaj trči kroz nju, iskre se dižu iz nje, munja poskakuje
   const ef = Math.min(1, G.energy / ENERGY.max), full = ef >= 1, blink = full && Math.floor(G.t * 3) % 2;
-  icon(b, BOLT, pad + 1, pad + 7, blink ? { y: PAL.w } : null);
-  // puna energija: beli sjaj trči kroz traku, a natpis skakuće slovo po slovo
+  const nSeg = Math.floor(segs * ef);
+  if (nSeg > EB.n) { EB.popI = nSeg - 1; EB.popT = G.t; }
+  if (full && !EB.full) EB.fullT = G.t;
+  EB.n = nSeg; EB.full = full;
+  const since = G.t - EB.fullT, burst = full && since < .35, ey = pad + 8;
+  const jx = burst ? (Math.floor(G.t * 40) % 3) - 1 : 0, jy = burst ? (Math.floor(G.t * 33) % 3) - 1 : 0;
+  const hop = full ? (Math.floor(G.t * 3) % 2 ? -1 : 0) : 0;
+  icon(b, BOLT, pad + 1 + jx, pad + 7 + jy + hop, blink || burst ? { y: PAL.w } : null);
+  if (full) { const c = burst ? PAL.w : Math.floor(G.t * 2.5) % 2 ? PAL.b : PAL.B, x0 = bx - 2 + jx, y0 = ey - 2 + jy, w = segs * 3 + 3, h = 9; // okvir
+    prect(b, x0, y0, w, 1, c); prect(b, x0, y0 + h - 1, w, 1, c); prect(b, x0, y0, 1, h, c); prect(b, x0 + w - 1, y0, 1, h, c); }
   const run = Math.floor(G.t * 18) % (segs + 6);
-  for (let i = 0; i < segs; i++) prect(b, bx + i * 3, pad + 8, 2, 5, i < Math.floor(segs * ef) ? (full && Math.abs(i - run) < 2 ? PAL.w : PAL.b) : PAL.d);
-  if (full) waveText(b, hand.on ? 'DVE PESNICE!' : 'Q: SUPER!', bx + 4 + segs * 3, pad + 8, blink ? PAL.w : PAL.b, 1, i => Math.floor(G.t * 6 + i) % 4 === 0 ? -1 : 0);
+  for (let i = 0; i < segs; i++) {
+    const on = i < nSeg, pop = i === EB.popI && G.t - EB.popT < .15;
+    const c = !on ? PAL.d : burst || pop ? PAL.w : full && Math.abs(i - run) < 2 ? PAL.w : PAL.b;
+    prect(b, bx + i * 3 + jx, ey + jy - (pop ? 1 : 0), 2, 5 + (pop ? 1 : 0), c);
+    if (on && c === PAL.b) prect(b, bx + i * 3 + jx, ey + jy, 2, 1, '#a8faff'); // svetlija gornja ivica
+  }
+  if (full) for (let i = 0; i < 8; i++) { // iskre se dižu iz trake
+    const life = (G.t * 1.2 + i * .37) % 1, x = bx + ((i * 23 + Math.floor(G.t * 1.2 + i * .37) * 11) % (segs * 3)), y = ey - 1 - Math.round(life * 7);
+    prect(b, x, y, 1, 1, life < .4 ? PAL.w : i % 2 ? PAL.b : PAL.y);
+  }
+  if (full) waveText(b, hand.on ? 'DVE PESNICE!' : 'Q: SUPER!', bx + 5 + segs * 3 + jx, ey + jy, blink ? PAL.w : PAL.b, 1, i => Math.floor(G.t * 6 + i) % 4 === 0 ? -1 : 0);
   // gomila: samo koliko predmeta nosiš (od koliko može), crveno kad je puna
   icon(b, GEAR, pad, pad + 16);
   btext(b, pile.length + '/' + G.capN, bx, pad + 17, pile.length >= G.capN ? PAL.r : PAL.w);
