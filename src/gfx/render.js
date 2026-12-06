@@ -41,8 +41,7 @@ export function renderBoot() {
   b.setTransform(1, 0, 0, 1, 0, 0); b.imageSmoothingEnabled = false;
   drawBoot(b, bw, bh, app.bootT, LOAD);
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
-  ctx.drawImage(buf, 0, 0, bw * V.PX, bh * V.PX);
+  ctx.drawImage(buf, 0, 0, bw * V.PX, bh * V.PX); // bafer pokriva ceo ekran, crna podloga ispod nije potrebna
   drawCrt(ctx, V.PX);
 }
 
@@ -90,7 +89,8 @@ export function render() {
   if (playing) { sb.setTransform(1, 0, 0, 1, 0, 0); sb.clearRect(0, 0, sbuf.width, sbuf.height); sb.imageSmoothingEnabled = false; drawStats(sb); }
   if (playing) drawHud(hb, hw, hh);
   if (lbuf.width !== hw || lbuf.height !== hh) { lbuf.width = hw; lbuf.height = hh; } else lb.clearRect(0, 0, hw, hh);
-  if (playing) { lb.setTransform(1, 0, 0, 1, 0, 0); lb.imageSmoothingEnabled = false; drawLvlMarks(lb, S / (hs * V.PX)); }
+  let lvlN = 0; // LVL UP oznake: sloj se prenosi na ekran samo dok ih ima (inače je prazan prelaz preko celog ekrana)
+  if (playing) { lb.setTransform(1, 0, 0, 1, 0, 0); lb.imageSmoothingEnabled = false; lvlN = drawLvlMarks(lb, S / (hs * V.PX)); }
   drawHandPreview(hb, hw, hh);
   b.setTransform(1, 0, 0, 1, 0, 0); b.imageSmoothingEnabled = false;
   b.drawImage(hbuf, 0, 0, hw * hs, hh * hs);
@@ -98,9 +98,8 @@ export function render() {
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
-  ctx.drawImage(buf, 0, 0, bw * V.PX, bh * V.PX);
-  if (playing) { ctx.drawImage(sbuf, 0, 0, sbuf.width * S, sbuf.height * S); ctx.drawImage(lbuf, 0, 0, hw * hs * V.PX, hh * hs * V.PX); }
+  ctx.drawImage(buf, 0, 0, bw * V.PX, bh * V.PX); // bafer pokriva ceo ekran, crna podloga ispod nije potrebna
+  if (playing) { ctx.drawImage(sbuf, 0, 0, sbuf.width * S, sbuf.height * S); if (lvlN) ctx.drawImage(lbuf, 0, 0, hw * hs * V.PX, hh * hs * V.PX); }
   drawCrt(ctx, V.PX);
 }
 

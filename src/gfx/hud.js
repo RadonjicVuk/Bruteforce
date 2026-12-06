@@ -44,6 +44,7 @@ export function drawLvlMarks(b, f) {
     if (onBar && !(lu > 2.1 && Math.floor(lu * 8) % 2)) prect(b, X - 2, Y - 2, w + 3, 9, PAL.k);
     lvlUp(b, X, Y, lu, c, sh);
   }
+  return LVL.length; // render.js prenosi sloj na ekran samo kad ima oznaka
 }
 // Levo gore: statistike. Crtaju se u svoj mali bafer koji render.js uvećava jače od ostatka HUD-a (RETRO.statScale), celim brojem piksela.
 export function drawStats(b) {
