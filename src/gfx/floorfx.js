@@ -1,17 +1,15 @@
-// Živ pod arene (preko pločica, ispod otpada): LED ćelije koje reaguju na igru.
-//   - trag: ćelije ispod igrača zasvetle i polako se gase (boja kruži kroz dugu)
+// Živ pod arene (preko pločica, ispod otpada): LED ćelije koje reaguju na igru (igrač ne ostavlja trag).
 //   - ubistvo: talas kroz ćelije iz tačke gde je droid pao (jači i šareniji kako raste kombo)
 //   - supernova: ogroman šareni talas preko cele arene
 //   - kombo: ceo pod lagano "pulsira" u ritmu dok kombo traje
 //   - van arene: zvezdano nebo sa paralaksom umesto ravne boje
 // Brojevi su u FLOOR (config.js), boje u mapi (data/maps.js → fx). Sve se crta celim pikselima, bez zamućenja.
-import { app, G, P, corpses } from '../core/state.js';
+import { app, G, corpses } from '../core/state.js';
 import { FLOOR, WORLD, RETRO } from '../config.js';
 
-const lit = new Map();      // ključ ćelije → { t: vreme paljenja, c: boja }
 const waves = [];           // talasi: { x, y, t, c: [boje], sp, life, w }
 const seen = new WeakSet(); // leševi koji su već pokrenuli talas
-let lastNova = null, lastT = 0;
+let lastNova = null;
 
 const RAINBOW = ['#ff3cf0', '#ff2c2c', '#ff8a1c', '#ffe02c', '#3cf04a', '#2cf0ff', '#2c5cff'];
 const pal = m => m.fx || RAINBOW;
@@ -19,15 +17,9 @@ const pal = m => m.fx || RAINBOW;
 // Ćelije su poravnate sa pločicom poda (sletna platforma u sredini), korak FLOOR.cell piksela igre.
 const cellU = () => FLOOR.cell * RETRO.unitsPerPx; // u svetskim jedinicama
 
-function light(cx, cy, c, t) { lit.set(cx + ',' + cy, { t, c, x: cx, y: cy }); }
-
-// Prati igru (poziva se iz drawFloorFx, jednom po frejmu): novi leševi, supernova, korak igrača.
+// Prati igru (poziva se iz drawFloorFx, jednom po frejmu): novi leševi i supernova.
 function track(t, m) {
-  const C = pal(m), U = cellU();
-  if (app.mode === 'play') {
-    const cx = Math.floor(P.x / U), cy = Math.floor(P.y / U);
-    light(cx, cy, C[Math.floor(t * FLOOR.trailHue) % C.length], t);
-  }
+  const C = pal(m);
   for (const c of corpses) if (!seen.has(c)) {
     seen.add(c);
     const k = Math.min(1, ((G.combo || 1) - 1) / 8); // 0 = prvo ubistvo, 1 = kombo 9+
@@ -38,9 +30,6 @@ function track(t, m) {
     lastNova = G.nova;
     waves.push({ x: G.nova.x, y: G.nova.y, t, c: C, sp: FLOOR.waveSpeed * 2.2, life: FLOOR.novaLife, w: 4 });
   }
-  if (t - lastT > 1) lit.clear(); // posle pauze/menija ne pali stari trag odjednom
-  lastT = t;
-  for (const [k, v] of lit) if (t - v.t > FLOOR.trailLife) lit.delete(k);
   for (let i = waves.length - 1; i >= 0; i--) if (t - waves[i].t > waves[i].life) waves.splice(i, 1);
 }
 
@@ -101,8 +90,6 @@ export function drawFloorFx(b, V, m, t) {
     }
   }
 
-  // trag igrača
-  for (const v of lit.values()) cell(v.x, v.y, v.c, FLOOR.trailAlpha * (1 - (t - v.t) / FLOOR.trailLife));
 
   b.globalCompositeOperation = 'source-over'; b.globalAlpha = 1;
 }

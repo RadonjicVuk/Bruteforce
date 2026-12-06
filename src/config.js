@@ -184,9 +184,6 @@ export const HAND = {
 // Živ pod arene (gfx/floorfx.js): LED ćelije koje reaguju na igru.
 export const FLOOR = {
   cell: 16,          // veličina ćelije u pikselima igre (pločica poda je 320x256, panel 64)
-  trailLife: 1.4,    // koliko sekundi se gasi trag ispod igrača
-  trailAlpha: 0.5,
-  trailHue: 6,       // koliko puta u sekundi trag menja boju
   waveSpeed: 260,    // brzina talasa od ubistva (svetskih jedinica u sekundi)
   waveLife: 0.55,
   waveAlpha: 0.4,
