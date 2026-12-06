@@ -79,7 +79,7 @@
 .card.lift:hover, .card.lift.held { transform: translateY(-6px) !important }
 .card.lift:hover .ico, .card.lift.held .ico { animation: bob 0.85s steps(3) infinite }
 .card.lift:hover::before, .card.lift.held::before { animation: strip 0.68s steps(4) infinite;
-  background: repeating-linear-gradient(90deg, var(--tag) 0 12px, var(--w) 12px 16px) 0 0 / 64px 6px }
+  background: repeating-linear-gradient(90deg, var(--tag) 0 12px, var(--k) 12px 16px) 0 0 / 64px 6px }
 @keyframes strip { to { background-position: 64px 0 } }
 /* traka koja se puni dok držiš prste: pruge koje teku */
 .card.lift::after { background: repeating-linear-gradient(-45deg, var(--y) 0 6px, var(--o) 6px 12px) 0 0 / 17px 6px; animation: hazard 0.51s steps(3) infinite }
@@ -155,7 +155,7 @@ button.juicy:active { scale: 1.06 .9 }
 #cards .card.held { transform: none }
 #cards .card:hover .ico { animation: bob 0.85s steps(3) infinite }
 #cards .card:hover::before, #cards .card.held::before { animation: strip 0.68s steps(4) infinite;
-  background: repeating-linear-gradient(90deg, var(--tag) 0 12px, var(--w) 12px 16px) 0 0 / 64px 6px }
+  background: repeating-linear-gradient(90deg, var(--tag) 0 12px, var(--k) 12px 16px) 0 0 / 64px 6px }
 /* držanje kartice rukom: žuto-crne trake putuju oko okvira i obilaze ga u krug kako se drži (--fill 0..1) */
 #cards .card::after { inset: -6px; width: auto; height: auto; padding: 6px; z-index: 4; opacity: 0;
   background: conic-gradient(transparent calc(var(--fill, 0) * 360deg), var(--d) 0) 0 0 / 100% 100%,

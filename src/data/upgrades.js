@@ -76,7 +76,7 @@ export const UPGRADES = [
 
   { k: 'heal', n: 'Otpad leči', tag: 'ZDRAVLJE', glove: 'heart', scene: 'heal', max: 3,
     d: 'Svaki komad otpada koji magnet prikupi vraća zdravlje. Na 2. nivou i više maksimalnog zdravlja.',
-    lines: ['svaki komad +1 HP', '+30 maks. zdravlja', 'svaki komad +2 HP'],
+    lines: ['svaki komad +1 HP', '+30 maks zdravlja', 'svaki komad +2 HP'],
     hp: lv => (lv >= 2 ? 30 : 0),
     stats(s, lv) { s.grabHeal = lv >= 3 ? 2 : 1; },
     onPick(lv) { const add = this.hp(lv) - this.hp(lv - 1); if (add) { P.mhp += add; P.hp = Math.min(P.mhp, P.hp + add); ftext(P.x, P.y - 34, '+' + add + ' MAKS', '#3cf04a', 18); } } },
