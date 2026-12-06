@@ -94,11 +94,11 @@
 
 /* ---------- dugmad: diše, na hover se klati, na klik se zgnječi ---------- */
 /* (bez okvira koji pulsira oko dugmeta: Vuk ga ne želi) */
-button.juicy:hover { animation: wiggle .3s steps(3) infinite; transform: translateY(-2px) }
-@keyframes wiggle { 0%, 100% { rotate: 0deg } 33% { rotate: -2deg } 66% { rotate: 2deg } }
-button.juicy:active { animation: none; scale: 1.06 .9 }
-button.alt.juicy { animation: none }
-button.alt.juicy:hover { animation: wiggle .3s steps(3) infinite }
+/* hover: bez drmanja; odsjaj odmah prelazi preko dugmeta i ponavlja se brzo dok si na njemu */
+button.juicy:hover { transform: translateY(-2px) }
+button.juicy:active { scale: 1.06 .9 }
+.shine:hover > .gl { animation: glHover .7s steps(8) infinite; animation-delay: 0s }
+@keyframes glHover { 0% { left: -40% } 100% { left: 130% } }
 
 /* ---------- PAO SI: drmanje i glitch ---------- */
 .shake { animation: shake .5s steps(8) both }

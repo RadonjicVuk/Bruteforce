@@ -138,5 +138,5 @@ export function bindScreens({ onStart, onResume, onMenu }) {
   startAttract($('demo'), document.querySelectorAll('.legend li'));
   // juice: naslovi razbijeni na slova (skakuću u css/juice-ui.css), odsjaj preko glavnih dugmadi
   document.querySelectorAll('.split').forEach(splitLetters);
-  document.querySelectorAll('button.shine-on').forEach((el, i) => addShine(el, i * .5));
+  document.querySelectorAll('button.juicy').forEach((el, i) => addShine(el, i * .5));
 }
