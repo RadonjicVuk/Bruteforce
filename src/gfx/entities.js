@@ -3,7 +3,7 @@
 // Sve se okreće samo u koracima od 90°, pa pikseli ostaju celi.
 import { app, G, P } from '../core/state.js';
 import { PAL } from '../data/palette.js';
-import { JUICE } from '../config.js';
+import { JUICE, RETRO } from '../config.js';
 import { SPR, PSPR } from './sprites.js';
 import { prect } from './pixel.js';
 import { hasSheet, hasAnim, drawSheet } from './sheets.js';
@@ -35,7 +35,7 @@ export function drawEnemy(b, e, V) {
   else if (Math.hypot(e.vx,e.vy)>15) anim=t.run && Math.hypot(e.vx,e.vy)>100 && hasAnim(t.role,'run') ? 'run' : 'walk';
   // gnječenje pri pogotku (systems/combat.js postavlja e.sqT): širi se i spljošti, pa se vrati
   const q = e.sqT > 0 ? e.sqT / JUICE.squash : 0, sq = 1 + .28 * q;
-  const r=drawSheet(b,t.role,anim,time,cx+(q>.5?(Math.floor(G.t*60)%2?1:-1):0),cy,V.ss,e.facing,e.pt>0?'poison':e.fl>0?'white':t.look||'n',sq);
+  const r=drawSheet(b,t.role,anim,time,cx+(q>.5?(Math.floor(G.t*60)%2?1:-1):0),cy,V.ss*RETRO.charScale,e.facing,e.pt>0?'poison':e.fl>0?'white':t.look||'n',sq);
   const w=Math.min(r.w,Math.round(e.r*2*V.Z)), y0=r.top;
   if (t.bar && !t.boss && e.hp < e.mhp) {
     const bw = Math.max(6, w);
@@ -55,7 +55,7 @@ export function drawPlayer(b, V) {
     const anim = dead ? 'death' : hurt && hasAnim('player', 'hit') ? 'hit' : G.atk > 0 ? 'attack' : P.walk ? 'walk' : 'idle';
     const time = dead ? performance.now() / 1000 - (G.dieAt || 0) : anim === 'attack' ? Math.max(0,.47 - G.atk) : anim === 'hit' ? .5-G.hurtF : G.t;
     const sq = G.sqP > 0 ? 1 + G.sqP * 1.6 : 1; // trzaj pri ispaljivanju
-    drawSheet(b, 'player', anim, time, x, y, V.ss, Math.cos(P.face) < 0, hurt && anim !== 'hit' ? 'white' : 'n', sq);
+    drawSheet(b, 'player', anim, time, x, y, V.ss * RETRO.charScale, Math.cos(P.face) < 0, hurt && anim !== 'hit' ? 'white' : 'n', sq);
     return;
   }
   const fr = PSPR.frames[P.walk ? Math.floor(G.t * 6) % 2 : 0], img = G.hurtF > .25 ? fr.w : fr.c;
@@ -68,5 +68,5 @@ export function drawPlayer(b, V) {
 // Animacije smrti iz sheetova (neprijatelj je već uklonjen iz igre, ovo je samo slika).
 export function drawCorpse(b, c, V) {
   if (!hasAnim(c.role, 'death')) return;
-  drawSheet(b, c.role, 'death', c.t, c.x * V.Z + V.ox, c.y * V.Z + V.oy, V.ss, c.flip, c.look || 'n');
+  drawSheet(b, c.role, 'death', c.t, c.x * V.Z + V.ox, c.y * V.Z + V.oy, V.ss * RETRO.charScale, c.flip, c.look || 'n');
 }
