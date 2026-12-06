@@ -173,10 +173,10 @@ export const HAND = {
   // Prepoznavanje u Web Workeru (core/hand-worker.js): ne koči frejm igre, ali ruke kasne više (slika putuje do Workera
   // i nazad, a nova se šalje tek kad stari rezultat stigne). Vuk: sa Workerom pokreti kasne, zato je isključeno.
   worker: false,
-  // Gde radi model: 'CPU' (procesor) ili 'GPU' (grafička). GPU pri učitavanju par sekundi priprema šejdere i za to vreme
-  // zaustavi crtanje CELE stranice (i tablu u njenom Workeru i CSS animacije), jer je grafička zauzeta. CPU se učita za tren.
-  // U igri: debug panel (F2) pokazuje ms po slici kamere; ako je CPU sporiji od ~8 ms i fps padne, vrati na 'GPU'.
-  delegate: 'CPU',
+  // Gde radi model: 'GPU' (grafička) ili 'CPU' (procesor). GPU pri učitavanju par sekundi priprema šejdere i za to vreme
+  // zaustavi crtanje CELE stranice (i tablu u njenom Workeru i CSS animacije), jer je grafička zauzeta. CPU se učita za tren,
+  // ali je u igri mnogo sporiji (Vuk: cela igra uspori), pa ostaje GPU. Debug panel (F2) pokazuje ms po slici kamere.
+  delegate: 'GPU',
   fistMax: 1,
   openMin: 4,
   // Kretanje: pravac od otvorene šake ka pesnici, uvek punom brzinom (razmak ruku ne utiče).
