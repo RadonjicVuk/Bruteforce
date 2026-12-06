@@ -52,9 +52,9 @@ export const JUNK = {
   // Veličine ambijentalnog otpada: faktor i relativna učestalost.
   sizes: [{ pixels: 8, w: 25 }, { pixels: 12, w: 40 }, { pixels: 16, w: 25 }, { pixels: 21, w: 10 }],
   giantPixels: 44, // tačno jedan početni kontejner; Anakin je visok oko 26 px
-  ambientEvery: 0.5, // jedan novi objekat na 0.5–0.8 s (Vuk: malo više otpada)
-  ambientJitter: 0.3,
-  ambientMaxLoose: 40, // ne stvara nove ako je već ovoliko slobodnih u krugu localRadius
+  ambientEvery: 0.38, // jedan novi objekat na 0.38–0.61 s (Vuk: više otpada)
+  ambientJitter: 0.23,
+  ambientMaxLoose: 52, // ne stvara nove ako je već ovoliko slobodnih u krugu localRadius
   ambientMin: 160,
   ambientMax: 360,
   localRadius: 500,
