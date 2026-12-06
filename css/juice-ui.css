@@ -39,7 +39,6 @@
 .hazard { height: 10px; margin: -4px 0 14px; background: repeating-linear-gradient(-45deg, var(--y) 0 8px, var(--k) 8px 16px) 0 0 / 22.6px 10px;
   animation: hazard 1.02s steps(4) infinite }
 .hazard.under { margin: -6px 0 16px }
-.fitT { display: table; margin: 0 auto } /* traka ispod naslova široka tačno koliko reč (pauza) */
 @keyframes hazard { to { background-position: 22.6px 0 } }
 
 /* ---------- zakivci u uglovima ---------- */
