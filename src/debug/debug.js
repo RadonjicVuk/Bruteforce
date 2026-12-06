@@ -21,7 +21,7 @@ export const DEBUG_KEYS = [
   { code: 'KeyN', label: () => 'preskoči talas', run: skipWave },
   { code: 'KeyK', label: () => 'ubij sve', run() { for (const e of enemies.slice()) killE(e); } },
   { code: 'KeyU', label: () => 'odmah nadogradnja', run() { if (G.wState === 'fight') openPick(); } },
-  { code: 'KeyL', label: () => '+1 nivo svih nadogradnji', run() { for (const u of UPGRADES) G.lv[u.k] = Math.min(u.max, (G.lv[u.k] || 0) + 1); P.mhp = PLAYER.hp + PLAYER.hpPerWave * Math.max(0, G.wave - 1) + 30 * (G.lv.hp || 0); P.hp = P.mhp; } },
+  { code: 'KeyL', label: () => '+1 nivo svih nadogradnji', run() { for (const u of UPGRADES) G.lv[u.k] = Math.min(u.max, (G.lv[u.k] || 0) + 1); P.mhp = PLAYER.hp + PLAYER.hpPerWave * Math.max(0, G.wave - 1) + UPGRADES.reduce((s, u) => s + (u.hp ? u.hp(G.lv[u.k] || 0) : 0), 0); P.hp = P.mhp; computeStats(); } },
   { code: 'KeyB', label: () => 'pozovi bosa', run() { spawnAround('boss', 1); } },
   { code: 'KeyY', label: () => 'test svih 8 neprijatelja', run() { Object.keys(ENEMIES).forEach((k,i) => { const a=i/8*TAU; spawnEnemy(k,P.x+Math.cos(a)*145,P.y+Math.sin(a)*145); }); } },
   { code: 'KeyH', label: () => 'izleči', run() { P.hp = P.mhp; } },

@@ -6,7 +6,8 @@ import { rollChoices, applyUpgrade, level } from '../systems/upgrades.js';
 import { startWave } from '../systems/waves.js';
 import { TAGS } from '../data/upgrades.js';
 import { PAL } from '../data/palette.js';
-import { handImage, iconImage, FIST, PALM } from '../gfx/hands.js';
+import { handImage, gloveImage, FIST, PALM } from '../gfx/hands.js';
+import { startCardScenes, SCENE_W, SCENE_H } from '../gfx/cardscenes.js';
 import { startAttract } from './attract.js';
 import { splitLetters, countUp, addShine } from './juice-ui.js';
 import { MAPS } from '../data/maps.js';
@@ -32,6 +33,7 @@ export function openPick() {
   setPickProgress(null, 0, '');
   $('pick').classList.remove('hid');
   replay($('pick'));
+  startCardScenes($('cards'));
 }
 
 // Ponovo pusti ulazne animacije table (tabla se pali, slova padaju, kartice se dele, drmanje).
@@ -39,17 +41,22 @@ function replay(el) {
   el.querySelectorAll('.tv-on, .drop .ch, .shake, .stats.pop div, #cards .card').forEach(n => { n.style.animation = 'none'; void n.offsetWidth; n.style.animation = ''; });
 }
 
-// Kartica nadogradnje (bez uputstva sa šakom; to je na početnoj strani): ikonica, kategorija, ime,
-// nivoi, opis i šta tačno dobijaš (sada → posle). Boja kartice je boja kategorije (TAGS u data/upgrades.js).
+// Kartica nadogradnje se čita odozgo za manje od sekunde: rukavica (koju pozu jača) i ime (šta radi),
+// mini animacija sa sprajtovima iz igre (gfx/cardscenes.js), lampice nivoa i jedan red: šta dobijaš na sledećem nivou.
+// Nivo 3 je EVOLUCIJA: zlatna kartica sa pokretnim okvirom, jer donosi novo ponašanje. Boja = kategorija (TAGS).
 function card(u, i) {
-  const l = level(u.k), col = PAL[TAGS[u.tag]] || PAL.y;
+  const l = u.once ? 0 : level(u.k), nl = l + 1, ch = TAGS[u.tag] || 'y', col = PAL[ch] || PAL.y;
+  const evo = !u.once && nl >= 3 && u.max === 3;
   const pips = u.max < 20 ? '<div class="pips">' + Array.from({ length: u.max }, (_, j) => '<i class="' + (j < l ? 'on' : j === l ? 'nx' : '') + '"></i>').join('') + '</div>' : '';
-  const fx = !u.fx ? '' : l ? '<span class="fx">' + u.fx(l) + '<br>→ <b>' + u.fx(l + 1) + '</b></span>' : '<span class="fx"><b>' + u.fx(1) + '</b></span>';
-  const ico = u.icon ? '<img class="ico" alt="" src="' + iconImage(u.icon) + '" style="width:' + u.icon[0].length * 4 + 'px;height:' + u.icon.length * 4 + 'px">' : '';
-  return '<button class="card" data-i="' + i + '" style="--tag:' + col + '">'
-    + '<div class="head">' + ico + '<div><span class="tag">' + (u.tag || '') + '</span><span class="t">' + u.n + '</span></div></div>'
-    + '<div class="lvl">' + pips + '<span class="n">' + (l ? 'nivo ' + l + ' > ' + (l + 1) : 'NOVO') + '</span></div>'
-    + '<span class="d">' + u.d + '</span>' + fx + '</button>';
+  const g = gloveImage(u.glove || 'fist', ch), k = u.glove === 'heart' ? 5 : u.glove === 'two' ? 2 : 3;
+  const line = (u.lines && (u.lines[Math.min(nl, u.lines.length) - 1])) || u.d;
+  return '<button class="card' + (evo ? ' evo' : '') + '" data-i="' + i + '" style="--tag:' + col + '" aria-label="' + u.n + ': ' + line + '. ' + u.d + '">'
+    + (evo ? '<span class="ribbon">★ EVOLUCIJA ★</span><span class="evo-frame march fast"></span>' : '')
+    + '<div class="head"><img class="ico" alt="" src="' + g.src + '" style="width:' + g.w * k + 'px;height:' + g.h * k + 'px">'
+    + '<div><span class="tag">' + (u.tag || '') + '</span><span class="t">' + u.n + '</span></div></div>'
+    + (u.scene ? '<div class="scrn"><canvas width="' + SCENE_W + '" height="' + SCENE_H + '" data-scene="' + u.scene + '" data-lv="' + Math.min(nl, 3) + '"></canvas></div>' : '')
+    + '<div class="lvl">' + pips + '<span class="n">' + (u.once ? 'ODMAH' : l ? 'NIVO ' + l + ' > ' + nl : 'NOVO') + '</span></div>'
+    + '<span class="fx"><b>' + line + '</b></span></button>';
 }
 
 // --- prodavnica mapa (dugme "Mape" na početnoj strani) ---

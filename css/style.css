@@ -84,6 +84,16 @@ button:focus-visible { outline: none; filter: brightness(1.15) } /* fokus tastat
 .card .d { color: var(--s) }
 .fx { margin-top: auto; font: 20px/1.1 var(--txt); color: var(--S); background: #0c0c16; padding: 8px 10px; box-shadow: inset 4px 0 0 var(--tag) }
 .fx b { color: var(--tag); font-weight: normal }
+/* nove kartice: ime fontom sa našim slovima, mini scena sa sprajtovima (gfx/cardscenes.js), jedan red za sledeći nivo */
+.card .t { font: 15px/1.3 var(--head); letter-spacing: 1px; text-transform: uppercase }
+.card .pips i.on { background: var(--tag) }
+.card .scrn { background: var(--k); box-shadow: 0 0 0 2px var(--d) }
+.card .scrn canvas { display: block; width: 100%; height: auto; aspect-ratio: 128 / 80; image-rendering: pixelated; cursor: inherit }
+.card .fx { font-size: 22px }
+.card.evo, .card.evo:hover, .card.evo:focus-visible { box-shadow: 0 0 0 4px var(--y) }
+.card.evo .fx { background: var(--y); color: var(--k); box-shadow: none }
+.card.evo .fx b { color: var(--k) }
+.card .ribbon { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); font: 8px/1 var(--pix); background: var(--y); color: var(--k); padding: 5px 8px; white-space: nowrap; z-index: 4; box-shadow: 0 0 0 4px var(--k) }
 
 /* početna strana: animacija kako se igra (ui/demo.js) + legenda pokreta; red trenutne faze svetli */
 .box.menu { width: min(1000px, 100%) }

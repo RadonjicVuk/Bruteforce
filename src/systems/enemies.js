@@ -75,10 +75,12 @@ function hitPile(e, pv, knock, dt) {
     px += qx * ov; py += qy * ov;
     if (it.cd > 0) continue;
     it.cd = PILE.hitCooldown;
-    const mult = (.7 + .5 * pv / 275 + .25 * S.spin) * (PILE.idleDmg + (1 - PILE.idleDmg) * ram); // nabijanje i vrtnja jačaju udarac
-    hurtE(e, it.t.d * S.dmg * mult, qx, qy, 170 * (PILE.idleKnock + (1 - PILE.idleKnock) * ram));
+    const hit = Math.max(ram, S.grind); // grind (nadogradnja): i kad stojiš, gomila udara punom snagom
+    const mult = (.7 + .5 * pv / 275 + .25 * S.spin) * (PILE.idleDmg + (1 - PILE.idleDmg) * hit); // nabijanje i vrtnja jačaju udarac
+    hurtE(e, it.t.d * S.dmg * S.ram * mult, qx, qy, 170 * S.knock * (PILE.idleKnock + (1 - PILE.idleKnock) * ram));
     impact((e.x + it.x) / 2, (e.y + it.y) / 2, ram > .7); SFX.hit();
     it.hp -= e.t.bite * PILE.biteMult; if (!e.dead) playAction(e, e.flying ? 'fly_attack' : 'attack'); // animacija napada
+    if (S.thorns && !e.dead) hurtE(e, S.thorns * S.dmg, qx, qy, 0); // bodlje: ko grize gomilu, boli ga
     if (it.hp <= 0 && !knock.includes(it)) knock.push(it);
     if (e.dead) break;
   }

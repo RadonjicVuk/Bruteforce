@@ -154,6 +154,8 @@ button.juicy:active { scale: 1.06 .9 }
 #cards .card:hover::before, #cards .card.held::before { animation: strip 0.68s steps(4) infinite;
   background: repeating-linear-gradient(90deg, var(--tag) 0 12px, var(--w) 12px 16px) 0 0 / 64px 6px }
 #cards .card::after { background: repeating-linear-gradient(-45deg, var(--y) 0 6px, var(--o) 6px 12px) 0 0 / 17px 6px; animation: hazard 0.51s steps(3) infinite }
+/* EVOLUCIJA (nivo 3): pokretni žuto-crni okvir oko kartice */
+.card .evo-frame { position: absolute; inset: -4px; pointer-events: none; --mw: 4px; --ml: 8px; z-index: 3 }
 
 /* nova početna */
 .box.menu2 { width: min(1040px, 100%); padding: 26px clamp(18px, 3vw, 34px) 18px; text-align: center }
@@ -185,7 +187,7 @@ button.big { font-size: 22px; padding: 18px 42px 20px; min-height: 64px }
 #menu.scr, #maps.scr, #pick.scr, #pause.scr, #over.scr { overflow: auto }
 
 @media (prefers-reduced-motion: reduce) {
-  #cards .card, #cards .card .ico, #cards .card::before, #cards .card::after, .live, .press, .cam i, .ctl li .hs img { animation: none !important }
+  #cards .card, #cards .card .ico, #cards .card::before, #cards .card::after, .card .evo-frame::after, .live, .press, .cam i, .ctl li .hs img { animation: none !important }
   .march::after, .hazard, .rivet.on, .wave .ch, .drop .ch, .rainbow .ch, .tv-on, .deal, .bob, .shine > .gl, button.juicy, .shake, .glitch::before, .glitch::after,
   .stats.pop div, .keys2.press kbd, .swing, .scan::after, .segbar i, .card.lift::before, .card.lift::after, .card.lift .ico { animation: none !important }
 }

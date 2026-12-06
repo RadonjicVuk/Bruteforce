@@ -23,7 +23,7 @@ reset();seedJunk();assert.equal(junk.length,SEEDED);assert(junk.every(j=>!j.t.de
 assert(junk.every(j=>j.keep));{step(JUNK.farLife+1);assert.equal(junk.length,SEEDED,'početni otpad ne nestaje');}assert.equal(junk.filter(j=>j.giant).length,1);
 reset();for(let i=0;i<10;i++)attach(mkJunk(JT[0],0,0));assert.equal(pile.length,8);assert.equal(G.pileMass,16);const first=pile[0];step(5);assert.equal(pile.length,8);assert(junk.includes(first));for(let i=junk.length-1;i>=0;i--)if(junk[i].st!==1)junk.splice(i,1);fire();assert.equal(pile.length,0);assert(junk.every(j=>j.st===2));step(3);assert(junk.every(j=>j.st===0));
 reset();for(let i=0;i<4;i++)attach(mkJunk(JT[0],0,0));step(PILE.crumbleAt+PILE.crumbleJitter+.5);assert.equal(pile.length,0); // raspadanje gomile
-reset();for(let i=0;i<4;i++)attach(mkJunk(JT[4],0,0));assert.equal(pile.length,2);assert.equal(G.pileMass,24);assert(attach(mkJunk(JT[3],0,0)));assert.equal(G.pileMass,32);assert(!attach(mkJunk(JT[0],0,0)));detach(pile[0],0,0,0);assert.equal(G.pileMass,20);assert(attach(mkJunk(JT[4],0,0)));G.lv.mag=5;computeStats();updatePile(.01);assert.equal(G.capM,47);
+reset();for(let i=0;i<4;i++)attach(mkJunk(JT[4],0,0));assert.equal(pile.length,2);assert.equal(G.pileMass,24);assert(attach(mkJunk(JT[3],0,0)));assert.equal(G.pileMass,32);assert(!attach(mkJunk(JT[0],0,0)));detach(pile[0],0,0,0);assert.equal(G.pileMass,20);assert(attach(mkJunk(JT[4],0,0)));G.lv.mag=3;computeStats();updatePile(.01);assert.equal(G.capM,42);assert.equal(G.capN,10);
 reset();const expired=mkJunk(JT[0],0,0);expired.life=.1;const distant=mkJunk(JT[0],JUNK.farDistance+100,0);step(.2);assert(!junk.includes(expired));step(JUNK.farLife+.1);assert(!junk.includes(distant));
 reset();G.junkT=2;step(1.9);assert.equal(junk.length,0);step(.2);assert.equal(junk.length,1);assert(G.junkT>=JUNK.ambientEvery-.2 && G.junkT<=JUNK.ambientEvery+JUNK.ambientJitter);for(let i=0;i<JUNK.ambientMaxLoose;i++)mkJunk(JT[0],50,0);G.junkT=0;const before=junk.length;step(.02);assert.equal(junk.length,before);
 for(const [k,t] of Object.entries(ENEMIES)){reset();const e=spawnEnemy(k,80,0);killE(e);killE(e);const expected=t.boss?6:Math.min(3,t.drop);assert.equal(G.pendingScrap.length,expected);assert.equal(junk.length,0);const a=SHEETS[t.role].anims.death;step(a.frames/a.fps+.1);assert.equal(junk.length,expected,k);assert(junk.every(j=>DEBRIS[t.role].includes(j.t)));G.hold=true;step(2);assert(pile.length>0,k+' pull');const d=pile[0];fire();assert.equal(d.st,2,k+' fire');}
@@ -50,9 +50,9 @@ G.toSpawn=0;updateWaves(.01);assert.equal(G.capM,38);assert.equal(G.capN,9);
 updateWaves(.01);skipWave();assert.equal(G.capM,38);
 startWave();assert.equal(G.capM,38);assert.equal(G.capN,9);
 G.toSpawn=0;updateWaves(.01);assert.equal(G.capM,44);assert.equal(G.capN,10);
-G.lv.mag=2;refreshCapacity();assert.equal(G.capM,50);
-startWave();skipWave();assert.equal(G.capM,56);assert.equal(G.capN,11);
-for(let i=0;i<12;i++)attach(mkJunk(JT[0],0,0));assert.equal(pile.length,11);
+G.lv.mag=2;computeStats();refreshCapacity();assert.equal(G.capM,54);assert.equal(G.capN,12);
+startWave();skipWave();assert.equal(G.capM,60);assert.equal(G.capN,13);
+for(let i=0;i<14;i++)attach(mkJunk(JT[0],0,0));assert.equal(pile.length,13);
 resetState();assert.equal(G.capM,32);assert.equal(G.capN,8);assert.equal(G.clearedWaves,0);
 console.log('PASS: four sizes, scaled collision/mass/damage/HP/render, wave rewards, no duplicates, upgrade stacking and restart');
 
@@ -195,4 +195,26 @@ console.log('PASS: exactly one 44px giant, all other ambient props <=21px, all s
   reset(); G.god = true; seedJunk(); G.toSpawn = 0; G.bossQ = 1; G.hold = true;
   for (let i = 0; i < 2400; i++) { update(1 / 60); updateFx(1 / 60); assert(junk.every(j => Number.isFinite(j.x) && Number.isFinite(j.y))); assert(junk.every(j => j.st !== 3 || (j.owner && R.rivalPile(j.owner).includes(j)))); }
   console.log('PASS: rivalski magnet (otima ' + stolenIdle + ' bez pesnice / ' + stolenHold + ' sa pesnicom, vraćanje, oklop, bacanje, bez supernove, rasipanje posle smrti)');
+}
+
+// Nove kartice: 9 komada do nivoa 3, statistike po nivoima, bumerang, prikupljen otpad leči, eho i probijanje
+{
+  const { UPGRADES } = await import('../src/data/upgrades.js');
+  const { applyUpgrade } = await import('../src/systems/upgrades.js');
+  assert.equal(UPGRADES.length, 9);
+  for (const u of UPGRADES) { assert.equal(u.max, 3, u.k); assert.equal(u.lines.length, 3, u.k); assert(u.glove && u.scene, u.k); for (const l of u.lines) assert(l.split(' ').length <= 4, l); }
+  reset(); for (const u of UPGRADES) G.lv[u.k] = 3; computeStats();
+  assert(S.pullHit > 0 && S.grind && S.thorns && S.pierce && S.recallHit && S.boomP === 1 && S.homing && S.shotPierce && S.echo && S.grabHeal, 'nivo 3 uključuje novo ponašanje');
+  // zdravlje: +30 maks na 2. nivou
+  reset(); const m0 = P.mhp, hu = UPGRADES.find(u => u.k === 'heal'); applyUpgrade(hu); assert.equal(P.mhp, m0); applyUpgrade(hu); assert.equal(P.mhp, m0 + 30);
+  // prikupljen komad vraća zdravlje (nivo 2: +1 HP po komadu)
+  reset(); G.lv.heal = 2; computeStats(); P.mhp = 100; P.hp = 50; for (let i = 0; i < 4; i++) attach(mkJunk(JT[0], 0, 0));
+  assert.equal(P.hp, 54, 'komad +1 HP');
+  // bumerang: ispaljen komad 500 daleko se vraća (nivo 1 domet 600), bez bumeranga ostaje
+  for (const lv of [0, 1]) {
+    reset(); G.lv.recall = lv; computeStats(); G.hold = true; P.x = P.y = 0;
+    const it = mkJunk(JT[0], 500, 0); it.fired = 1; it.pt = 0;
+    step(.3); assert(lv ? it.vx < -50 : Math.abs(it.vx) < 1, 'bumerang nivo ' + lv + ' vx ' + it.vx);
+  }
+  console.log('PASS: 9 kartica × 3 nivoa (nivo 3 = novo ponašanje), +30 maks HP na 2. nivou, prikupljen otpad leči, bumerang vraća otpad');
 }

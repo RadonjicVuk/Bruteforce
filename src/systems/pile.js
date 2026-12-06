@@ -33,7 +33,8 @@ function decayPile(dt) {
 export function updatePile(dt) {
   const C = PLAYER.core;
   decayPile(dt);
-  G.spin += dt * PILE.spinSpeed * S.spin / (1 + G.pileMass / PILE.spinMassDiv);
+  const still = S.grind ? 1 - Math.min(1, Math.hypot(P.vx, P.vy) / PLAYER.speed) : 0; // stojiš: gomila melje
+  G.spin += dt * PILE.spinSpeed * S.spin * (1 + still) / (1 + G.pileMass / PILE.spinMassDiv);
   let cum = 0, R = C, m = 0;
   const kk = 1 - Math.exp(-dt * PILE.follow);
   for (const it of pile) {
@@ -53,8 +54,8 @@ export function updatePile(dt) {
 // Nagrada za talas se sabira sa izabranom nadogradnjom.
 export function refreshCapacity() {
   const cleared = G.clearedWaves || 0;
-  G.capN = PILE.max + PILE.slotsPerWave * cleared;
-  G.capM = PILE.capBase + PILE.capPerWave * cleared + PILE.capPerLevel * (G.lv.mag || 0);
+  G.capN = PILE.max + PILE.slotsPerWave * cleared + (S.capN || 0);
+  G.capM = PILE.capBase + PILE.capPerWave * cleared + (S.capM || 0);
 }
 
 export function canAttach(it) {
@@ -62,9 +63,10 @@ export function canAttach(it) {
 }
 export function attach(it) {
   if (!canAttach(it)) return false;
-  it.age = it.age || 0; it.crumble = it.crumble || PILE.crumbleAt + rnd(0, PILE.crumbleJitter); // starost se pamti i kad ga ispališ
-  it.st = 1; it.sa = G.slot++ * GA; it.hp = it.t.hp + S.armor; it.sc = 1.7; it.fired = 0; it.vx = it.vy = 0;
+  it.age = it.age || 0; it.crumble = it.crumble || PILE.crumbleAt + (S.crumble || 0) + rnd(0, PILE.crumbleJitter); // starost se pamti i kad ga ispališ
+  it.st = 1; it.sa = G.slot++ * GA; it.hp = it.t.hp + S.armor; it.sc = 1.7; it.fired = 0; it.back = 0; it.ph = null; it.vx = it.vy = 0;
   pile.push(it); G.pileMass += it.m;
+  if (S.grabHeal && P.hp > 0 && P.hp < P.mhp) P.hp = Math.min(P.mhp, P.hp + S.grabHeal); // nadogradnja: otpad leči
   if (pile.length > G.best) G.best = pile.length;
   SFX.clink(it.m);
   if (it.m >= 10) { sparks(it.x, it.y, 10, 260, '#2cf0ff'); ftext(it.x, it.y - it.r, it.t.n.toUpperCase() + '!', '#2cf0ff', 18); }
@@ -89,11 +91,11 @@ export function fire() {
   for (const it of pile) {
     const sp = rnd(FIRE.speedMin, FIRE.speedMax) * S.fire / (1 + it.m * .006), dev = rnd(-FIRE.spread, FIRE.spread);
     it.st = 2; it.vx = Math.cos(a + dev) * sp + P.vx; it.vy = Math.sin(a + dev) * sp + P.vy;
-    it.va = rnd(-22, 22); it.hits = new Set(); it.ex = 0; it.fired = 1; it.pt = 0;
+    it.va = rnd(-22, 22); it.hits = new Set(); it.ex = 0; it.fired = 1; it.pt = 0; it.ph = null;
   }
   pile.length = 0; G.pileMass = 0;
-  G.fireCd = FIRE.cooldown / S.fire; G.fired++; G.firstFire = true; G.atk = .47;
-  const recoil = Math.min(FIRE.recoilMax, FIRE.recoilBase + m * FIRE.recoilPerMass);
+  G.fireCd = FIRE.cooldown / S.fire * S.fireCd; G.fired++; G.firstFire = true; G.atk = .47;
+  const recoil = Math.min(FIRE.recoilMax, FIRE.recoilBase + m * FIRE.recoilPerMass) * S.recoil;
   P.vx -= ca * recoil; P.vy -= sa * recoil;
   hitstop(Math.min(.12, .03 + m / 3000)); SFX.fire(m);
   shake(JUICE.shake.fire + m * JUICE.shake.firePerMass); G.sqP = .18; // ekran se trese, junak se zgnječi od trzaja

@@ -29,7 +29,6 @@ export const PILE = {
   slowMassDiv: 220,  // koliko masa usporava kretanje
   minSlow: 0.36,
   capBase: 32,       // početna ukupna masa
-  capPerLevel: 3,    // po nivou jače telekineze
   hitCooldown: 0.22, // koliko često jedan komad može da udari
   shieldReach: 14,   // metak koji stigne do gomile zaustavi komad udaljen najviše r + ovoliko
   resist: 0.55,      // aura usporava neprijatelja na ovoliki deo brzine guranja nazad (< 1 = probije se)
@@ -116,6 +115,8 @@ export const BLASTER = {
   knock: 40,         // odbacivanje pogođenog neprijatelja
   spread: 0.05,      // nasumično rasipanje (radijani)
   confirm: 0.08,     // koliko sekundi poza pištolja mora da traje pre prvog metka (protiv treperenja)
+  homeRange: 320,    // navođenje (nadogradnja Pametni blaster): meta najdalje ovoliko od metka...
+  homeCone: 0.5,     // ... i ispred njega (kosinus ugla, 0.5 = do 60°)
 };
 
 // Energija za super moć (systems/super.js). Puni se ubistvima, troši se znakom V ili tasterom Q.
@@ -130,6 +131,8 @@ export const ENERGY = {
   inv: 1.5,          // sekunde neranjivosti posle
   confirm: 0.3,      // koliko dugo moraš držati dve pesnice da bi se aktivirala
   charge: 0.75,      // punjenje pre eksplozije (stvarno vreme): svet stoji, energija se sliva u igrača (crta gfx/juice.js → drawNova*)
+  echoDelay: 0.6,    // eho (nadogradnja Jača supernova, nivo 3): drugi talas posle eksplozije...
+  echoDmg: 0.5,      // ... sa ovolikim delom štete
   show: 1.6,         // koliko dugo traje prikaz eksplozije posle punjenja (zraci, talasi, natpis)
 };
 
