@@ -125,12 +125,13 @@ export function drawHud(b, bw, bh) {
     prect(b, bw - pad - w, y + 12, w, 1, PAL.d); prect(b, bw - pad - w, y + 12, w * f, 1, PAL.o);
   }
 
-  // bos
+  // bos: ime i traka zdravlja dole na sredini
   const boss = enemies.find(e => e.t.boss);
   if (boss) {
-    const w = Math.round(Math.min(160, bw * .5)), x = Math.round(bw / 2 - w / 2), y = pad + 22;
-    prect(b, x, y, w, 3, PAL.R); prect(b, x, y, w * Math.max(0, boss.hp / boss.mhp), 3, PAL.r);
-    if (!boss.t.rival) btext(b, boss.t.name || 'BOS', bw / 2, y + 6, PAL.o, 1, 'center'); // rivalski magnet: samo traka, bez natpisa
+    const w = Math.round(Math.min(160, bw * .5)), x = Math.round(bw / 2 - w / 2), y = bh - pad - 4;
+    prect(b, x - 1, y - 1, w + 2, 5, PAL.d); prect(b, x, y, w, 3, PAL.R); prect(b, x, y, w * Math.max(0, boss.hp / boss.mhp), 3, PAL.r);
+    prect(b, x, y, w * Math.max(0, boss.hp / boss.mhp), 1, '#ff8a7a'); // svetlija gornja ivica
+    btext(b, boss.t.name || 'BOS', bw / 2, y - 8, PAL.o, 1, 'center', PAL.d);
   }
 
   // veliki natpis, treperi pred kraj

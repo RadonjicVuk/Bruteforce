@@ -25,10 +25,10 @@ Content goes in `src/data/`, numbers go in `src/config.js`, logic goes in `src/s
 - Juice (screen shake, comic hit words, combo, slow-mo, floor decals, wave splash panels): numbers in `JUICE` (`config.js`), words in `data/hitwords.js`, state in `systems/fx.js`, drawing in `gfx/juice.js`.
 
 ## Boss: Rival Magnet (`systems/rival.js`, numbers in `RIVAL`, drawing in `gfx/rival.js`)
-- Enemies with `rival:1` (the Hailfire boss, drawn dark purple via `look:'dark'`) own a junk pile: junk `st 3`, `it.owner`, list `e.rp`.
+- Enemies with `rival:1` (the Hailfire boss, original gold colors; Vuk didn't want it purple) own a junk pile: junk `st 3`, `it.owner`, list `e.rp`.
 - Tug of war: it pulls loose junk like you do and steals pieces off your pile; each piece has `it.tug` (+1 his, -1 yours). Fist (`G.hold`) holds harder; pulling his pieces near you takes them back.
 - His pile is armor (`rivalShield`, called from `hurtE`) and a weapon (`rivalThrow`: thrown pieces have `it.foe`, hit you, not enemies).
-- No supernova of his own (Vuk's call): he only collects junk like you. The HUD shows only his HP bar, no name or pile text.
+- No supernova of his own (Vuk's call): he only collects junk like you. HUD: name HAILFIRE DROID + HP bar at the bottom center, no pile text.
 
 ## Known doc drift (trust code over docs)
 - `OBJECTS_README.md` lists old JUNK numbers (spawn every 2–3 s, 30 s life); `config.js` now has 0.7 s and 60 s, plus per-wave pile growth (`PILE.slotsPerWave`, `capPerWave`).

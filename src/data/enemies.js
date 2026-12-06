@@ -69,7 +69,7 @@ export const ENEMIES = {
     } },
   // Rivalski magnet (systems/rival.js): mračna verzija tebe sa svojom gomilom otpada. Prilazi dovoljno blizu da ti otima komade,
   // baca svoju gomilu na tebe (bez gomile puca kao nekad) i zove B1 pojačanje. Sakuplja otpad kao ti, bez supernove.
-  boss: { role:'hailfire_droid',name:'RIVALSKI MAGNET',r:62,hp:1100,s:46,d:35,bite:4,drop:30,bar:1,boss:1,rival:1,look:'dark',c:PAL.p,c2:PAL.d,
+  boss: { role:'hailfire_droid',name:'HAILFIRE DROID',r:62,hp:1100,s:46,d:35,bite:4,drop:30,bar:1,boss:1,rival:1,c:PAL.o,c2:PAL.p,
     behavior(e,dt,i) {
       e.cd-=dt;
       if(i.d<RIVAL.keepDist+G.pileR*.25){i.tx=0;i.ty=0; if(e.moving && e.at<=0) playAction(e,'stop'); e.moving=false;}
