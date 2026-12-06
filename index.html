@@ -24,7 +24,7 @@
   </div>
   <div class="go2">
     <button id="play" class="juicy shine-on big">▶ Igraj</button>
-    <button id="mapsBtn" class="alt juicy">Mape</button>
+    <button id="mapsBtn" class="alt juicy">Prodavnica</button>
     <span class="press">PRITISNI ENTER</span>
   </div>
   <ul class="ctl legend">
@@ -38,11 +38,18 @@
 
 <div id="maps" class="scr hid"><div class="box shop march slow tv-on">
   <i class="rivet tl on"></i><i class="rivet tr on"></i>
-  <h2 class="split wave">MAPE</h2>
+  <h2 class="split wave">PRODAVNICA</h2>
   <div class="hazard under"></div>
-  <p>Izaberi izgled arene. Izabrana mapa se odmah vidi iza menija.</p>
-  <div class="mapcards" id="mapcards"></div>
   <p id="mapsMsg" class="small"></p>
+  <!-- skroluje se samo sadržaj; okvir, naslov i dugme Nazad stoje (pokretni okvir .march bi inače klizio sa sadržajem) -->
+  <div class="shopin">
+    <h3 class="shoph">MAPE</h3>
+    <p>Izgled arene. Izabrana mapa se odmah vidi iza menija.</p>
+    <div class="mapcards" id="mapcards"></div>
+    <h3 class="shoph">SKINOVI</h3>
+    <p>Izgled junaka u igri.</p>
+    <div class="mapcards skins" id="skincards"></div>
+  </div>
   <p id="mapsNote" class="small"></p>
   <button id="mapsBack" class="juicy">Nazad</button>
 </div></div>
@@ -74,7 +81,7 @@
   <button id="resume" class="juicy shine-on">Nastavi</button><button id="toMenu" class="alt juicy">Početna strana</button>
 </div></div>
 
-<div id="over" class="scr hid"><div class="box march fast shake" style="--mc: var(--r)">
+<div id="over" class="scr hid"><div class="box march fast" style="--mc: var(--r)">
   <i class="rivet tl on"></i><i class="rivet tr on"></i><i class="rivet bl on"></i><i class="rivet br on"></i>
   <h2><span id="overT" class="glitch split drop" data-t="PAO SI" style="color:var(--r);font-size:1.4em">PAO SI</span></h2>
   <div class="stats pop" id="ostats"></div>

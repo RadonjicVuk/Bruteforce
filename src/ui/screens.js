@@ -11,8 +11,12 @@ import { startCardScenes, SCENE_W, SCENE_H } from '../gfx/cardscenes.js';
 import { startAttract } from './attract.js';
 import { splitLetters, countUp, addShine } from './juice-ui.js';
 import { MAPS } from '../data/maps.js';
-import { owns, selectedMap, buyMap, selectMap, syncMaps, shopProvider, handlePaymentReturn } from '../systems/maps.js';
+import { SKINS } from '../data/skins.js';
+import { owns, selectedMap, buyMap, selectMap } from '../systems/maps.js';
+import { ownsSkin, selectedSkin, buySkin, selectSkin } from '../systems/skins.js';
+import { syncShop, shopProvider, handlePaymentReturn } from '../systems/shop.js';
 import { mapPreview } from '../gfx/ground.js';
+import { drawSheet, hasSheet } from '../gfx/sheets.js';
 import { stopBootWorker } from './loader.js';
 import { openTip, closeTip, tipAfterWave } from './tip.js';
 
@@ -61,29 +65,55 @@ function card(u, i) {
     + '<span class="fx"><b>' + line + '</b></span></button>';
 }
 
-// --- prodavnica mapa (dugme "Mape" na početnoj strani) ---
+// --- prodavnica (dugme "Prodavnica" na početnoj strani): mape i skinovi, plaćanje preko Payten-a (systems/shop.js) ---
+
+// Odeljak prodavnice po vrsti artikla: gde se crta, spisak i šta se sa njim radi.
+const SHOP = {
+  map: { el: 'mapcards', list: MAPS, owns, sel: () => selectedMap().k, select: selectMap, buy: buyMap, col: m => m.border, w: 168, h: 84 },
+  skin: { el: 'skincards', list: SKINS, owns: ownsSkin, sel: () => selectedSkin().k, select: selectSkin, buy: buySkin, col: s => s.col, w: 96, h: 72 },
+};
 
 export const mapsOpen = () => !$('maps').classList.contains('hid');
-export function openMaps() { renderMaps(); $('menu').classList.add('hid'); $('maps').classList.remove('hid'); $('mapsBack').focus(); }
+export function openMaps() { renderMaps(); $('menu').classList.add('hid'); $('maps').classList.remove('hid'); $('mapsBack').focus(); animSkins(); }
 export function closeMaps() { $('maps').classList.add('hid'); $('menu').classList.remove('hid'); $('mapsBtn').focus(); }
 
-// Kartica po mapi: pregled poda, ime, opis i dugme (Kupi → Izaberi → Izabrana).
+// Kartica po artiklu: pregled, ime, opis i dugme (Kupi → Izaberi → Izabrano).
 function renderMaps() {
-  const sel = selectedMap().k;
-  $('mapcards').innerHTML = MAPS.map(m => {
-    const own = owns(m.k), on = m.k === sel;
-    const btn = on ? '<button class="pick on" disabled>✓ Izabrana</button>'
-      : own ? '<button class="pick alt" data-sel="' + m.k + '">Izaberi</button>'
-      : '<button class="pick buy juicy" data-buy="' + m.k + '">Kupi · ' + m.price + ' RSD</button>';
-    return '<div class="mapcard deal' + (on ? ' on march' : '') + '" style="--i:' + MAPS.indexOf(m) + ';--mc:' + m.border + ';--mw:4px;--ml:8px">'
-      + '<canvas width="168" height="84" data-prev="' + m.k + '"></canvas>'
-      + '<div class="mt"><span class="t">' + m.n + '</span>' + (own ? '' : '<span class="price swing">' + m.price + ' RSD</span>') + '</div>'
-      + '<span class="d">' + m.d + '</span>' + btn + '</div>';
-  }).join('');
+  for (const [kind, S] of Object.entries(SHOP)) {
+    const sel = S.sel();
+    $(S.el).innerHTML = S.list.map((m, i) => {
+      const own = S.owns(m.k), on = m.k === sel, a = ' data-kind="' + kind + '" data-k="' + m.k + '"';
+      const btn = on ? '<button class="pick on" disabled>✓ Izabrano</button>'
+        : own ? '<button class="pick alt" data-act="sel"' + a + '>Izaberi</button>'
+        : '<button class="pick buy juicy" data-act="buy"' + a + '>Kupi · ' + m.price + ' RSD</button>';
+      return '<div class="mapcard deal' + (on ? ' on march' : '') + '" style="--i:' + i + ';--mc:' + S.col(m) + ';--mw:4px;--ml:8px">'
+        + '<canvas width="' + S.w + '" height="' + S.h + '" data-prev="' + m.k + '"></canvas>'
+        + '<div class="mt"><span class="t">' + m.n + '</span>' + (own ? '' : '<span class="price swing">' + m.price + ' RSD</span>') + '</div>'
+        + '<span class="d">' + m.d + '</span>' + btn + '</div>';
+    }).join('');
+  }
   $('mapcards').querySelectorAll('canvas').forEach(c => mapPreview(MAPS.find(m => m.k === c.dataset.prev), c));
+  drawSkins(performance.now() / 1000);
   $('mapsNote').textContent = shopProvider() === 'payten'
     ? 'Plaćanje karticom preko Payten-a. Posle plaćanja vraćaš se ovde.'
     : 'Demo: server nema Payten podatke (.env), pa je kupovina besplatna.';
+}
+
+// Pregled skina: junak u tom skinu na podu izabrane mape, smenjuje mirovanje, hod i napad.
+const SKIN_ANIMS = ['idle', 'walk', 'attack'];
+function drawSkins(t) {
+  if (!hasSheet('player')) return;
+  const anim = SKIN_ANIMS[Math.floor(t / 2.4) % SKIN_ANIMS.length], m = selectedMap();
+  $('skincards').querySelectorAll('canvas').forEach(c => {
+    const sk = SKINS.find(s => s.k === c.dataset.prev), g = c.getContext('2d');
+    mapPreview(m, c);
+    drawSheet(g, sk.role, anim, anim === 'attack' ? t % .5 : t, c.width / 2, c.height * .56, 1.6, false, 'skin:' + sk.k);
+  });
+}
+function animSkins() {
+  if (!mapsOpen()) return;
+  drawSkins(performance.now() / 1000);
+  requestAnimationFrame(animSkins);
 }
 const mapsMsg = (text, ok) => { const e = $('mapsMsg'); e.textContent = text || ''; e.className = 'small ' + (ok ? 'ok' : 'err'); };
 
@@ -130,19 +160,20 @@ export function bindScreens({ onStart, onResume, onMenu }) {
   $('cards').addEventListener('click', e => { const b = e.target.closest('.card'); if (b) choose(+b.dataset.i); });
   $('mapsBtn').onclick = openMaps;
   $('mapsBack').onclick = closeMaps;
-  $('mapcards').addEventListener('click', e => {
-    const b = e.target.closest('button');
+  $('maps').addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]');
     if (!b) return;
-    if (b.dataset.buy) { // Payten: odlazak na stranicu za plaćanje; demo: odmah otključano
+    const S = SHOP[b.dataset.kind], k = b.dataset.k;
+    if (b.dataset.act === 'buy') { // Payten: odlazak na stranicu za plaćanje; demo: odmah otključano
       b.disabled = true; b.textContent = 'Otvaram plaćanje...'; mapsMsg('');
-      buyMap(b.dataset.buy).then(r => { if (r.redirect) return; if (r.error) mapsMsg(r.error); else SFX.up(); renderMaps(); });
+      S.buy(k).then(r => { if (r.redirect) return; if (r.error) mapsMsg(r.error); else SFX.up(); renderMaps(); });
       return;
     }
-    if (b.dataset.sel) selectMap(b.dataset.sel);
+    S.select(k);
     renderMaps();
   });
-  // kupljene mape sa servera; posle povratka sa Paytena otvori prodavnicu i javi ishod
-  syncMaps().then(handlePaymentReturn).then(r => { if (mapsOpen()) renderMaps(); if (r) { openMaps(); mapsMsg(r.text, r.ok); } });
+  // kupljeno sa servera (mape i skinovi); posle povratka sa Paytena otvori prodavnicu i javi ishod
+  syncShop().then(handlePaymentReturn).then(r => { if (mapsOpen()) renderMaps(); if (r) { openMaps(); mapsMsg(r.text, r.ok); } });
   // početna strana: male šake u legendi i animacija kako se igra rukama
   const img = { palm: PALM('y').toDataURL(), fist: FIST('b').toDataURL() };
   document.querySelectorAll('.legend img').forEach(el => { const h = el.dataset.h; el.src = img[h] || handImage(+h); });

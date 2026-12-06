@@ -1,6 +1,8 @@
 // Učitava sprite sheetove iz data/sheets.js i crta frejmove. Sheet koji ne postoji se tiho preskače.
 import { SHEETS, SHEET_DIR } from '../data/sheets.js';
-import { whiteOf, poisonOf, darkOf } from './pixel.js';
+import { whiteOf, poisonOf, darkOf, skinOf } from './pixel.js';
+import { SKINS } from '../data/skins.js';
+import { selectedSkin } from '../systems/skins.js';
 
 const READY = {}; // uloga → { cfg, n, white, poison }
 
@@ -36,11 +38,22 @@ export function animLength(role, a) {
   return an ? an.frames / an.fps : 0;
 }
 
-// t = vreme od početka animacije u sekundama. look: 'n' | 'white' | 'poison' | 'dark' (pravi se tek kad zatreba). flip: gleda levo.
+// Skin (data/skins.js): 'n' za ulogu sa skinom znači izabrani skin; 'skin:ključ' crta tačno taj (pregled u prodavnici).
+// Prefarbani sheet se pravi tek kad zatreba i pamti se.
+function skinLook(s, role, look) {
+  const sk = look === 'n' ? selectedSkin() : SKINS.find(x => 'skin:' + x.k === look);
+  if (!sk || sk.role !== role || !sk.paint) return 'n';
+  const key = 'skin:' + sk.k;
+  if (!s[key]) s[key] = skinOf(s.n, sk.paint);
+  return key;
+}
+
+// t = vreme od početka animacije u sekundama. look: 'n' | 'white' | 'poison' | 'dark' | 'skin:ključ' (pravi se tek kad zatreba). flip: gleda levo.
 // sq: gnječenje (1 = normalno, >1 = širi i niži, za pogotke); oslonac (anchor) ostaje na mestu.
 export function drawSheet(b, role, anim, t, x, y, k, flip, look = 'n', sq = 1) {
   const s = READY[role], cfg = s.cfg, an = cfg.anims[resolve(cfg, anim)];
   if (look === 'dark' && !s.dark) s.dark = darkOf(s.n);
+  if (look === 'n' || look.startsWith('skin:')) look = skinLook(s, role, look);
   let f = Math.max(0, Math.floor(t * an.fps));
   f = an.loop === false ? Math.min(an.frames - 1, f) : f % an.frames;
   const [fw, fh] = cfg.frame, sc = cfg.scale * k, w = Math.round(fw * sc), h = Math.round(fh * sc);

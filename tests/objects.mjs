@@ -96,17 +96,17 @@ console.log('PASS: exactly one 44px giant, all other ambient props <=21px, all s
   const { hurtE } = await import('../src/systems/combat.js');
   reset();
   for (let i = 0; i < 4; i++) { const e = spawnEnemy('battle', 80 + i * 40, 0); hurtE(e, 1e6, 1, 0, 0); }
-  assert(words.length > 0, 'strip reč posle ubistva'); assert(G.shake > 0, 'tresenje'); assert.equal(decals.length, 4, 'gar na podu');
+  assert(words.length > 0, 'strip reč posle ubistva'); assert.equal(decals.length, 4, 'gar na podu');
   assert.equal(G.combo, 4, 'kombo broji uzastopna ubistva');
   for (let i = 0; i < 300; i++) { const e = spawnEnemy('battle', 0, 0); e.hp = e.mhp = 1e9; hurtE(e, JUICE.bigHit, 1, 0, 0); G.wordT = 0; }
-  assert(words.length <= JUICE.wordMax, 'najviše wordMax reči'); assert(G.shake <= 1);
+  assert(words.length <= JUICE.wordMax, 'najviše wordMax reči');
   for (let i = 0; i < 200; i++) { const e = spawnEnemy('battle', 0, 0); killE(e); }
   assert(decals.length <= JUICE.decals, 'ograničen broj tragova');
   const { updateFxReal } = await import('../src/systems/fx.js');
   step(JUICE.decalLife + JUICE.comboWindow + 1);
   updateFxReal(1); // tresenje i blic teku u stvarnom vremenu (core/loop.js)
-  assert.equal(words.length, 0); assert.equal(decals.length, 0); assert.equal(G.combo, 0); assert.equal(G.shake, 0);
-  console.log('PASS: juice (strip reči, tresenje, gar, kombo, granice nizova)');
+  assert.equal(words.length, 0); assert.equal(decals.length, 0); assert.equal(G.combo, 0);
+  console.log('PASS: juice (strip reči, gar, kombo, granice nizova)');
 }
 
 // Kretanje rukama: razmak između ruku ne utiče na brzinu, samo pravac (od otvorene šake ka pesnici).
@@ -217,4 +217,24 @@ console.log('PASS: exactly one 44px giant, all other ambient props <=21px, all s
     step(.3); assert(lv ? it.vx < -50 : Math.abs(it.vx) < 1, 'bumerang nivo ' + lv + ' vx ' + it.vx);
   }
   console.log('PASS: 9 kartica × 3 nivoa (nivo 3 = novo ponašanje), +30 maks HP na 2. nivou, prikupljen otpad leči, bumerang vraća otpad');
+}
+
+// Muzika: sve pesme se čitaju, svaki glas i bubnjevi imaju tačno bars × 16 šesnaestina, pesma se bira po stanju igre
+{
+  const { TRACKS, DRUMS } = await import('../src/data/music.js');
+  const M = await import('../src/systems/music.js');
+  assert.equal(Math.round(M.noteFreq('A4')), 440); assert.equal(Math.round(M.noteFreq('Bb3')), 233); assert.equal(Math.round(M.noteFreq('C#5')), 554);
+  for (const k of Object.keys(TRACKS)) {
+    const t = M.parseTrack(k);
+    t.ev.forEach((ev, i) => assert.equal(ev.length, t.steps, k + ' glas ' + i));
+    assert(!t.dr.length || t.dr.length === t.steps, k + ' bubnjevi ' + t.dr.length);
+    for (const c of t.dr) assert(c === '.' || DRUMS[c], k + ' bubanj ' + c);
+  }
+  reset(); app.mode = 'menu'; assert.equal(M.pickTrack(), 'menu');
+  app.mode = 'play'; G.wState = 'fight'; assert.equal(M.pickTrack(), 'battle');
+  spawnEnemy('boss', 500, 0); assert.equal(M.pickTrack(), 'boss');
+  app.mode = 'pause'; assert.equal(M.pickTrack(), 'boss');
+  app.mode = 'pick'; assert.equal(M.pickTrack(), 'calm');
+  app.mode = 'over'; assert.equal(M.pickTrack(), 'over');
+  console.log('PASS: muzika (' + Object.keys(TRACKS).length + ' pesama, tačni taktovi, izbor pesme po stanju igre)');
 }

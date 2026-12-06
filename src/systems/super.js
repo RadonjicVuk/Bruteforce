@@ -5,7 +5,7 @@ import { G, P, S, pile, enemies } from '../core/state.js';
 import { ENERGY, WAVES } from '../config.js';
 import { rnd, TAU } from '../util/math.js';
 import { SFX } from '../data/sounds.js';
-import { part, ring, hitstop, banner, shake, flash, slowmo, decal } from './fx.js';
+import { part, ring, hitstop, banner, flash, slowmo, decal } from './fx.js';
 import { hurtE } from './combat.js';
 
 export const superReady = () => G.energy >= ENERGY.max;
@@ -17,7 +17,7 @@ export function gainEnergy(e) {
   G.energy = Math.min(ENERGY.max, G.energy + ENERGY.perKill * S.energy * (e.t.drop || 1) / (1 + ENERGY.perKillFade * Math.max(0, G.wave - 1)));
   if (!was && superReady()) { // spremna: prsten i plavi blic oko igrača, pa aura (gfx/juice.js → drawReadyAura) dok je ne iskoristiš
     banner('SUPERNOVA SPREMNA', 1.4, '#2cf0ff'); SFX.up();
-    ring(P.x, P.y, 140, '#2cf0ff', .45); ring(P.x, P.y, 90, '#ffffff', .3); flash(.05, '#2cf0ff'); shake(.2);
+    ring(P.x, P.y, 140, '#2cf0ff', .45); ring(P.x, P.y, 90, '#ffffff', .3); flash(.05, '#2cf0ff');
   }
 }
 
@@ -56,7 +56,7 @@ function blast() {
   ring(P.x, P.y, R, '#2cf0ff', .5); ring(P.x, P.y, R * .7, '#ffffff', .35); ring(P.x, P.y, R * .4, '#ffe02c', .25);
   for (let i = 0; i < 60; i++) { const a = rnd(0, TAU), v = rnd(200, 1100); part(P.x, P.y, Math.cos(a) * v, Math.sin(a) * v, rnd(.3, .7), Math.random() < .5 ? '#2cf0ff' : '#ffe02c', rnd(2, 4), 0); }
   hitstop(.12); SFX.slam(); SFX.fire(300);
-  shake(1); flash(.12, '#ffe02c'); slowmo(.35);
+  flash(.12, '#ffe02c'); slowmo(.35);
   for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; decal(P.x + Math.cos(a) * 26, P.y + Math.sin(a) * 26, 24); } // garež oko igrača
   decal(P.x, P.y, 30);
 }
@@ -69,7 +69,7 @@ function wave(k) {
     const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1;
     if (d < R + e.r) hurtE(e, dmg * (1 - .5 * d / R), dx / d, dy / d, ENERGY.knock * k);
   }
-  if (k < 1) { ring(P.x, P.y, R, '#ffe02c', .45); ring(P.x, P.y, R * .6, '#ff3cf0', .3); shake(.6); SFX.slam(); }
+  if (k < 1) { ring(P.x, P.y, R, '#ffe02c', .45); ring(P.x, P.y, R * .6, '#ff3cf0', .3); SFX.slam(); }
   return R;
 }
 

@@ -1,7 +1,7 @@
 // Crta svet u mali bafer (~320x180 piksela igre), pa ga uvećava CELIM brojem, bez zamućenja i polu-piksela.
 // Slojevi: tlo → polje magneta → otpad → neprijatelji → gomila i igrač → efekti → HUD → CRT.
 import { app, view, cam, G, P, S, junk, pile, enemies, bullets, shots, parts, texts, bolts, corpses } from '../core/state.js';
-import { RETRO, JUNK, JUICE } from '../config.js';
+import { RETRO, JUNK } from '../config.js';
 import { PAL } from '../data/palette.js';
 import { rnd } from '../util/math.js';
 import { canvas, prect, pring, pline } from './pixel.js';
@@ -52,11 +52,6 @@ export function render() {
   const { bw, bh, Z } = V;
   V.ox = (bw >> 1) - Math.round(cam.x * Z);
   V.oy = (bh >> 1) - Math.round(cam.y * Z);
-  // tresenje ekrana: ceo svet se pomeri za ceo broj piksela (trauma² * shakeMax)
-  if ((app.mode === 'play' || app.mode === 'over') && G.shake > 0) {
-    const a = JUICE.shakeMax * G.shake * G.shake;
-    V.ox += Math.round(rnd(-a, a)); V.oy += Math.round(rnd(-a, a));
-  }
   const vis = (x, y, r) => { const sx = x * Z + V.ox, sy = y * Z + V.oy, m = r * Z + 8; return sx > -m && sx < bw + m && sy > -m && sy < bh + m; };
   const playing = app.mode !== 'menu' && app.mode !== 'boot';
   if (app.mode === 'boot') return renderBoot(); // uvodna strip tabla, svet se još ne crta

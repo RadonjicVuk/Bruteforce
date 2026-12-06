@@ -112,10 +112,9 @@ export function drawSplash(b, bw, bh) {
     const ly = y0 + 3 + ((i * 37 + Math.floor(t * 40) * 11) % (ph - 6)), lx = ((i * 97 + t * 900) % (bw + 200)) - 100, ll = 20 + (i * 23) % 50;
     prect(b, X(ly) + lx + 40, ly, ll, 1, lines);
   }
-  const shakeX = t < inT + .1 && t > inT ? (Math.floor(t * 60) % 2 ? 2 : -2) : 0; // tabla "udari" kad stane
   // natpis (i podnaslov) vertikalno u sredini žute trake
   const ks = Math.max(1, k >> 1), th = k * 5 + (sp.sub ? 4 + ks * 5 : 0), ty = y0 + Math.round((ph - th) / 2);
-  bold(b, sp.title, bw / 2 + off + shakeX, ty, boss ? PAL.y : PAL.r, k, boss ? PAL.R : PAL.R);
+  bold(b, sp.title, bw / 2 + off, ty, boss ? PAL.y : PAL.r, k, boss ? PAL.R : PAL.R);
   if (sp.sub) bold(b, sp.sub, bw / 2 + off * 1.3, ty + k * 5 + 4, PAL.w, ks, null);
 }
 

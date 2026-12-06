@@ -44,11 +44,19 @@ export function drawEnemy(b, e, V) {
   }
 }
 
+// Nišan: beli luk oko gomile sa vrhom strelice u sredini, okrenut u pravcu ciljanja (P.face).
+// Luk je dug oko 15 piksela bez obzira na veličinu gomile; crna senka ispod da se vidi i na svetlom podu.
+function drawAim(b, x, y, R, a) {
+  const w = Math.min(.7, 7.5 / R), pts = [];
+  for (let s = -w; s <= w; s += 1 / R) pts.push([Math.cos(a + s) * R, Math.sin(a + s) * R]); // luk, korak od 1 piksela
+  const ux = Math.cos(a), uy = Math.sin(a), vx = -uy, vy = ux;
+  for (let d = 0; d <= 3; d++) for (let q = -(3 - d); q <= 3 - d; q++) pts.push([ux * (R + 1 + d) + vx * q, uy * (R + 1 + d) + vy * q]); // vrh strelice
+  for (const [c, o] of [[PAL.k, 1], [PAL.w, 0]]) for (const [px, py] of pts) prect(b, x + px, y + py + o, 1, 1, c);
+}
+
 export function drawPlayer(b, V) {
   const x = P.x * V.Z + V.ox, y = P.y * V.Z + V.oy;
-  // nišan: jedna tačka na ivici gomile
-  const R = (G.pileR + 12) * V.Z;
-  prect(b, x + Math.cos(P.face) * R, y + Math.sin(P.face) * R, 1, 1, Math.floor(G.t * 8) % 2 ? PAL.y : PAL.w);
+  drawAim(b, x, y, (G.pileR + 12) * V.Z, P.face);
   if (app.mode !== 'over' && P.inv > 0 && Math.floor(G.t * 20) % 2) return; // treperi dok je neranjiv
   if (hasSheet('player')) {
     const dead = app.mode === 'over', hurt = G.hurtF > 0;

@@ -8,10 +8,4 @@ export const HIT_WORDS = {
   boss: { words: ['KABOOM!'], c: 'y', bg: 'r', edge: 'y', k: 2, spikes: 10 },
 };
 
-// Pragovi kombo niza (uzastopna ubistva) na kojima ekran kratko zadrhti. n = broj ubistava u nizu.
-export const COMBO_WORDS = [
-  { n: 5, txt: 'NICE!' }, { n: 10, txt: 'AWESOME!' }, { n: 15, txt: 'MAGNETIC!' },
-  { n: 25, txt: 'UNSTOPPABLE!' }, { n: 40, txt: 'FORCE MASTER!' }, { n: 60, txt: 'LEGENDARY!' },
-];
-
 export const BOSS_TAGLINE = 'HAILFIRE DROID STIŽE';

@@ -11,6 +11,7 @@ import { render } from '../gfx/render.js';
 import { updateNova } from '../systems/super.js';
 import { updateDebugPanel } from '../debug/debug.js';
 import { tickBoot } from '../ui/loader.js';
+import { updateMusic } from '../systems/music.js';
 
 let last = performance.now(), fps = 60, fpsT = 0, fpsN = 0;
 
@@ -43,6 +44,7 @@ function frame(now) {
 
   updateHandPick(raw);
   updateTip(raw);
+  updateMusic(); // u svakom modu, po audio satu
   updateCamera(raw);
   render();
   updateDebugPanel(fps);

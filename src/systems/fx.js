@@ -1,10 +1,10 @@
 // Efekti: čestice, prstenovi, leteći tekst, zamrzavanje (hit-stop), natpisi,
-// i "juice": tresenje ekrana, blic, strip reči, kombo, usporenje, tragovi na podu, strip table.
+// i "juice": blic, strip reči, kombo, usporenje, tragovi na podu, strip table.
 // Ovde je samo stanje efekata; crta ih gfx/render.js i gfx/juice.js.
 import { G, parts, texts, bolts, corpses, words, decals, prune } from '../core/state.js';
 import { SHEETS } from '../data/sheets.js';
 import { JUICE } from '../config.js';
-import { HIT_WORDS, COMBO_WORDS } from '../data/hitwords.js'; // reči iskaču samo kad pogodiš neprijatelja (systems/combat.js)
+import { HIT_WORDS } from '../data/hitwords.js'; // reči iskaču samo kad pogodiš neprijatelja (systems/combat.js)
 import { rnd, TAU } from '../util/math.js';
 
 // k: 0 iskra (linija), 1 komadić, 2 prsten (s = poluprečnik), 3 dim/vatra, 4 oblačić dima (raste), 5 blesak (zvezdica)
@@ -25,9 +25,6 @@ export const banner = (txt, t, col) => { G.ban = { txt, t, ml: t, col: col || '#
 
 // --- juice ---
 
-// Tresenje: dodaje traumu (0..1). Pomeraj ekrana računa gfx/render.js.
-// cap: do koliko najviše ovaj udarac sme da digne traumu (sitni pogoci ne treba da tresu ekran bez prestanka).
-export const shake = (tr, cap = 1) => { const s = G.shake || 0; G.shake = Math.max(s, Math.min(cap, s + tr)); };
 // Blic celog ekrana na t sekundi (crta se proređeno, preko sveta).
 export const flash = (t, c) => { if (t >= (G.flash || 0)) { G.flash = t; G.flashC = c || '#ffffff'; } };
 
@@ -60,13 +57,11 @@ export function decal(x, y, r, c) {
   decals.push({ x, y, r, c: c || '#000000', v: Math.floor(Math.random() * 8), l: JUICE.decalLife, ml: JUICE.decalLife });
 }
 
-// Kombo: svako ubistvo produži niz; na pragovima iz COMBO_WORDS iskoči pohvala.
+// Kombo: svako ubistvo produži niz (brojka u HUD-u iskoči).
 export function comboKill(x, y) {
   G.combo = G.comboT > 0 ? G.combo + 1 : 1;
   G.comboT = JUICE.comboWindow;
   if (G.combo >= JUICE.comboMin) G.comboPop = .25;
-  const c = COMBO_WORDS.find(q => q.n === G.combo);
-  if (c) shake(.15);
 }
 
 // Strip tabla preko ekrana (početak talasa, bos). kind: 'wave' | 'boss'.
@@ -75,9 +70,8 @@ export function splash(title, sub, kind) {
   G.ban = null; // stari natpis (npr. nagrada za talas) bi se preklopio sa tablom
 }
 
-// Tresenje i blic teku u stvarnom vremenu (core/loop.js), da ih usporenje i hit-stop ne razvuku.
+// Blic teče u stvarnom vremenu (core/loop.js), da ga usporenje i hit-stop ne razvuku.
 export function updateFxReal(raw) {
-  G.shake = Math.max(0, (G.shake || 0) - JUICE.shakeDecay * raw);
   G.flash = Math.max(0, (G.flash || 0) - raw);
 }
 

@@ -3,7 +3,7 @@ import { G, P, enemies } from '../core/state.js';
 import { WAVES, PLAYER, JUICE } from '../config.js';
 import { ri, rnd, clamp } from '../util/math.js';
 import { SFX } from '../data/sounds.js';
-import { splash, shake, slowmo } from './fx.js';
+import { splash, slowmo } from './fx.js';
 import { BOSS_TAGLINE } from '../data/hitwords.js';
 import { spawnAround, pickEnemyType } from './enemies.js';
 import { openPick } from '../ui/screens.js';
@@ -40,7 +40,7 @@ export function startWave() {
 
 export function updateWaves(dt) {
   if (G.wState === 'fight') {
-    if (G.bossQ) { G.bossQ = 0; spawnAround('boss', 1); SFX.slam(); shake(JUICE.shake.bossIn); }
+    if (G.bossQ) { G.bossQ = 0; spawnAround('boss', 1); SFX.slam(); }
     if (G.toSpawn > 0) {
       G.spawnT -= dt;
       if (G.spawnT <= 0 && enemies.length < WAVES.maxAlive) {

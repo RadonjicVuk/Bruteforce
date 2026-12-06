@@ -18,5 +18,4 @@ export const SFX = {
   charge() { tone(110, .75, 'square', .05, 1400); tone(55, .75, 'triangle', .3, 440); nz(.7, .12, 6000, 'highpass'); }, // punjenje supernove (zvuk raste)
   slam() { nz(.6, .6, 1200, 'lowpass', 50); tone(90, .5, 'triangle', .5, 30); },
   over() { [523, 466, 392, 330, 262].forEach((f, i) => tone(f, .2, 'square', .08, 0, i * .2)); tone(131, .8, 'triangle', .3, 65, 1); },
-  beat(f) { tone(f, .12, 'triangle', .28); tone(f * 2, .05, 'square', .025); },
 };

@@ -212,20 +212,17 @@ export const RETRO = {
   scanline: 0.22,    // jačina CRT linija (V uključuje/isključuje)
 };
 
-// Bas ritam tokom talasa (frekvencije u Hz). Ubrzava sa brojem neprijatelja.
+// Muzika kroz celu igru (systems/music.js, pesme u data/music.js). M uključuje/isključuje sav zvuk.
 export const MUSIC = {
-  notes: [110, 165, 110, 98, 110, 165, 131, 123],
-  slow: 0.42,
-  fast: 0.16,
-  perEnemy: 0.004,
+  volume: 0.55,       // jačina muzike u odnosu na zvučne efekte
+  pauseVol: 0.35,     // u pauzi muzika svira ovoliko tiše
+  lookahead: 0.15,    // koliko sekundi unapred se zakazuju note
+  rushPerEnemy: 0.004, // pesma talasa ubrzava ovoliko po živom neprijatelju...
+  rushMax: 0.25,      // ... najviše ovoliko (+25%)
 };
 
-// Sočnost (juice): tresenje ekrana, strip reči, blic, kombo, usporenje, tragovi na podu, strip table.
-// Tresenje radi kao "trauma" 0..1: udarci je dodaju, ona opada, a pomeraj ekrana je trauma² * shakeMax.
+// Sočnost (juice): strip reči, blic, kombo, usporenje, tragovi na podu, strip table.
 export const JUICE = {
-  shakeMax: 7,        // najveće tresenje u pikselima igre (trauma 1)
-  shakeDecay: 1.8,    // koliko traume nestane u sekundi
-  shake: { hit: .05, bigHit: .2, kill: .1, bigKill: .4, boss: 1, hurt: .45, fire: .1, firePerMass: .0015, boom: .35, super: .85, bossIn: .6 },
   bigHit: 40,         // šteta od koje je pogodak "jak" (veća reč, jače tresenje, mali hit-stop)
   junkBlink: 12,      // koliko puta u sekundi ispaljen otpad bljesne belo
   wordGap: .06,       // najmanji razmak između dve strip reči (s)

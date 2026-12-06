@@ -5,7 +5,7 @@ import { PLAYER, WAVES, JUICE } from '../config.js';
 import { DEBRIS } from '../data/junk.js';
 import { rnd, TAU } from '../util/math.js';
 import { SFX } from '../data/sounds.js';
-import { part, sparks, ring, ftext, hitstop, banner, shake, flash, word, puff, decal, comboKill, slowmo } from './fx.js';
+import { part, sparks, ring, ftext, hitstop, banner, flash, word, puff, decal, comboKill, slowmo } from './fx.js';
 import { emit } from './upgrades.js';
 import { queueScrap } from './junk.js';
 import { gameOver } from '../core/game.js';
@@ -22,10 +22,9 @@ export function hurtE(e, dmg, nx, ny, kb) {
     const a = anims[e.hitAnim]; e.hitT = a.frames / a.fps; e.hitElapsed = 0;
   }
   e.kx += nx * kb / e.mass; e.ky += ny * kb / e.mass;
-  // juice: gnječenje sprajta, tresenje, strip reč (KLIK za sitno, TRAS za jako; ubistvo ima svoju reč)
+  // juice: gnječenje sprajta, strip reč (KLIK za sitno, TRAS za jako; ubistvo ima svoju reč)
   const big = dmg >= JUICE.bigHit;
   e.sqT = JUICE.squash;
-  shake(big ? JUICE.shake.bigHit : JUICE.shake.hit, big ? .6 : .25);
   if (big) hitstop(.035);
   if (e.hp > 0) word(e.x, e.y - e.r - 6, big ? 'big' : 'hit', big);
   emit('onHit', e, dmg);
@@ -41,8 +40,7 @@ export function killE(e) {
   for (let i = 0; i < 8 + e.r * .6; i++) { const a = rnd(0, TAU), v = rnd(60, big ? 420 : 260); part(e.x, e.y, Math.cos(a) * v, Math.sin(a) * v, rnd(.4, .9), Math.random() < .5 ? t.c : t.c2, rnd(2, big ? 7 : 4), 1); }
   sparks(e.x, e.y, 10, 320, '#ff8a1c'); ring(e.x, e.y, e.r * 2.4, t.c, .35);
   if (big) hitstop(t.boss ? .2 : .06);
-  // juice: tresenje, dim, gar na podu, strip reč, kombo; bos još i blic i usporenje
-  shake(t.boss ? JUICE.shake.boss : big ? JUICE.shake.bigKill : JUICE.shake.kill, t.boss || big ? 1 : .45);
+  // juice: dim, gar na podu, strip reč, kombo; bos još i blic i usporenje
   puff(e.x, e.y, big ? 9 : 4, e.r * .6);
   decal(e.x, e.y, e.r * (big ? 1.1 : .8), Math.random() < .5 ? '#000000' : t.c2);
   word(e.x, e.y - e.r - 4, t.boss ? 'boss' : 'kill', t.boss, null, .5);
@@ -70,7 +68,6 @@ export function hurtP(dmg, fx, fy) {
   const d = Math.hypot(P.x - fx, P.y - fy) || 1;
   P.vx += (P.x - fx) / d * PLAYER.hurtKnockback; P.vy += (P.y - fy) / d * PLAYER.hurtKnockback;
   ftext(P.x, P.y - 30, '-' + dmg, '#ff2c2c', 20);
-  shake(JUICE.shake.hurt);
   if (P.hp <= 0) gameOver();
 }
 
@@ -78,6 +75,6 @@ export function explode(x, y, R, dmg) {
   ring(x, y, R, '#ff8a1c', .3); ring(x, y, R * .6, '#ffffff', .2);
   for (let i = 0; i < 14; i++) { const a = rnd(0, TAU), v = rnd(80, R * 4); part(x, y, Math.cos(a) * v, Math.sin(a) * v, rnd(.25, .5), Math.random() < .5 ? '#ff8a1c' : '#ffe02c', rnd(3, 6), 3); }
   SFX.boom();
-  shake(JUICE.shake.boom); puff(x, y, 8, R * .5, '#30304a'); decal(x, y, R * .55, '#000000');
+  puff(x, y, 8, R * .5, '#30304a'); decal(x, y, R * .55, '#000000');
   for (const e of enemies) { const dx = e.x - x, dy = e.y - y, d = Math.hypot(dx, dy); if (d < R + e.r) hurtE(e, dmg, dx / (d || 1), dy / (d || 1), 260); }
 }

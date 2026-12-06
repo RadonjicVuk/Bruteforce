@@ -6,3 +6,5 @@ Thumbs.db
 .env
 .data/
 PayTenDoc/
+# Payten dokumentacija sa pristupnim podacima (PDF) i bilo koji drugi PDF
+*.pdf
