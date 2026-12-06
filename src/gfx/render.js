@@ -8,14 +8,14 @@ import { canvas, prect, pring, pline } from './pixel.js';
 import { btext } from './font.js';
 import { drawGround } from './ground.js';
 import { drawItem, drawEnemy, drawPlayer, drawCorpse } from './entities.js';
-import { drawHud, drawStats, drawHandPreview, drawHandGloves } from './hud.js';
+import { drawHud, drawStats, drawLvlMarks, drawHandPreview, drawHandGloves } from './hud.js';
 import { drawCrt } from './crt.js';
 import { drawWords, drawDecals, drawFlash, drawSplash, drawBoot, drawNovaUnder, drawNovaOver, drawReadyAura } from './juice.js';
 import { superReady } from '../systems/super.js';
 import { drawRivalWorld, drawRivalPile, foeTrail } from './rival.js';
 
 const buf = canvas(1, 1), b = buf.getContext('2d');
-const sbuf = canvas(200, 34), sb = sbuf.getContext('2d'); // statistike levo gore, uvećavaju se posebno (RETRO.statScale)
+const sbuf = canvas(200, 34), sb = sbuf.getContext('2d'), lbuf = canvas(1, 1), lb = lbuf.getContext('2d'); // lbuf: LVL UP oznake preko statistika // statistike levo gore, uvećavaju se posebno (RETRO.statScale)
 const hbuf = canvas(1, 1), hb = hbuf.getContext('2d'); // HUD u manjem baferu, pa uvećan (RETRO.hudScale)
 const V = { Z: 1, ox: 0, oy: 0, bw: 1, bh: 1, ss: 1, PX: 1 };
 const toB = (x, y) => [Math.round(x * V.Z + V.ox), Math.round(y * V.Z + V.oy)];
@@ -80,7 +80,11 @@ export function render() {
   const hs = RETRO.hudScale, hw = Math.ceil(bw / hs), hh = Math.ceil(bh / hs);
   if (hbuf.width !== hw || hbuf.height !== hh) { hbuf.width = hw; hbuf.height = hh; } else { hb.setTransform(1, 0, 0, 1, 0, 0); hb.clearRect(0, 0, hw, hh); }
   hb.imageSmoothingEnabled = false;
+  const S = Math.max(1, Math.round(hs * V.PX * RETRO.statScale)); // statistike: celobrojno uvećanje da pikseli ostanu oštri
+  if (playing) { sb.setTransform(1, 0, 0, 1, 0, 0); sb.clearRect(0, 0, sbuf.width, sbuf.height); sb.imageSmoothingEnabled = false; drawStats(sb); }
   if (playing) drawHud(hb, hw, hh);
+  if (lbuf.width !== hw || lbuf.height !== hh) { lbuf.width = hw; lbuf.height = hh; } else lb.clearRect(0, 0, hw, hh);
+  if (playing) { lb.setTransform(1, 0, 0, 1, 0, 0); lb.imageSmoothingEnabled = false; drawLvlMarks(lb, S / (hs * V.PX)); }
   drawHandPreview(hb, hw, hh);
   b.setTransform(1, 0, 0, 1, 0, 0); b.imageSmoothingEnabled = false;
   b.drawImage(hbuf, 0, 0, hw * hs, hh * hs);
@@ -90,11 +94,7 @@ export function render() {
   ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
   ctx.drawImage(buf, 0, 0, bw * V.PX, bh * V.PX);
-  if (playing) { // statistike: celobrojno uvećanje da pikseli ostanu oštri
-    sb.setTransform(1, 0, 0, 1, 0, 0); sb.clearRect(0, 0, sbuf.width, sbuf.height); sb.imageSmoothingEnabled = false; drawStats(sb);
-    const S = Math.max(1, Math.round(RETRO.hudScale * V.PX * RETRO.statScale));
-    ctx.drawImage(sbuf, 0, 0, sbuf.width * S, sbuf.height * S);
-  }
+  if (playing) { ctx.drawImage(sbuf, 0, 0, sbuf.width * S, sbuf.height * S); ctx.drawImage(lbuf, 0, 0, hw * hs * V.PX, hh * hs * V.PX); }
   drawCrt(ctx, V.PX);
 }
 

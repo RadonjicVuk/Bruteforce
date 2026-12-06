@@ -33,9 +33,22 @@ function lvlUp(b, x, y, lu, c = PAL.g, sh = PAL.G) {
 const EB = { n: 0, popI: -1, popT: -9, full: false, fullT: -9 }; // stanje trake energije za bljesak segmenata
 const clock = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
 
+// LVL UP oznake: drawStats ih samo zapamti (u koordinatama statistika), a crtaju se u običnom HUD-u, sitnije od statistika.
+const LVL = [];
+// f = koliko je HUD piksela jedan piksel statistika; oznaka je centrirana po visini reda.
+// Zdravlje i energija: oznaka sedi na desnom kraju trake; gomila: posle broja.
+export function drawLvlMarks(b, f) {
+  b.setTransform(1, 0, 0, 1, 0, 0);
+  const w = 7 + textWidth('LVL UP');
+  for (const [x, y, lu, c, sh, onBar] of LVL) { // onBar: preko kraja trake (desno poravnato, crna podloga), da ne udari u natpise na sredini
+    const X = onBar ? Math.round(x * f) - w - 1 : Math.round(x * f), Y = Math.round((y + 2.5) * f - 2.5);
+    if (onBar && !(lu > 2.1 && Math.floor(lu * 8) % 2)) prect(b, X - 2, Y - 2, w + 3, 9, PAL.k);
+    lvlUp(b, X, Y, lu, c, sh);
+  }
+}
 // Levo gore: statistike. Crtaju se u svoj mali bafer koji render.js uvećava jače od ostatka HUD-a (RETRO.statScale), celim brojem piksela.
 export function drawStats(b) {
-  b.setTransform(1, 0, 0, 1, 0, 0);
+  b.setTransform(1, 0, 0, 1, 0, 0); LVL.length = 0;
   // levo gore: srce + traka zdravlja, munja + traka energije, zupčanik + broj predmeta na gomili (bez brojki i natpisa)
   const segs = 16, bx = pad + 10, filled = Math.ceil(segs * Math.max(0, P.hp / P.mhp)), low = P.hp / P.mhp < .3 && Math.floor(G.t * 3.5) % 2;
   // posle talasa sve tri statistike (zdravlje, energija, gomila) dobiju LVL UP: ikonica bljesne, pored iskoči oznaka u boji reda
@@ -46,7 +59,7 @@ export function drawStats(b) {
   icon(b, broken ? HEART_BROKEN : HEART, pad - beat - (broken ? 1 : 0), pad - 1 - beat, lvlBlink ? { r: PAL.w } : null);
   for (let i = 0; i < segs; i++) { const on = i < filled; prect(b, bx + i * 3, pad, 2, 5, on ? (low ? PAL.R : PAL.r) : PAL.d); if (on) prect(b, bx + i * 3, pad, 2, 1, low ? PAL.r : '#ff8a7a'); }
   if (G.god) btext(b, 'GOD', bx + 4 + segs * 3, pad, PAL.b);
-  else if (lvl) lvlUp(b, bx + 5 + segs * 3, pad, lu, PAL.r, PAL.R);
+  else if (lvl) LVL.push([bx + segs * 3, pad, lu, PAL.r, PAL.R, true]);
   // energija za super moć: svaki novi segment bljesne belo; kad se napuni, traka blesne cela i zadrhti,
   // pa dok je puna: okvir oko trake pulsira, beli sjaj trči kroz nju, iskre se dižu iz nje, munja poskakuje
   const ef = Math.min(1, G.energy / ENERGY.max), full = ef >= 1, blink = full && Math.floor(G.t * 3) % 2;
@@ -84,13 +97,13 @@ export function drawStats(b) {
   }
   const superTxt = hand.on ? 'DVE PESNICE!' : 'Q: SUPER!';
   if (full) waveText(b, superTxt, bx + 5 + segs * 3 + jx, ey + jy, blink ? PAL.w : PAL.b, 1, i => Math.floor(G.t * 6 + i) % 4 === 0 ? -1 : 0);
-  if (lvl) lvlUp(b, bx + 5 + segs * 3 + (full ? textWidth(superTxt) + 5 : 0), ey, lu, PAL.y, PAL.o);
+  if (lvl) LVL.push([bx + segs * 3, ey, lu, PAL.y, PAL.o, true]);
   // gomila: samo koliko predmeta nosiš (od koliko može), crveno kad je puna
   // gomila posle talasa raste (+komad, +nosivost): zupčanik i broj bljesnu zeleno, pored LVL UP
   icon(b, GEAR, pad, pad + 16 - (lvlBlink ? 1 : 0), lvlBlink ? { s: PAL.g, S: PAL.G } : null);
   const ct = pile.length + '/' + G.capN;
   btext(b, ct, bx, pad + 17, lvlBlink ? PAL.g : pile.length >= G.capN ? PAL.r : PAL.w);
-  if (lvl) lvlUp(b, bx + textWidth(ct) + 5, pad + 17, lu);
+  if (lvl) LVL.push([bx + textWidth(ct) + 5, pad + 17, lu, PAL.g, PAL.G]);
 }
 
 export function drawHud(b, bw, bh) {
