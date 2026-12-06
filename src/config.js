@@ -199,7 +199,8 @@ export const RETRO = {
   rows: 270,         // koliko piksela igre ima kraća strana ekrana (veće = kamera dalje od karaktera)
   hudScale: 2,       // HUD se crta ovoliko puta krupnije od sveta, da ostane čitljiv
   unitsPerPx: 2,     // svetskih jedinica po pikselu igre kad je zoom 1
-  charScale: 1.35,   // igrač i neprijatelji se crtaju ovoliko krupnije (samo izgled, hitboksovi i balans isti)
+  charScale: 1.6,    // igrač i neprijatelji se crtaju ovoliko krupnije (samo izgled, hitboksovi i balans isti)
+  statScale: 1.4,    // statistike levo gore (zdravlje, energija, gomila) su ovoliko krupnije od ostatka HUD-a
   halfBelow: 0.75,   // ispod ovog zooma sprajtovi se crtaju u pola veličine
   scanline: 0.22,    // jačina CRT linija (V uključuje/isključuje)
 };

@@ -33,10 +33,9 @@ function lvlUp(b, x, y, lu, c = PAL.g, sh = PAL.G) {
 const EB = { n: 0, popI: -1, popT: -9, full: false, fullT: -9 }; // stanje trake energije za bljesak segmenata
 const clock = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
 
-export function drawHud(b, bw, bh) {
+// Levo gore: statistike. Crtaju se u svoj mali bafer koji render.js uvećava jače od ostatka HUD-a (RETRO.statScale), celim brojem piksela.
+export function drawStats(b) {
   b.setTransform(1, 0, 0, 1, 0, 0);
-  const narrow = bw < 260;
-
   // levo gore: srce + traka zdravlja, munja + traka energije, zupčanik + broj predmeta na gomili (bez brojki i natpisa)
   const segs = 16, bx = pad + 10, filled = Math.ceil(segs * Math.max(0, P.hp / P.mhp)), low = P.hp / P.mhp < .3 && Math.floor(G.t * 3.5) % 2;
   // posle talasa sve tri statistike (zdravlje, energija, gomila) dobiju LVL UP: ikonica bljesne, pored iskoči oznaka u boji reda
@@ -92,6 +91,12 @@ export function drawHud(b, bw, bh) {
   const ct = pile.length + '/' + G.capN;
   btext(b, ct, bx, pad + 17, lvlBlink ? PAL.g : pile.length >= G.capN ? PAL.r : PAL.w);
   if (lvl) lvlUp(b, bx + textWidth(ct) + 5, pad + 17, lu);
+}
+
+export function drawHud(b, bw, bh) {
+  b.setTransform(1, 0, 0, 1, 0, 0);
+  const narrow = bw < 260;
+
 
   // sredina: talas
   { const k = narrow ? 1 : 2, txt = 'TALAS ' + G.wave; // slova povremeno poskoče u talasu
