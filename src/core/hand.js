@@ -5,10 +5,10 @@ import { hand } from './state.js';
 import { HAND } from '../config.js';
 import { oneEuro } from '../util/filter.js';
 
-// Prepoznavanje radi u Web Workeru (core/hand-worker.js): glavna nit samo pošalje sliku kamere i pročita poslednji rezultat.
-// Ranije je detectForVideo radio usred frejma igre i blokirao ga 10-25 ms na svaku sliku kamere (30 u sekundi),
-// pa je svaki takav frejm trajao dva osvežavanja ekrana i igra je išla tačno 30 fps.
-// Ako Worker ne može da se pokrene, prepoznavanje radi na glavnoj niti kao ranije (sporije, ali radi).
+// Prepoznavanje radi na glavnoj niti (najmanje kašnjenje), a uz HAND.worker u Web Workeru (core/hand-worker.js).
+// Na glavnoj niti detectForVideo blokira frejm igre (hand.detMs u debug panelu) na svaku sliku kamere (30 u sekundi);
+// ako to plus crtanje pređe 16 ms, takav frejm traje dva osvežavanja ekrana. Worker to rešava, ali ruke kasnije stižu,
+// pa je isključen; fps su vratile ostale popravke (DPR 1, manje crtanja preko celog ekrana).
 let det = null;  // { w: Worker } ili { lm: HandLandmarker } (rezerva na glavnoj niti)
 let stream = null, busy = false;
 let latest = null, used = null; // poslednji rezultat { landmarks, ts } i onaj koji je readHand već obradio
@@ -98,8 +98,10 @@ export async function startHand() {
     hand.video = v;
     if (!det) {
       const canWorker = typeof Worker !== 'undefined' && 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
-      try { if (!canWorker) throw new Error('nema Worker / requestVideoFrameCallback'); det = await startWorker(v); }
-      catch (err) { console.warn('ruke: Worker ne radi, prepoznavanje na glavnoj niti:', err); det = await startMain(v); }
+      if (HAND.worker && canWorker) {
+        try { det = await startWorker(v); }
+        catch (err) { console.warn('ruke: Worker ne radi, prepoznavanje na glavnoj niti:', err); det = await startMain(v); }
+      } else det = await startMain(v); // podrazumevano: na glavnoj niti, najmanje kašnjenje ruku (HAND.worker u config.js)
     }
     hand.on = true; hand.status = ''; hand.load = 'ok';
     pump(v);
@@ -140,7 +142,7 @@ export function readHand() {
   if (!hand.on || !det || !hand.video || hand.video.readyState < 2) return;
   if (det.lm) { // rezerva na glavnoj niti: model se pokreće samo kad stigne nova slika kamere
     const v = hand.video, vt = v.currentTime;
-    if (vt !== lastVt) { lastVt = vt; const ts = performance.now(); if (ts > lastTs) { lastTs = ts; latest = { landmarks: det.lm.detectForVideo(v, ts).landmarks, ts }; } }
+    if (vt !== lastVt) { lastVt = vt; const ts = performance.now(); if (ts > lastTs) { lastTs = ts; latest = { landmarks: det.lm.detectForVideo(v, ts).landmarks, ts }; hand.detMs = performance.now() - ts; } }
   }
   if (!latest || latest === used) return; // nema novog rezultata od prošlog frejma
   used = latest;

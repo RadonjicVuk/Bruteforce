@@ -170,6 +170,9 @@ export const HAND = {
   pickGrace: 0.3,    // kraće treperenje od ovoga (u sekundama) ne poništava brojanje izbora
   // Ruke: pesnica = najviše fistMax ispruženih prstiju, otvoren dlan = bar openMin.
   camera: [640, 480], // rezolucija kamere (obe ruke moraju da stanu u kadar)
+  // Prepoznavanje u Web Workeru (core/hand-worker.js): ne koči frejm igre, ali ruke kasne više (slika putuje do Workera
+  // i nazad, a nova se šalje tek kad stari rezultat stigne). Vuk: sa Workerom pokreti kasne, zato je isključeno.
+  worker: false,
   fistMax: 1,
   openMin: 4,
   // Kretanje: pravac od otvorene šake ka pesnici, uvek punom brzinom (razmak ruku ne utiče).
