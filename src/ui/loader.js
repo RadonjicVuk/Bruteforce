@@ -58,3 +58,15 @@ export function tickBoot(raw) {
   else app.bootT += raw;
   if (app.bootT >= JUICE.boot) endBoot();
 }
+
+// Dok se model za ruke priprema na grafičkoj, stranica je par sekundi zauzeta i platno se ne crta.
+// Zato tad pokažemo HTML traku čije animacije vrti kompozitor (css/juice-ui.css → #warm): ekran ne izgleda zaglavljeno.
+let warmEl = null;
+export function freezeCover(on) {
+  if (typeof document === 'undefined') return;
+  if (on && !warmEl) {
+    warmEl = document.createElement('div'); warmEl.id = 'warm';
+    warmEl.innerHTML = '<b>ZAGREVAM KAMERU</b><div class="strip"><i></i></div>';
+    document.body.appendChild(warmEl);
+  } else if (!on && warmEl) { warmEl.remove(); warmEl = null; }
+}
