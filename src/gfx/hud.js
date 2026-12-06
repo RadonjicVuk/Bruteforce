@@ -35,7 +35,7 @@ const clock = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
 // LVL UP oznake: drawStats ih samo zapamti (u koordinatama statistika), a crtaju se u običnom HUD-u, sitnije od statistika.
 const LVL = [];
 // f = koliko je HUD piksela jedan piksel statistika; oznaka je centrirana po visini reda.
-// Zdravlje i energija: oznaka sedi na desnom kraju trake; gomila: posle broja.
+// Zdravlje i energija: oznaka sedi na desnom kraju trake.
 export function drawLvlMarks(b, f) {
   b.setTransform(1, 0, 0, 1, 0, 0);
   const w = 7 + textWidth('LVL UP');
@@ -48,9 +48,9 @@ export function drawLvlMarks(b, f) {
 // Levo gore: statistike. Crtaju se u svoj mali bafer koji render.js uvećava jače od ostatka HUD-a (RETRO.statScale), celim brojem piksela.
 export function drawStats(b) {
   b.setTransform(1, 0, 0, 1, 0, 0); LVL.length = 0;
-  // levo gore: srce + traka zdravlja, munja + traka energije, broj predmeta na gomili (bez brojki i natpisa)
+  // levo gore: srce + traka zdravlja, munja + traka energije (bez brojki i natpisa)
   const segs = 16, bx = pad + 10, filled = Math.ceil(segs * Math.max(0, P.hp / P.mhp)), low = P.hp / P.mhp < .3 && Math.floor(G.t * 3.5) % 2;
-  // posle talasa sve tri statistike (zdravlje, energija, gomila) dobiju LVL UP: ikonica bljesne, pored iskoči oznaka u boji reda
+  // posle talasa zdravlje i energija dobiju LVL UP: ikonica bljesne, pored iskoči oznaka u boji reda
   const lu = G.t - G.lvlUpAt, lvl = lu >= 0 && lu < 2.6, lvlBlink = lvl && Math.floor(lu * 4) % 2;
   // srce kuca (2 koraka), brže kad je zdravlje nisko; segmenti imaju svetliju gornju ivicu
   const beat = Math.floor(G.t * (P.hp / P.mhp < .3 ? 6 : 2.4)) % 2;
@@ -99,11 +99,6 @@ export function drawStats(b) {
   const superTxt = hand.on ? 'DVE PESNICE!' : 'Q: SUPER!';
   if (full) waveText(b, superTxt, bx + 5 + segs * 3 + jx, ey + jy, blink ? PAL.w : PAL.b, 1, i => Math.floor(G.t * 6 + i) % 4 === 0 ? -1 : 0);
   if (lvl) LVL.push([bx + segs * 3, ey, lu, PAL.y, PAL.o, true]);
-  // gomila: samo koliko predmeta nosiš (od koliko može), crveno kad je puna
-  // gomila posle talasa raste (+komad, +nosivost): broj bljesne zeleno, pored LVL UP
-  const ct = pile.length + '/' + G.capN;
-  btext(b, ct, pad, pad + 17, lvlBlink ? PAL.g : pile.length >= G.capN ? PAL.r : PAL.w);
-  if (lvl) LVL.push([pad + textWidth(ct) + 5, pad + 17, lu, PAL.g, PAL.G]);
 }
 
 export function drawHud(b, bw, bh) {
