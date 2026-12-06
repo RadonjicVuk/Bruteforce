@@ -6,9 +6,13 @@
 //   outside: boja van arene   border: boja isprekidane ivice arene
 //   deco: ukrasi i animacije poda iz gfx/mapdeco.js (motiv firme)
 //   fx: boje živog poda (gfx/floorfx.js: trag, talasi, zvezde); bez njega duga
+//   plain: stari, običan pod (bez zvezda, živog poda i neonske ivice); to je glavna, besplatna mapa
 // Kupovina: systems/maps.js (igra) + tools/shop.mjs (server, Payten).
 export const MAPS = [
-  { k: 'hangar', n: 'Neon hangar', d: 'Hangar svemirske stanice u neonu: pod svetli pod nogama i talasa se na svako ubistvo.', price: 0,
+  { k: 'hangar', n: 'Hangar', d: 'Originalni hangar svemirske stanice.', price: 0,
+    ramp: null, outside: '#121d29', border: '#ffe02c', plain: true },
+
+  { k: 'neon', n: 'Neon hangar', d: 'Hangar svemirske stanice u neonu: pod svetli pod nogama i talasa se na svako ubistvo.', price: 120,
     ramp: ['#060414', '#110c2e', '#1d1648', '#2e2a70', '#6f6cc4'], stripe: ['#ff3cf0', '#16102e'],
     deco: 'neon', outside: '#03020a', border: '#ff3cf0' },
 

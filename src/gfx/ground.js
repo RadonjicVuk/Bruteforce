@@ -71,7 +71,8 @@ export function mapPreview(m, cv) {
 export function drawGround(b, V) {
   const { Z, ox, oy, bw, bh } = V, H = WORLD.half, m = selectedMap(), tile = tiles[m.k] || floor;
   const deco = tiles[m.k] && DECO[m.deco], t = performance.now() / 1000; // animacije teku i iza menija
-  drawSpace(b, V, m, t); // van arene: zvezde sa paralaksom
+  if (m.plain) { b.fillStyle = m.outside; b.fillRect(0, 0, bw, bh); } // stara mapa: obična pozadina
+  else drawSpace(b, V, m, t); // van arene: zvezde sa paralaksom
   const x0 = Math.round(-H * Z + ox), y0 = Math.round(-H * Z + oy), x1 = Math.round(H * Z + ox), y1 = Math.round(H * Z + oy);
   const cx0 = Math.max(0, x0), cy0 = Math.max(0, y0), cx1 = Math.min(bw, x1), cy1 = Math.min(bh, y1);
   if (cx1 > cx0 && cy1 > cy0) {
@@ -92,9 +93,15 @@ export function drawGround(b, V) {
           if (deco) { b.setTransform(w / tile.width, 0, 0, h / tile.height, x, y); deco.anim(b, t, m); b.setTransform(1, 0, 0, 1, 0, 0); }
         }
       }
-      drawFloorFx(b, V, m, t); // živ pod: trag, talasi od ubistava, kombo
+      if (!m.plain) drawFloorFx(b, V, m, t); // živ pod: trag, talasi od ubistava, kombo
       b.restore();
     }
+  }
+  if (m.plain) { // stara mapa: obična isprekidana ivica arene (bez promene sudara)
+    b.fillStyle = m.border;
+    for (let x = x0 - 8; x <= x1; x += 8) if (x >= Math.max(-4, x0 - 4) && x <= Math.min(bw, x1)) { b.fillRect(x, y0 - 1, 4, 1); b.fillRect(x1 - (x - x0) - 3, y1, 4, 1); }
+    for (let y = y0 - 8; y <= y1; y += 8) if (y >= Math.max(-4, y0 - 4) && y <= Math.min(bh, y1)) { b.fillRect(x1, y, 1, 4); b.fillRect(x0 - 1, y1 - (y - y0) - 3, 1, 4); }
+    return;
   }
   // Ivica arene (bez promene sudara): neonski zid od 2 piksela i lampice koje jure ukrug u bojama mape.
   const C = m.fx || ['#ff3cf0', '#2cf0ff', '#ffe02c', '#3cf04a'];
