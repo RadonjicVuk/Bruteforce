@@ -115,4 +115,43 @@ const payten = {
   },
 };
 
-export const DECO = { otp, payten };
+// --- Neon hangar: osnovna mapa, arkadni neon (magenta, cijan, žuta) ---
+const OCT = [[128, 52], [193, 52], [238, 97], [238, 160], [193, 205], [128, 205], [83, 160], [83, 97], [128, 52]]; // osmougao sletne platforme
+const VENTS = [[24, 35], [264, 35], [24, 201], [264, 201]];        // rešetke u uglovima (gornji levi ugao, 32x20)
+const NEON = ['#ff3cf0', '#2cf0ff', '#ffe02c', '#3cf04a'];
+const neon = {
+  bake(g) {
+    g.globalAlpha = .55;
+    for (let i = 1; i < OCT.length; i++) pline(g, OCT[i - 1][0], OCT[i - 1][1], OCT[i][0], OCT[i][1], '#5a2a9a'); // osmougao u ljubičastom
+    g.globalAlpha = 1;
+  },
+  anim(b, t) {
+    // dva svetla jure po osmouglu platforme (cijan i magenta), sa repom
+    for (let j = 0; j < 2; j++) for (let k = 0; k < 10; k++) {
+      const [x, y] = along(OCT, ((t * .22 + j * .5 - k * .006) % 1 + 1) % 1);
+      b.globalAlpha = 1 - k / 10; px(b, x - 1, y - 1, k ? NEON[j] : '#ffffff', 2);
+    }
+    // krstić u sredini kuca
+    const p = .5 + .5 * Math.sin(t * 4);
+    b.globalAlpha = .35 + .5 * p; b.fillStyle = '#ff3cf0';
+    b.fillRect(158, 122, 5, 1); b.fillRect(160, 120, 1, 5);
+    arc(b, 160, 122, 10 + Math.round(p * 3), '#2cf0ff', 0, TAU, 1);
+    // rešetke u uglovima svetle odozdo, svaka svojom bojom, kao da ispod radi motor
+    VENTS.forEach(([x, y], i) => {
+      const f = .25 + .25 * Math.sin(t * 3 + i * 1.7) + (Math.sin(t * 17 + i) > .93 ? .4 : 0);
+      b.globalAlpha = f; b.fillStyle = NEON[i];
+      for (let r = 3; r < 18; r += 3) b.fillRect(x + 2, y + r, 28, 1);
+    });
+    // lampice na bočnim zidovima pale se redom (talas odozgo nadole)
+    for (let i = 0; i < 8; i++) {
+      const on = (Math.floor(t * 8) - i) % 8 === 0 || (Math.floor(t * 8) - i) % 8 === 1;
+      b.globalAlpha = on ? 1 : .3; b.fillStyle = on ? NEON[(i + Math.floor(t)) % 4] : '#2cf0ff';
+      b.fillRect(4, 9 + i * 32, 4, 2); b.fillRect(311, 9 + i * 32, 4, 2);
+    }
+    b.globalAlpha = 1;
+    sweep(b, t, '#ffffff', 16, 120, .5);
+    sweep(b, t + 1.7, '#2cf0ff', 6, 120, .6);
+  },
+};
+
+export const DECO = { otp, payten, neon };

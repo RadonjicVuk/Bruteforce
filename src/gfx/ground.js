@@ -7,6 +7,7 @@ import { MAPS } from '../data/maps.js';
 import { canvas } from './pixel.js';
 import { btext } from './font.js';
 import { DECO } from './mapdeco.js';
+import { drawSpace, drawFloorFx } from './floorfx.js';
 
 let floor = null;
 const tiles = {}; // ključ mape → pod (canvas) u bojama mape
@@ -70,7 +71,7 @@ export function mapPreview(m, cv) {
 export function drawGround(b, V) {
   const { Z, ox, oy, bw, bh } = V, H = WORLD.half, m = selectedMap(), tile = tiles[m.k] || floor;
   const deco = tiles[m.k] && DECO[m.deco], t = performance.now() / 1000; // animacije teku i iza menija
-  b.fillStyle = m.outside; b.fillRect(0, 0, bw, bh);
+  drawSpace(b, V, m, t); // van arene: zvezde sa paralaksom
   const x0 = Math.round(-H * Z + ox), y0 = Math.round(-H * Z + oy), x1 = Math.round(H * Z + ox), y1 = Math.round(H * Z + oy);
   const cx0 = Math.max(0, x0), cy0 = Math.max(0, y0), cx1 = Math.min(bw, x1), cy1 = Math.min(bh, y1);
   if (cx1 > cx0 && cy1 > cy0) {
@@ -91,13 +92,18 @@ export function drawGround(b, V) {
           if (deco) { b.setTransform(w / tile.width, 0, 0, h / tile.height, x, y); deco.anim(b, t, m); b.setTransform(1, 0, 0, 1, 0, 0); }
         }
       }
+      drawFloorFx(b, V, m, t); // živ pod: trag, talasi od ubistava, kombo
       b.restore();
     }
   }
-  // Existing visible arena boundary, without changing collisions.
-  // Na mapama firmi ivica "maršira" (crtice se pomeraju).
-  b.fillStyle = m.border;
-  const sh = m.deco ? Math.floor(t * 10) % 8 : 0;
-  for (let x = x0 + sh - 8; x <= x1; x += 8) if (x >= Math.max(-4, x0 - 4) && x <= Math.min(bw, x1)) { b.fillRect(x, y0 - 1, 4, 1); b.fillRect(x1 - (x - x0) - 3, y1, 4, 1); }
-  for (let y = y0 + sh - 8; y <= y1; y += 8) if (y >= Math.max(-4, y0 - 4) && y <= Math.min(bh, y1)) { b.fillRect(x1, y, 1, 4); b.fillRect(x0 - 1, y1 - (y - y0) - 3, 1, 4); }
+  // Ivica arene (bez promene sudara): neonski zid od 2 piksela i lampice koje jure ukrug u bojama mape.
+  const C = m.fx || ['#ff3cf0', '#2cf0ff', '#ffe02c', '#3cf04a'];
+  b.globalAlpha = .35 + .15 * Math.sin(t * 3); b.fillStyle = m.border;
+  b.fillRect(x0 - 3, y0 - 3, x1 - x0 + 6, 2); b.fillRect(x0 - 3, y1 + 1, x1 - x0 + 6, 2);
+  b.fillRect(x0 - 3, y0 - 1, 2, y1 - y0 + 2); b.fillRect(x1 + 1, y0 - 1, 2, y1 - y0 + 2);
+  b.globalAlpha = 1;
+  const sh = Math.floor(t * 12) % 8, ci = Math.floor(t * 2);
+  const lamp = (x, y, i) => { if (x < -2 || y < -2 || x > bw || y > bh) return; b.fillStyle = C[(i + ci) % C.length]; b.fillRect(x, y, 2, 2); };
+  for (let x = x0 + sh - 8, i = 0; x <= x1; x += 8, i++) { lamp(x, y0 - 3, i >> 2); lamp(x1 - (x - x0), y1 + 1, i >> 2); }
+  for (let y = y0 + sh - 8, i = 0; y <= y1; y += 8, i++) { lamp(x1 + 1, y, i >> 2); lamp(x0 - 3, y1 - (y - y0), i >> 2); }
 }

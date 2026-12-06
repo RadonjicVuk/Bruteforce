@@ -192,6 +192,20 @@ export const HAND = {
 };
 
 // Arkadni izgled: igra se crta u malom baferu (~320x180) i uvećava celim brojem.
+// Živ pod arene (gfx/floorfx.js): LED ćelije koje reaguju na igru.
+export const FLOOR = {
+  cell: 16,          // veličina ćelije u pikselima igre (pločica poda je 320x256, panel 64)
+  trailLife: 1.4,    // koliko sekundi se gasi trag ispod igrača
+  trailAlpha: 0.5,
+  trailHue: 6,       // koliko puta u sekundi trag menja boju
+  waveSpeed: 260,    // brzina talasa od ubistva (svetskih jedinica u sekundi)
+  waveLife: 0.55,
+  waveAlpha: 0.4,
+  maxWaves: 6,       // najviše talasa istovremeno
+  novaLife: 1.6,     // talas supernove
+  comboMax: 0.06,    // najjača providnost "disko" poda pri velikom kombou
+};
+
 export const RETRO = {
   rows: 270,         // koliko piksela igre ima kraća strana ekrana (veće = kamera dalje od karaktera)
   hudScale: 2,       // HUD se crta ovoliko puta krupnije od sveta, da ostane čitljiv
