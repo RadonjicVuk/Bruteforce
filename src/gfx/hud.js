@@ -69,8 +69,10 @@ export function drawStats(b) {
   EB.n = nSeg; EB.full = full;
   const since = G.t - EB.fullT, burst = full && since < .35, ey = pad + 8;
   const jx = burst ? (Math.floor(G.t * 40) % 3) - 1 : 0, jy = burst ? (Math.floor(G.t * 33) % 3) - 1 : 0;
-  const hop = full ? (Math.floor(G.t * 3) % 2 ? -1 : 0) : 0;
-  icon(b, BOLT, pad + 1 + jx, pad + 7 + jy + hop, blink || burst ? { y: PAL.w } : lvlBlink ? { y: PAL.w } : null);
+  // munja stalno ima malu animaciju kao srce: trzne gore u ritmu (pola takta posle srca) i povremeno kratko blesne kao varnica
+  const zap = Math.floor(G.t * 2.4 + .5) % 2, spark = G.t % 1.7 < .07;
+  const hop = full ? (Math.floor(G.t * 3) % 2 ? -1 : 0) : -zap;
+  icon(b, BOLT, pad + 1 + jx + (full ? 0 : -zap), pad + 7 + jy + hop, blink || burst || spark ? { y: PAL.w } : lvlBlink ? { y: PAL.w } : null);
   if (full) { // okvir od crtica koje stalno putuju oko trake (kao okviri tabli u css/juice-ui.css)
     const x0 = bx - 2 + jx, y0 = ey - 2 + jy, w = segs * 3 + 3, h = 9, per = 2 * (w + h - 2), off = Math.floor(G.t * 12);
     for (let q = 0; q < per; q++) {
