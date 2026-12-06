@@ -72,8 +72,16 @@ export function drawHud(b, bw, bh) {
   }
   if (full) waveText(b, hand.on ? 'DVE PESNICE!' : 'Q: SUPER!', bx + 5 + segs * 3 + jx, ey + jy, blink ? PAL.w : PAL.b, 1, i => Math.floor(G.t * 6 + i) % 4 === 0 ? -1 : 0);
   // gomila: samo koliko predmeta nosiš (od koliko može), crveno kad je puna
-  icon(b, GEAR, pad, pad + 16);
-  btext(b, pile.length + '/' + G.capN, bx, pad + 17, pile.length >= G.capN ? PAL.r : PAL.w);
+  // posle talasa gomila raste (+komad, +nosivost): zupčanik se zavrti, broj bljesne zeleno, a pored iskoči LVL UP sa strelicom
+  const lu = G.t - G.lvlUpAt, lvl = lu >= 0 && lu < 2.6;
+  icon(b, GEAR, pad, pad + 16 - (lvl && Math.floor(lu * 4) % 2 ? 1 : 0), lvl && Math.floor(lu * 4) % 2 ? { s: PAL.g, S: PAL.G } : null);
+  const ct = pile.length + '/' + G.capN;
+  btext(b, ct, bx, pad + 17, lvl && Math.floor(lu * 4) % 2 ? PAL.g : pile.length >= G.capN ? PAL.r : PAL.w);
+  if (lvl && !(lu > 2.1 && Math.floor(lu * 8) % 2)) {
+    const x = bx + textWidth(ct) + 5, y = pad + 17 - (lu < .12 ? 3 : Math.floor(lu * 3) % 2), up = ['..g..', '.ggg.', 'ggggg', '.ggg.', '.ggg.'];
+    up.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] !== '.') prect(b, x + i, y + j, 1, 1, PAL.g); });
+    btext(b, 'LVL UP', x + 7, y, lu < .12 ? PAL.w : PAL.g, 1, 'left', PAL.G);
+  }
 
   // sredina: talas
   { const k = narrow ? 1 : 2, txt = 'TALAS ' + G.wave; // slova povremeno poskoče u talasu
