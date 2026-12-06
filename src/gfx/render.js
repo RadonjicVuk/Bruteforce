@@ -122,14 +122,15 @@ function drawLooseJunk(vis) {
   }
 }
 
-// Metci igračevog blastera: cijan crtica sa belim vrhom.
+// Metci igračevog blastera: debeo "chunky" plazma metak: tamnoplavi omotač koji se sužava ka repu, cijan jezgro, glava 4x4 koja treperi belo.
 function drawShots() {
   b.setTransform(1, 0, 0, 1, 0, 0);
+  const f = Math.floor(G.t * 20) % 2;
   for (const s of shots) {
     const [x, y] = toB(s.x, s.y), d = Math.hypot(s.vx, s.vy) || 1, dx = s.vx / d, dy = s.vy / d;
-    pline(b, x - dx * 9, y - dy * 9, x, y, PAL.B);
-    pline(b, x - dx * 7 + 1, y - dy * 7, x + 1, y, PAL.b); pline(b, x - dx * 7, y - dy * 7 + 1, x, y + 1, PAL.b);
-    prect(b, x, y, 2, 2, PAL.w);
+    for (let k = 14; k >= 0; k--) { const w = k > 10 ? 2 : k > 5 ? 3 : 4; prect(b, Math.round(x - dx * k - w / 2), Math.round(y - dy * k - w / 2), w, w, PAL.B); } // omotač
+    for (let k = 10; k >= 0; k--) { const w = k > 6 ? 1 : 2; prect(b, Math.round(x - dx * k - w / 2), Math.round(y - dy * k - w / 2), w, w, PAL.b); } // jezgro
+    prect(b, x - 2, y - 2, 5, 5, PAL.b); prect(b, x - 1, y - 1, 3, 3, f ? PAL.w : '#a8faff'); // glava
   }
 }
 

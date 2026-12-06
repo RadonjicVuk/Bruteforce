@@ -34,7 +34,7 @@ function ground() {
 const ring = (x, y, r, c, n = 28) => { for (let a = 0; a < n; a++) { const q = a / n * 6.283; R(x + Math.cos(q) * r, y + Math.sin(q) * r * .8, 2, 2, c); } };
 const sparks = (x, y, t, c) => { for (let i = 0; i < 6; i++) { const q = i * 1.05 + t * 3, d = 4 + (t * 40 % 8); R(x + Math.cos(q) * d, y + Math.sin(q) * d, 1, 1, c); } };
 const scorch = (x, y, r) => { for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) if (xx * xx + yy * yy * 2 <= r * r && (xx + yy) & 1) R(x + xx, y + yy, 1, 1, '#0008'); }; // garež na podu
-const shot = (x, y) => { R(x - 9, y, 9, 1, '#2c5cff'); R(x - 7, y + 1, 7, 1, C.p); R(x, y, 2, 2, C.w); }; // kao metak u igri
+const shot = (x, y) => { R(x - 13, y - 1, 6, 2, '#2c5cff'); R(x - 8, y - 2, 8, 4, '#2c5cff'); R(x - 9, y - 1, 9, 2, C.p); R(x - 2, y - 2, 5, 5, C.p); R(x - 1, y - 1, 3, 3, C.w); }; // debeo kao metak u igri
 const plus = (x, y, c) => { R(x - 2, y, 5, 1, c); R(x, y - 2, 1, 5, c); };
 // komad otpada (pravi sprajt iz assets/objects), okrenut u koracima od 90° kao u igri
 function junk(x, y, i, a = 0, k = .42) {
