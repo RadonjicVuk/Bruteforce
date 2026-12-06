@@ -135,6 +135,7 @@ const neon = {
     const p = .5 + .5 * Math.sin(t * 4);
     b.globalAlpha = .35 + .5 * p; b.fillStyle = '#ff3cf0';
     b.fillRect(158, 122, 5, 1); b.fillRect(160, 120, 1, 5);
+    arc(b, 160, 122, 10 + Math.round(p * 3), '#2cf0ff', 0, TAU, 1);
     // rešetke u uglovima svetle odozdo, svaka svojom bojom, kao da ispod radi motor
     VENTS.forEach(([x, y], i) => {
       const f = .25 + .25 * Math.sin(t * 3 + i * 1.7) + (Math.sin(t * 17 + i) > .93 ? .4 : 0);
