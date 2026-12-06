@@ -23,7 +23,7 @@ export function spawnEnemy(k, x, y) {
 
 // Grupa neprijatelja tik van ekrana.
 export function spawnAround(k, count) {
-  const a = rnd(0, TAU), d = Math.max(cam.viewW / 2 + 80, cam.viewH / 2 + 80, WAVES.spawnMin);
+  const a = rnd(0, TAU), d = Math.max(cam.viewW, cam.viewH) / 2 + 80;
   for (let i = 0; i < count; i++) { const [x, y] = inWorld(P.x + Math.cos(a) * d + rnd(-60, 60), P.y + Math.sin(a) * d + rnd(-60, 60), 30); spawnEnemy(k, x, y); }
 }
 
