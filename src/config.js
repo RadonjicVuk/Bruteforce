@@ -80,6 +80,7 @@ export const FIRE = {
 };
 
 export const WAVES = {
+  spawnMin: 560,     // neprijatelji se rađaju bar ovoliko daleko od igrača, i kad je kamera bliže (isto vreme dolaska kao pre zuma)
   base: 6,
   perWave: 5,
   quad: 0.5,
@@ -196,7 +197,7 @@ export const FLOOR = {
 };
 
 export const RETRO = {
-  rows: 270,         // koliko piksela igre ima kraća strana ekrana (veće = kamera dalje od karaktera)
+  rows: 200,         // koliko piksela igre ima kraća strana ekrana najviše (veće = kamera dalje od karaktera; HUD raste zajedno sa svetom)
   hudScale: 2,       // HUD se crta ovoliko puta krupnije od sveta, da ostane čitljiv
   unitsPerPx: 2,     // svetskih jedinica po pikselu igre kad je zoom 1
   halfBelow: 0.75,   // ispod ovog zooma sprajtovi se crtaju u pola veličine
