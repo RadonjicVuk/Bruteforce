@@ -10,7 +10,8 @@ import { drawGround } from './ground.js';
 import { drawItem, drawEnemy, drawPlayer, drawCorpse } from './entities.js';
 import { drawHud, drawHandPreview, drawHandGloves } from './hud.js';
 import { drawCrt } from './crt.js';
-import { drawWords, drawDecals, drawFlash, drawSplash, drawBoot, drawNovaUnder, drawNovaOver } from './juice.js';
+import { drawWords, drawDecals, drawFlash, drawSplash, drawBoot, drawNovaUnder, drawNovaOver, drawReadyAura } from './juice.js';
+import { superReady } from '../systems/super.js';
 
 const buf = canvas(1, 1), b = buf.getContext('2d');
 const hbuf = canvas(1, 1), hb = hbuf.getContext('2d'); // HUD u manjem baferu, pa uvećan (RETRO.hudScale)
@@ -105,9 +106,9 @@ function drawLooseJunk(vis) {
     if (it.st === 1 || !vis(it.x, it.y, it.r * 2)) continue;
     const [x, y] = toB(it.x, it.y);
     b.setTransform(1, 0, 0, 1, 0, 0);
-    if (it.st === 0 && it.hv === 2 && Math.floor(G.t * 4) % 2) pring(b, x, y, (it.r + 5) * V.Z, PAL.R, 3); // preteško
+    if (it.st === 0 && it.hv === 2 && Math.floor(G.t * 2.5) % 2) pring(b, x, y, (it.r + 5) * V.Z, PAL.R, 3); // preteško
     if (it.st === 2) { b.fillStyle = PAL.o; for (let k = 1; k < 4; k++) b.fillRect(Math.round(x - it.vx * .012 * k * V.Z), Math.round(y - it.vy * .012 * k * V.Z), 1, 1); }
-    if(it.st===0 && it.life<JUNK.warnTime && Math.floor(G.t*8)%2) continue;
+    if(it.st===0 && it.life<JUNK.warnTime && Math.floor(G.t*5)%2) continue;
     drawItem(b, it, V);
   }
 }
@@ -136,6 +137,7 @@ function drawBullets() {
 function drawPileAndPlayer() {
   const [px, py] = toB(P.x, P.y);
   b.setTransform(1, 0, 0, 1, 0, 0);
+  if (app.mode === 'play' && superReady() && !G.nova) drawReadyAura(b, px, py, V.Z, G.t); // supernova spremna
   pring(b, px, py, (G.pileR + 5) * V.Z, PAL.d, 4, -G.spin);
   for (const it of pile) drawItem(b, it, V);
   b.setTransform(1, 0, 0, 1, 0, 0);

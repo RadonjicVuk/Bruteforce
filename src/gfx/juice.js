@@ -119,9 +119,9 @@ export function drawSplash(b, bw, bh) {
   if (sp.sub) bold(b, sp.sub, bw / 2 + off * 1.3, ty + k * 5 + 4, PAL.w, ks, null);
 }
 
-// Uvodna tabla pri pokretanju (app.mode 'boot'): slova MAGNETKO padaju jedno po jedno i udaraju,
+// Uvodna tabla pri pokretanju (app.mode 'boot'): slova BRUTEFORCE padaju jedno po jedno i udaraju,
 // iza njih eksplodira strip oblačić, pa slogan. t = sekunde od početka.
-const LOGO = 'MAGNETKO';
+const LOGO = 'BRUTEFORCE';
 export function drawBoot(b, bw, bh, t) {
   b.fillStyle = PAL.k; b.fillRect(0, 0, bw, bh);
   const k = Math.max(3, Math.min(10, Math.floor(bw / 45))), lw = textWidth(LOGO, k), cx = bw >> 1, cy = Math.round(bh * .42);
@@ -173,15 +173,17 @@ const NOVA_WORD = 'SUPERNOVA!';
 export function drawNovaUnder(b, bw, bh, toB) {
   const n = G.nova; if (!n || n.t >= ENERGY.charge) return;
   const f = n.t / ENERGY.charge, [cx, cy0] = toB(n.x, n.y), cy = cy0 - 4;
-  b.fillStyle = 'rgba(0,0,20,' + (f * .55).toFixed(2) + ')'; b.fillRect(0, 0, bw, bh);
-  for (let i = 0; i < 48; i++) { // iskre teku ka centru, sa kratkim tragom
+  b.fillStyle = 'rgba(0,0,20,' + (f * .65).toFixed(2) + ')'; b.fillRect(0, 0, bw, bh);
+  const vg = Math.round(f * f * bh * .12); // crne trake sa ivica se zatvaraju ka igraču
+  b.fillStyle = PAL.k; b.fillRect(0, 0, bw, vg); b.fillRect(0, bh - vg, bw, vg);
+  for (let i = 0; i < 80; i++) { // iskre teku ka centru, sa kratkim tragom
     const a = nrnd(i) * TAU + i, q = (f * 2 + nrnd(i + 50)) % 1, r = (1 - q) * (90 + nrnd(i + 7) * 60);
     const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * .7, c = i % 3 ? PAL.y : i % 2 ? PAL.w : PAL.o;
     prect(b, x, y, 2, 2, c); prect(b, x + (cx - x) * .08, y + (cy - y) * .08, 1, 1, c);
   }
   const cr = Math.round((1 - f) * 50 / 3) * 3 + 8; // prsten se skuplja ka igraču
   for (let i = 0; i < 40; i++) { const a = i / 40 * TAU - n.t * 4; prect(b, cx + Math.cos(a) * cr, cy + Math.sin(a) * cr * .7, 2, 1, PAL.y); }
-  const g = 5 + f * 10; // vatrena kugla iza igrača: narandžasta, žuta, bela
+  const g = 5 + f * 14; // vatrena kugla iza igrača: narandžasta, žuta, bela
   for (const [r, c] of [[g + 3, PAL.o], [g + 1.5, PAL.y], [g * .6, PAL.w]]) {
     b.fillStyle = c;
     for (let yy = -r; yy <= r; yy++) { const hw = Math.round(Math.sqrt(r * r - yy * yy) * 1.3); b.fillRect(Math.round(cx - hw), Math.round(cy - 2 + yy * .8), hw * 2, 1); }
@@ -193,36 +195,58 @@ export function drawNovaOver(b, bw, bh, toB) {
   const [cx, cy0] = toB(n.x, n.y), cy = cy0 - 4, boom = n.t - ENERGY.charge;
   if (boom < 0) { if (Math.floor(n.t * (8 + n.t / ENERGY.charge * 20)) % 2 === 0) { b.fillStyle = 'rgba(255,255,255,.18)'; b.fillRect(0, 0, bw, bh); } return; }
   const big = Math.max(bw, bh);
-  if (boom < .06) { b.fillStyle = PAL.w; b.fillRect(0, 0, bw, bh); return; } // beli blic preko svega
-  if (boom < .12) { b.fillStyle = 'rgba(255,224,44,.6)'; b.fillRect(0, 0, bw, bh); }
+  if (boom < .1) { b.fillStyle = PAL.w; b.fillRect(0, 0, bw, bh); return; } // beli blic preko svega
+  if (boom < .16) { b.fillStyle = PAL.k; b.fillRect(0, 0, bw, bh); prect(b, cx - 6, cy - 6, 12, 12, PAL.w); return; } // pa crno (negativ), samo jezgro
+  if (boom < .26) { b.fillStyle = 'rgba(255,224,44,.55)'; b.fillRect(0, 0, bw, bh); }
   if (boom < .9) { // zraci svetla
     const L = 40 + boom * big * 1.4, fade = boom < .5 ? 1 : 1 - (boom - .5) / .4;
     b.globalAlpha = Math.max(0, fade) * .75;
-    for (let i = 0; i < 14; i++) {
-      const a = i / 14 * TAU + boom * 1.2, w = .07; b.fillStyle = i % 2 ? PAL.y : PAL.w;
+    for (let i = 0; i < 20; i++) {
+      const a = i / 20 * TAU + boom * 1.2, w = i % 2 ? .05 : .1; b.fillStyle = i % 2 ? PAL.y : PAL.w;
       b.beginPath(); b.moveTo(cx, cy); b.lineTo(cx + Math.cos(a - w) * L, cy + Math.sin(a - w) * L * .7); b.lineTo(cx + Math.cos(a + w) * L, cy + Math.sin(a + w) * L * .7); b.fill();
     }
     b.globalAlpha = 1;
   }
-  for (const [d, c, th] of [[0, PAL.w, 5], [.08, PAL.y, 4], [.16, PAL.o, 3]]) { // tri debela talasa u koracima
-    const a0 = boom - d; if (a0 < 0 || a0 > .8) continue;
+  for (const [d, c, th] of [[0, PAL.w, 8], [.07, PAL.y, 6], [.14, PAL.o, 5], [.21, PAL.b, 4], [.5, PAL.w, 2]]) { // pet talasa u koracima (poslednji je naknadni udar)
+    const a0 = boom - d; if (a0 < 0 || a0 > .9) continue;
     const rr = Math.floor(a0 * big * 1.1 / 4) * 4, k = Math.max(24, rr | 0);
     for (let i = 0; i < k; i++) { const a = i / k * TAU; prect(b, cx + Math.cos(a) * rr - th / 2, cy + Math.sin(a) * rr * .7 - th / 2, th, th, c); }
   }
-  if (boom < .3) { const g = Math.round((.3 - boom) * 90); prect(b, cx - g / 2, cy - g * .3, g, g * .6, PAL.w); } // jezgro se raspadne
-  if (boom < .9) for (let i = 0; i < 50; i++) { // iskre na sve strane
-    const a = nrnd(i + 200) * TAU, sp = 90 + nrnd(i + 300) * 200, r = sp * Math.min(boom, .7) - 40 * boom * boom;
-    prect(b, cx + Math.cos(a) * r, cy + Math.sin(a) * r * .7, 2, 2, i % 4 ? PAL.y : PAL.w);
+  if (boom < .4) { const g = Math.round((.4 - boom) * 120); prect(b, cx - g / 2, cy - g * .3, g, g * .6, PAL.w); prect(b, cx - g / 4, cy - g * .15, g / 2, g * .3, PAL.y); } // jezgro se raspadne
+  if (boom < 1) for (let i = 0; i < 90; i++) { // iskre na sve strane
+    const a = nrnd(i + 200) * TAU, sp = 90 + nrnd(i + 300) * 260, r = sp * Math.min(boom, .8) - 40 * boom * boom, z = i % 5 ? 2 : 3;
+    prect(b, cx + Math.cos(a) * r, cy + Math.sin(a) * r * .7, z, z, i % 4 ? (i % 3 ? PAL.y : PAL.o) : PAL.w);
   }
   // SUPERNOVA! slova udaraju jedno po jedno, pa skakuću; pred kraj trepću i nestanu
   if (boom > .05 && boom < ENERGY.show - .1) {
-    const k = Math.max(3, Math.min(6, Math.floor(bw / 70))) + (boom < .12 ? 1 : 0), x0 = Math.round(bw / 2 - textWidth(NOVA_WORD, k) / 2), y0 = Math.round(bh * .2);
+    const k = Math.max(4, Math.min(7, Math.floor(bw / 60))) + (boom < .2 ? 1 : 0), x0 = Math.round(bw / 2 - textWidth(NOVA_WORD, k) / 2), y0 = Math.round(bh * .2);
     if (boom > ENERGY.show - .4 && Math.floor(boom * 16) % 2) return;
     [...NOVA_WORD].forEach((c, i) => {
       const a0 = boom - .05 - i * .03; if (a0 < 0) return;
-      const dy = a0 < .05 ? -k * 3 : Math.floor(boom * 10 - i) % 5 === 0 ? -k : 0, x = x0 + i * 4 * k, col = a0 < .05 ? PAL.w : PAL.y;
+      const jit = boom < .4 ? Math.round((nrnd(i + Math.floor(boom * 40)) - .5) * k) : 0; // slova drhte dok traje udar
+      const dy = (a0 < .05 ? -k * 3 : Math.floor(boom * 6 - i) % 5 === 0 ? -k : 0) + jit, x = x0 + i * 4 * k + jit, col = a0 < .05 ? PAL.w : PAL.y;
       for (let o = 1; o <= Math.max(1, k >> 1); o++) btext(b, c, x + o, y0 + dy + o, PAL.R, k); // senka
       btext(b, c, x, y0 + dy, col, k);
     });
+  }
+}
+
+// Puna energija (supernova spremna): sjaj na podu ispod igrača diše, iskre se dižu oko njega, a povremeno pucne mala munja.
+// Crta se ispod igrača (gfx/render.js → drawPileAndPlayer). t = G.t.
+export function drawReadyAura(b, px, py, Z, t) {
+  const R = Math.max(10, Math.round(16 * Z)), pulse = Math.floor(t * 2.5) % 2;
+  for (let yy = -R; yy <= R; yy++) { // sjaj na podu: elipsa, proređena šahovski
+    const hw = Math.round(Math.sqrt(R * R - yy * yy) * 1.6), y = py + 4 + Math.round(yy * .45);
+    for (let x = -hw; x <= hw; x++) if ((x + yy + (pulse ? 1 : 0)) & 1) prect(b, px + x, y, 1, 1, Math.abs(x) > hw - 3 ? PAL.b : PAL.B);
+  }
+  for (let i = 0; i < 16; i++) { // iskre se dižu
+    const life = (t * .9 + nrnd(i + 5)) % 1, x = px + Math.round((nrnd(i) - .5) * R * 2.6), y = py + 6 - Math.round(life * R * 2.2);
+    prect(b, x, y, 1, life < .5 ? 2 : 1, life < .3 ? PAL.w : i % 3 ? PAL.b : PAL.y);
+  }
+  const zap = Math.floor(t * 2.5); // mala munja 1 od 2.5 puta u sekundi, kratko
+  if ((t * 2.5) % 1 < .25) {
+    const a = nrnd(zap) * TAU; let x = px, y = py - 4;
+    for (let k = 1; k <= 4; k++) { const nx = px + Math.cos(a) * R * 1.2 * k / 4 + (nrnd(zap + k) - .5) * 6, ny = py - 4 + Math.sin(a) * R * .8 * k / 4 + (nrnd(zap + k + 9) - .5) * 6;
+      const n = Math.max(Math.abs(nx - x), Math.abs(ny - y)) | 0; for (let q = 0; q <= n; q++) prect(b, x + (nx - x) * q / (n || 1), y + (ny - y) * q / (n || 1), 1, 1, k === 4 ? PAL.w : PAL.b); x = nx; y = ny; }
   }
 }

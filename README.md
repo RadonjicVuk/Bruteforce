@@ -1,4 +1,4 @@
-# MAGNETKO
+# BRUTEFORCE (radni naziv bio MAGNETKO)
 
 Ti si svemirski mistik bez oružja. Telekinezom podižeš otpad i olupine, vrtiš ih oko sebe i melješ robote koji ti priđu. Gomila je ograničena na 8 komada i ukupnu masu 32 (+3 po nivou telekineze). Desni klik (ili otvoren dlan ispred kamere) ispaljuje celu gomilu kao top.
 

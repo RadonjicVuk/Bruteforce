@@ -1,4 +1,4 @@
-# MAGNETKO: arhitektura
+# BRUTEFORCE: arhitektura
 
 Igra je napisana u običnom JS-u kroz ES module. Nema build koraka ni zavisnosti, samo canvas i Web Audio.
 
@@ -59,7 +59,7 @@ src/
     pixel.js          alati: mreža → slika, bela/otrovna verzija, pixel linije i krugovi
     ground.js         tlo, mreža tačaka, granica
     crt.js            linije skeniranja i tamne ivice
-    juice.js          strip reči u oblačićima, gar na podu, blic, strip tabla talasa/bosa, uvodna tabla MAGNETKO
+    juice.js          strip reči u oblačićima, gar na podu, blic, strip tabla talasa/bosa, uvodna tabla BRUTEFORCE
     sheets.js         učitava PNG sheetove i crta frejm animacije
 
   ui/screens.js       HTML ekrani (izbor nadogradnje, kraj igre)

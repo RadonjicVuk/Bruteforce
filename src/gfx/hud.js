@@ -28,26 +28,26 @@ export function drawHud(b, bw, bh) {
   const narrow = bw < 260;
 
   // levo gore: srce + traka zdravlja, munja + traka energije, zupčanik + broj predmeta na gomili (bez brojki i natpisa)
-  const segs = 16, bx = pad + 10, filled = Math.ceil(segs * Math.max(0, P.hp / P.mhp)), low = P.hp / P.mhp < .3 && Math.floor(G.t * 6) % 2;
+  const segs = 16, bx = pad + 10, filled = Math.ceil(segs * Math.max(0, P.hp / P.mhp)), low = P.hp / P.mhp < .3 && Math.floor(G.t * 3.5) % 2;
   // srce kuca (2 koraka), brže kad je zdravlje nisko; segmenti imaju svetliju gornju ivicu
   const beat = Math.floor(G.t * (P.hp / P.mhp < .3 ? 6 : 2.4)) % 2;
   icon(b, HEART, pad - beat, pad - 1 - beat, low ? { r: PAL.y } : null);
   for (let i = 0; i < segs; i++) { const on = i < filled; prect(b, bx + i * 3, pad, 2, 5, on ? (low ? PAL.y : PAL.r) : PAL.d); if (on) prect(b, bx + i * 3, pad, 2, 1, low ? '#fff6a8' : '#ff8a7a'); }
   if (G.god) btext(b, 'GOD', bx + 4 + segs * 3, pad, PAL.b);
   // energija za super moć: puni se ubistvima, treperi kad je puna
-  const ef = Math.min(1, G.energy / ENERGY.max), full = ef >= 1, blink = full && Math.floor(G.t * 6) % 2;
+  const ef = Math.min(1, G.energy / ENERGY.max), full = ef >= 1, blink = full && Math.floor(G.t * 3) % 2;
   icon(b, BOLT, pad + 1, pad + 7, blink ? { y: PAL.w } : null);
   // puna energija: beli sjaj trči kroz traku, a natpis skakuće slovo po slovo
-  const run = Math.floor(G.t * 30) % (segs + 6);
+  const run = Math.floor(G.t * 18) % (segs + 6);
   for (let i = 0; i < segs; i++) prect(b, bx + i * 3, pad + 8, 2, 5, i < Math.floor(segs * ef) ? (full && Math.abs(i - run) < 2 ? PAL.w : PAL.b) : PAL.d);
-  if (full) waveText(b, hand.on ? 'DVE PESNICE!' : 'Q: SUPER!', bx + 4 + segs * 3, pad + 8, blink ? PAL.w : PAL.b, 1, i => Math.floor(G.t * 10 + i) % 4 === 0 ? -1 : 0);
+  if (full) waveText(b, hand.on ? 'DVE PESNICE!' : 'Q: SUPER!', bx + 4 + segs * 3, pad + 8, blink ? PAL.w : PAL.b, 1, i => Math.floor(G.t * 6 + i) % 4 === 0 ? -1 : 0);
   // gomila: samo koliko predmeta nosiš (od koliko može), crveno kad je puna
   icon(b, GEAR, pad, pad + 16);
   btext(b, pile.length + '/' + G.capN, bx, pad + 17, pile.length >= G.capN ? PAL.r : PAL.w);
 
   // sredina: talas
   { const k = narrow ? 1 : 2, txt = 'TALAS ' + G.wave; // slova povremeno poskoče u talasu
-    waveText(b, txt, bw / 2 - textWidth(txt, k) / 2, pad, PAL.w, k, i => Math.floor(G.t * 8 - i) % 8 === 0 ? -1 : 0, PAL.R); }
+    waveText(b, txt, bw / 2 - textWidth(txt, k) / 2, pad, PAL.w, k, i => Math.floor(G.t * 5 - i) % 8 === 0 ? -1 : 0, PAL.R); }
   if (G.wState === 'fight') btext(b, 'NEPRIJATELJA ' + (enemies.length + G.toSpawn), bw / 2, pad + (narrow ? 8 : 13), PAL.S, 1, 'center');
 
   // desno: vreme i ubistva
@@ -69,12 +69,6 @@ export function drawHud(b, bw, bh) {
     const w = Math.round(Math.min(160, bw * .5)), x = Math.round(bw / 2 - w / 2), y = pad + 22;
     prect(b, x, y, w, 3, PAL.R); prect(b, x, y, w * Math.max(0, boss.hp / boss.mhp), 3, PAL.r);
     btext(b, boss.t.name || 'BOS', bw / 2, y + 6, PAL.o, 1, 'center');
-  }
-
-  // dole: ispaljivanje, treperi dok ga prvi put ne iskoristiš
-  if (pile.length >= 1 && (G.firstFire || Math.floor(G.t * 3) % 2)) {
-    const ready = G.fireCd <= 0;
-    btext(b, (narrow || hand.on ? 'ISPALI ' : 'DESNI KLIK / SPACE: ISPALI ') + pile.length, bw / 2, bh - 9, ready ? (G.firstFire ? PAL.S : PAL.w) : PAL.d, 1, 'center');
   }
 
   // veliki natpis, treperi pred kraj

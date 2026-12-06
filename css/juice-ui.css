@@ -1,4 +1,4 @@
-/* MAGNETKO juice-ui: sloj animacija preko css/style.css (iste promenljive, ista ARKADA-16 paleta).
+/* BRUTEFORCE juice-ui: sloj animacija preko css/style.css (iste promenljive, ista ARKADA-16 paleta).
    Pravilo: svaka animacija ide u koracima (steps), da pikseli skaču kao na automatu, bez mekog klizanja.
    Klase:
    .march        pokretni okvir (žuto-crne trake putuju oko table), boja --mc
@@ -24,11 +24,11 @@
     linear-gradient(90deg, var(--mc) 50%, var(--mk) 0) 0 100% / calc(var(--ml) * 2) var(--mw) repeat-x,
     linear-gradient(0deg, var(--mc) 50%, var(--mk) 0) 0 0 / var(--mw) calc(var(--ml) * 2) repeat-y,
     linear-gradient(0deg, var(--mc) 50%, var(--mk) 0) 100% 0 / var(--mw) calc(var(--ml) * 2) repeat-y;
-  animation: march .5s steps(4) infinite }
+  animation: march 0.85s steps(4) infinite }
 @keyframes march {
   to { background-position: calc(var(--ml) * 2) 0, calc(var(--ml) * -2) 100%, 0 calc(var(--ml) * -2), 100% calc(var(--ml) * 2) } }
-.march.slow::after { animation-duration: 1.2s }
-.march.fast::after { animation-duration: .25s }
+.march.slow::after { animation-duration: 2s }
+.march.fast::after { animation-duration: .45s }
 
 /* tabla sa pokretnim okvirom: zamenjuje statični .box okvir */
 .box.march { box-shadow: 0 0 0 4px var(--k), 12px 12px 0 4px rgba(0, 0, 0, .55); padding-top: 26px }
@@ -37,30 +37,30 @@
 
 /* ---------- traka upozorenja (gornja ivica table) ---------- */
 .hazard { height: 10px; margin: -4px 0 14px; background: repeating-linear-gradient(-45deg, var(--y) 0 8px, var(--k) 8px 16px) 0 0 / 22.6px 10px;
-  animation: hazard .6s steps(4) infinite }
+  animation: hazard 1.02s steps(4) infinite }
 @keyframes hazard { to { background-position: 22.6px 0 } }
 
 /* ---------- zakivci u uglovima ---------- */
 .rivet { position: absolute; width: 8px; height: 8px; background: var(--s); box-shadow: inset -2px -2px 0 var(--S), 0 0 0 2px var(--k); z-index: 3 }
 .rivet.tl { left: 10px; top: 10px } .rivet.tr { right: 10px; top: 10px } .rivet.bl { left: 10px; bottom: 10px } .rivet.br { right: 10px; bottom: 10px }
-.rivet.on { animation: rivet 1.6s steps(1) infinite }
+.rivet.on { animation: rivet 2.72s steps(1) infinite }
 .rivet.tr.on, .rivet.bl.on { animation-delay: -.8s }
 @keyframes rivet { 50% { background: var(--y); box-shadow: inset -2px -2px 0 var(--o), 0 0 0 2px var(--k), 0 0 8px var(--y) } }
 
 /* ---------- slova ---------- */
 .wave .ch, .drop .ch { display: inline-block; white-space: pre }
-.wave .ch { animation: hop 1.1s steps(6) infinite; animation-delay: calc(var(--i) * -.09s) }
+.wave .ch { animation: hop 1.87s steps(6) infinite; animation-delay: calc(var(--i) * -.15s) }
 @keyframes hop { 0%, 60%, 100% { transform: translateY(0) } 20% { transform: translateY(-6px) } 40% { transform: translateY(-2px) } }
 .wave.big .ch { animation-name: hopBig }
 @keyframes hopBig { 0%, 60%, 100% { transform: translateY(0) } 20% { transform: translateY(-10px) } 40% { transform: translateY(-3px) } }
 .drop .ch { animation: drop .45s steps(5) both; animation-delay: calc(var(--i) * .05s + var(--d0, 0s)) }
 @keyframes drop { 0% { transform: translateY(-40px); opacity: 0 } 60% { transform: translateY(4px); opacity: 1 } 80% { transform: translateY(-2px) } 100% { transform: none } }
 /* pad + posle talas: prvo padnu, pa skakuću */
-.drop.wave .ch { animation: drop .45s steps(5) both, hop 1.1s steps(6) infinite;
+.drop.wave .ch { animation: drop .45s steps(5) both, hop 1.87s steps(6) infinite;
   animation-delay: calc(var(--i) * .05s + var(--d0, 0s)), calc(var(--i) * -.09s + 1s) }
 /* boja slova se smenjuje po slovu (logo) */
-.rainbow .ch { animation: hopBig 1.1s steps(6) infinite, tint 2.4s steps(1) infinite; animation-delay: calc(var(--i) * -.09s), calc(var(--i) * -.3s) }
-.drop.rainbow .ch { animation: drop .45s steps(5) both, hopBig 1.1s steps(6) infinite, tint 2.4s steps(1) infinite;
+.rainbow .ch { animation: hopBig 1.87s steps(6) infinite, tint 4.08s steps(1) infinite; animation-delay: calc(var(--i) * -.15s), calc(var(--i) * -.3s) }
+.drop.rainbow .ch { animation: drop .45s steps(5) both, hopBig 1.87s steps(6) infinite, tint 4.08s steps(1) infinite;
   animation-delay: calc(var(--i) * .07s + var(--d0, 0s)), calc(var(--i) * -.09s + 1.2s), calc(var(--i) * -.3s) }
 @keyframes tint { 0% { color: var(--r) } 25% { color: var(--o) } 50% { color: var(--y) } 75% { color: var(--r) } }
 
@@ -75,25 +75,25 @@
 /* kartica pod mišem / rukom: podigne se, okvir u boji kategorije putuje, ikonica skače */
 .card.lift { transition: transform .12s steps(2) }
 .card.lift:hover, .card.lift.held { transform: translateY(-6px) !important }
-.card.lift:hover .ico, .card.lift.held .ico { animation: bob .5s steps(3) infinite }
-.card.lift:hover::before, .card.lift.held::before { animation: strip .4s steps(4) infinite;
+.card.lift:hover .ico, .card.lift.held .ico { animation: bob 0.85s steps(3) infinite }
+.card.lift:hover::before, .card.lift.held::before { animation: strip 0.68s steps(4) infinite;
   background: repeating-linear-gradient(90deg, var(--tag) 0 12px, var(--w) 12px 16px) 0 0 / 64px 6px }
 @keyframes strip { to { background-position: 64px 0 } }
 /* traka koja se puni dok držiš prste: pruge koje teku */
-.card.lift::after { background: repeating-linear-gradient(-45deg, var(--y) 0 6px, var(--o) 6px 12px) 0 0 / 17px 6px; animation: hazard .3s steps(3) infinite }
+.card.lift::after { background: repeating-linear-gradient(-45deg, var(--y) 0 6px, var(--o) 6px 12px) 0 0 / 17px 6px; animation: hazard 0.51s steps(3) infinite }
 
-.bob { animation: bob 1s steps(4) infinite }
+.bob { animation: bob 1.7s steps(4) infinite }
 @keyframes bob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
 
 /* ---------- odsjaj ---------- */
 .shine { position: relative; overflow: hidden }
 .shine > .gl { position: absolute; top: 0; bottom: 0; left: -40%; width: 24%; pointer-events: none;
   background: linear-gradient(90deg, transparent 0 25%, rgba(255,255,255,.55) 25% 50%, transparent 50% 62%, rgba(255,255,255,.35) 62% 75%, transparent 75%);
-  transform: skewX(-20deg); animation: gl 2.6s steps(10) infinite; animation-delay: var(--gd, 0s) }
+  transform: skewX(-20deg); animation: gl 4.42s steps(10) infinite; animation-delay: var(--gd, 0s) }
 @keyframes gl { 0%, 55% { left: -40% } 100% { left: 130% } }
 
 /* ---------- dugmad: diše, na hover se klati, na klik se zgnječi ---------- */
-button.juicy { animation: breathe 1.4s steps(2) infinite }
+button.juicy { animation: breathe 2.38s steps(2) infinite }
 @keyframes breathe { 50% { box-shadow: inset 4px 4px 0 var(--hi), inset -4px -4px 0 var(--lo), 0 0 0 4px var(--k), 0 0 0 8px var(--bg) } }
 button.juicy:hover { animation: wiggle .3s steps(3) infinite; transform: translateY(-2px) }
 @keyframes wiggle { 0%, 100% { rotate: 0deg } 33% { rotate: -2deg } 66% { rotate: 2deg } }
@@ -107,8 +107,8 @@ button.alt.juicy:hover { animation: wiggle .3s steps(3) infinite }
   37% { transform: translate(-6px, -2px) } 50% { transform: translate(6px, 2px) } 62% { transform: translate(-3px, 2px) } 75% { transform: translate(3px, -1px) } }
 .glitch { position: relative; display: inline-block }
 .glitch::before, .glitch::after { content: attr(data-t); position: absolute; left: 0; top: 0; pointer-events: none }
-.glitch::before { color: var(--b); clip-path: inset(0 0 55% 0); animation: gA 2.2s steps(1) infinite }
-.glitch::after { color: var(--r); clip-path: inset(50% 0 0 0); animation: gB 2.2s steps(1) infinite }
+.glitch::before { color: var(--b); clip-path: inset(0 0 55% 0); animation: gA 3.74s steps(1) infinite }
+.glitch::after { color: var(--r); clip-path: inset(50% 0 0 0); animation: gB 3.74s steps(1) infinite }
 @keyframes gA { 0%, 86%, 100% { transform: none; opacity: 0 } 88% { transform: translate(-6px, -2px); opacity: 1 } 92% { transform: translate(4px, 0); opacity: 1 } 95% { opacity: 0 } }
 @keyframes gB { 0%, 88%, 100% { transform: none; opacity: 0 } 90% { transform: translate(6px, 2px); opacity: 1 } 94% { transform: translate(-4px, 0); opacity: 1 } 97% { opacity: 0 } }
 
@@ -118,32 +118,32 @@ button.alt.juicy:hover { animation: wiggle .3s steps(3) infinite }
 .stats b.count.done { animation: flashNum .3s steps(2) 2 }
 @keyframes flashNum { 50% { color: var(--w) } }
 .stats .best { box-shadow: 0 0 0 4px var(--y) }
-.stats .best::after { content: "NOVI REKORD!"; position: absolute; right: 8px; top: -10px; font: 8px/1 var(--pix); background: var(--r); color: var(--w); padding: 4px 5px; animation: rek .5s steps(1) infinite }
+.stats .best::after { content: "NOVI REKORD!"; position: absolute; right: 8px; top: -10px; font: 8px/1 var(--pix); background: var(--r); color: var(--w); padding: 4px 5px; animation: rek 0.85s steps(1) infinite }
 @keyframes rek { 50% { background: var(--y); color: var(--k) } }
 .stats div { position: relative }
 
 /* ---------- strelica ispred fokusa / izabranog ---------- */
-.blink-arrow::before { content: "▶"; color: var(--y); margin-right: 8px; animation: blink .6s steps(1) infinite; display: inline-block }
+.blink-arrow::before { content: "▶"; color: var(--y); margin-right: 8px; animation: blink 1.02s steps(1) infinite; display: inline-block }
 
 /* ---------- kbd: tasteri se pritiskaju redom ---------- */
-.keys2.press kbd { animation: kpress 3.2s steps(1) infinite; animation-delay: calc(var(--i, 0) * .8s) }
+.keys2.press kbd { animation: kpress 5.44s steps(1) infinite; animation-delay: calc(var(--i, 0) * 1.4s) }
 @keyframes kpress { 0%, 8% { transform: translateY(1px); box-shadow: 0 0 0 var(--S); background: var(--y) } 10%, 100% { transform: translateY(-2px); box-shadow: 0 3px 0 var(--S); background: var(--s) } }
 
 /* ---------- oznaka cene se klati ---------- */
-.swing { display: inline-block; transform-origin: 50% 0; animation: swing 1.6s steps(4) infinite }
+.swing { display: inline-block; transform-origin: 50% 0; animation: swing 2.72s steps(4) infinite }
 @keyframes swing { 0%, 100% { rotate: -6deg } 50% { rotate: 6deg } }
 
 /* ---------- CRT sloj preko ekrana ---------- */
 .scan::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 5;
   background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 2px, transparent 2px 4px);
-  animation: flick 4s steps(1) infinite }
+  animation: flick 6.8s steps(1) infinite }
 @keyframes flick { 0%, 96%, 100% { opacity: 1 } 97% { opacity: .55 } 98% { opacity: .85 } }
 
 /* ---------- traka (zdravlje/energija) u DOM-u: segmenti, puni se sa sjajem ---------- */
 .segbar { display: flex; gap: 2px }
 .segbar i { width: 8px; height: 14px; background: var(--d) }
 .segbar i.on { background: var(--c, var(--r)); box-shadow: inset 0 3px 0 rgba(255,255,255,.35) }
-.segbar.full i.on { animation: segRun 1s steps(1) infinite; animation-delay: calc(var(--i) * .05s) }
+.segbar.full i.on { animation: segRun 1.7s steps(1) infinite; animation-delay: calc(var(--i) * .05s) }
 @keyframes segRun { 0%, 10% { background: var(--w) } 12% { background: var(--c, var(--r)) } }
 
 /* ---------- kartice nadogradnji: dele se, a pod mišem/rukom se dignu (bez menjanja markupa iz screens.js) ---------- */
@@ -151,23 +151,24 @@ button.alt.juicy:hover { animation: wiggle .3s steps(3) infinite }
 #cards .card:nth-child(2) { animation-delay: .37s } #cards .card:nth-child(3) { animation-delay: .49s }
 #cards .card { transition: transform .12s steps(2) }
 #cards .card:hover, #cards .card.held { transform: translateY(-6px) }
-#cards .card:hover .ico, #cards .card.held .ico { animation: bob .5s steps(3) infinite }
-#cards .card:hover::before, #cards .card.held::before { animation: strip .4s steps(4) infinite;
+#cards .card:hover .ico, #cards .card.held .ico { animation: bob 0.85s steps(3) infinite }
+#cards .card:hover::before, #cards .card.held::before { animation: strip 0.68s steps(4) infinite;
   background: repeating-linear-gradient(90deg, var(--tag) 0 12px, var(--w) 12px 16px) 0 0 / 64px 6px }
-#cards .card::after { background: repeating-linear-gradient(-45deg, var(--y) 0 6px, var(--o) 6px 12px) 0 0 / 17px 6px; animation: hazard .3s steps(3) infinite }
+#cards .card::after { background: repeating-linear-gradient(-45deg, var(--y) 0 6px, var(--o) 6px 12px) 0 0 / 17px 6px; animation: hazard 0.51s steps(3) infinite }
 
 /* nova početna */
 .box.menu2 { width: min(1040px, 100%); padding: 26px clamp(18px, 3vw, 34px) 18px; text-align: center }
 .hero { margin-bottom: 10px }
 .logo { font-size: clamp(30px, 6vw, 62px); margin: 2px 0 8px; letter-spacing: 4px }
+.hero .hazard { margin: 4px 0 12px }
 .tagline { font-size: 26px; color: var(--s); margin: 0 }
 .tagline b { color: var(--y); font-weight: normal }
 .screen { position: relative; margin: 0 auto 18px; padding: 4px; background: #000 }
 #demo { display: block; width: 100%; height: auto; aspect-ratio: 320 / 80; image-rendering: pixelated; cursor: default; background: #000; box-shadow: none }
-.live { position: absolute; left: 14px; top: 12px; font: 8px/1 var(--pix); color: var(--r); background: rgba(0,0,0,.75); padding: 5px 6px; animation: blink 1s steps(1) infinite; z-index: 3 }
+.live { position: absolute; left: 14px; top: 12px; font: 8px/1 var(--pix); color: var(--r); background: rgba(0,0,0,.75); padding: 5px 6px; animation: blink 1.7s steps(1) infinite; z-index: 3 }
 .go2 { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 16px; margin-bottom: 6px }
 button.big { font-size: 22px; padding: 18px 42px 20px; min-height: 64px }
-.press { flex-basis: 100%; font: 10px var(--pix); color: var(--y); animation: blink .8s steps(1) infinite; margin-top: 2px }
+.press { flex-basis: 100%; font: 10px var(--pix); color: var(--y); animation: blink 1.36s steps(1) infinite; margin-top: 2px }
 .ctl { list-style: none; padding: 0; margin: 14px 0 12px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; text-align: left }
 @media (max-width: 820px) { .ctl { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
 .ctl li { display: flex; flex-direction: column; gap: 6px; padding: 12px 12px 10px; color: var(--S); box-shadow: 0 0 0 3px var(--d); transition: transform .1s steps(2); font-size: 19px; line-height: 1.05 }
@@ -176,11 +177,11 @@ button.big { font-size: 22px; padding: 18px 42px 20px; min-height: 64px }
 .ctl li.on { color: var(--s); box-shadow: 0 0 0 3px var(--y); background: #12121e; transform: translateY(-4px) }
 .ctl li.on b { color: var(--y) }
 .ctl .hs img { width: 26px; height: 31px }
-.ctl li.on .hs img { animation: bob .4s steps(2) infinite }
+.ctl li.on .hs img { animation: bob 0.68s steps(2) infinite }
 .ctl li.on .hs img:nth-child(2) { animation-delay: -.2s }
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; color: var(--S); font-size: 20px }
 .foot .keys2 { margin: 0 }
-.cam i { display: inline-block; width: 10px; height: 10px; background: var(--g); margin-right: 8px; animation: blink 1s steps(1) infinite }
+.cam i { display: inline-block; width: 10px; height: 10px; background: var(--g); margin-right: 8px; animation: blink 1.7s steps(1) infinite }
 .box.menu2 .march::after { inset: 0 }
 #menu.scr, #maps.scr, #pick.scr, #pause.scr, #over.scr { overflow: auto }
 

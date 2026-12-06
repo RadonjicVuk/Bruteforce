@@ -1,4 +1,4 @@
-// MAGNETKO juice-ui: male pomoćne funkcije za animacije iz juice-ui.css.
+// BRUTEFORCE juice-ui: male pomoćne funkcije za animacije iz juice-ui.css.
 // splitLetters(el): tekst razbije na <span class="ch"> sa --i (za .wave, .drop, .rainbow).
 // countUp(el, to, ms): brojka se odbrojava od 0 u koracima, na kraju dobije klasu .done.
 // addShine(el, delay): ubaci odsjaj (.shine > .gl).

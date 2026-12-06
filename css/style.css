@@ -24,7 +24,7 @@ h2 { font: clamp(24px, 5vw, 38px)/1.2 var(--head); letter-spacing: 2px; margin: 
 p { margin: 0 0 12px; color: var(--s) }
 .keys { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 16px 0 22px }
 .keys b { font: 10px/2 var(--pix); color: var(--b); white-space: nowrap }
-.blink { font: 12px var(--pix); color: var(--y); margin: 0 0 16px; animation: blink 1s steps(1) infinite }
+.blink { font: 12px var(--pix); color: var(--y); margin: 0 0 16px; animation: blink 1.7s steps(1) infinite }
 @keyframes blink { 50% { opacity: 0 } }
 @media (prefers-reduced-motion: reduce) { .blink { animation: none } }
 
@@ -79,7 +79,7 @@ button:focus-visible { outline: none; filter: brightness(1.15) } /* fokus tastat
 .tag { display: inline-block; font: 8px/1 var(--pix); color: var(--k); background: var(--tag); padding: 4px 6px; margin-bottom: 6px }
 .card .t { display: block; color: var(--w) }
 .lvl { display: flex; align-items: center; justify-content: space-between; gap: 8px }
-.pips i.nx { background: var(--tag); animation: blink 1s steps(1) infinite }
+.pips i.nx { background: var(--tag); animation: blink 1.7s steps(1) infinite }
 @media (prefers-reduced-motion: reduce) { .pips i.nx { animation: none } }
 .card .d { color: var(--s) }
 .fx { margin-top: auto; font: 20px/1.1 var(--txt); color: var(--S); background: #0c0c16; padding: 8px 10px; box-shadow: inset 4px 0 0 var(--tag) }

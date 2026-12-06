@@ -15,7 +15,10 @@ export function gainEnergy(e) {
   if (G.superT > 0) return; // ubistva same supernove ne pune energiju
   const was = superReady();
   G.energy = Math.min(ENERGY.max, G.energy + ENERGY.perKill * (e.t.drop || 1) / (1 + ENERGY.perKillFade * Math.max(0, G.wave - 1)));
-  if (!was && superReady()) { banner('SUPER MOĆ SPREMNA', 1.4, '#2cf0ff'); SFX.up(); }
+  if (!was && superReady()) { // spremna: prsten i plavi blic oko igrača, pa aura (gfx/juice.js → drawReadyAura) dok je ne iskoristiš
+    banner('SUPERNOVA SPREMNA', 1.4, '#2cf0ff'); SFX.up();
+    ring(P.x, P.y, 140, '#2cf0ff', .45); ring(P.x, P.y, 90, '#ffffff', .3); flash(.05, '#2cf0ff'); shake(.2);
+  }
 }
 
 // Dve pesnice / Q: prvo PUNJENJE (svet stoji ENERGY.charge sekundi, energija se sliva u igrača), pa EKSPLOZIJA (blast).
@@ -24,6 +27,7 @@ export function trySuper() {
   if (!superReady() || G.nova) return;
   G.energy = 0;
   G.nova = { t: 0, x: P.x, y: P.y, fired: false };
+  G.ban = null; // natpis SUPERNOVA SPREMNA bi se preklopio sa eksplozijom
   P.inv = Math.max(P.inv, ENERGY.charge + ENERGY.inv);
   hitstop(ENERGY.charge); // svet se zamrzne dok traje punjenje
   SFX.charge();
@@ -34,6 +38,8 @@ export function updateNova(raw) {
   if (!n) return;
   n.t += raw;
   if (!n.fired && n.t >= ENERGY.charge) { n.fired = true; blast(); }
+  if (!n.fired) shake(raw * .5, .25); // ekran se sve jače trese dok se puni
+  if (n.fired && !n.after && n.t >= ENERGY.charge + .5) { n.after = true; shake(.7); SFX.slam(); } // naknadni udar (peti talas)
   if (n.t >= ENERGY.charge + ENERGY.show) G.nova = null;
 }
 
@@ -54,9 +60,9 @@ function blast() {
   }
   pile.length = 0;
   ring(P.x, P.y, R, '#2cf0ff', .5); ring(P.x, P.y, R * .7, '#ffffff', .35); ring(P.x, P.y, R * .4, '#ffe02c', .25);
-  for (let i = 0; i < 60; i++) { const a = rnd(0, TAU), v = rnd(200, 1100); part(P.x, P.y, Math.cos(a) * v, Math.sin(a) * v, rnd(.3, .7), Math.random() < .5 ? '#2cf0ff' : '#ffe02c', rnd(2, 4), 0); }
-  hitstop(.12); SFX.slam(); SFX.fire(300);
-  shake(1); flash(.12, '#ffe02c'); slowmo(.35);
+  for (let i = 0; i < 110; i++) { const a = rnd(0, TAU), v = rnd(200, 1400); part(P.x, P.y, Math.cos(a) * v, Math.sin(a) * v, rnd(.3, .7), Math.random() < .5 ? '#2cf0ff' : '#ffe02c', rnd(2, 4), 0); }
+  hitstop(.2); SFX.slam(); SFX.fire(300); SFX.boom();
+  shake(1); flash(.16, '#ffe02c'); slowmo(.6);
   for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; decal(P.x + Math.cos(a) * 26, P.y + Math.sin(a) * 26, 24); } // garež oko igrača
   decal(P.x, P.y, 30);
 }

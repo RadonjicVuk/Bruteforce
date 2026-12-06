@@ -1,4 +1,4 @@
-# MAGNETKO: notes for Claude
+# BRUTEFORCE (formerly MAGNETKO): notes for Claude
 
 Gamejam prototype (48h): top-down arcade survival. The player (Anakin sprite) has no weapon. They use telekinesis to pull junk into an orbiting pile, ram enemies with it, and fire the whole pile (right click / Space / E). Waves of 8 droid types, a boss every 5th wave, a pick of 1 of 3 upgrades after each wave, and a supernova super (Q / V sign). Finger-gun pose (thumb + index up) fires a blaster in the facing direction (`systems/blaster.js`, numbers in `BLASTER`, key X without camera); upgrade pick by fingers ignores that pose; gun + open palm also walks (gun counts as the fist in movement). There is optional webcam hand control (MediaPipe, vendored in `assets/mediapipe/` so it works offline; key F). The webcam image is never shown: the bottom-right HUD box draws two pixel gloves (`gfx/hands.js`) that mirror hand position and pose (`drawHandGloves` in `gfx/hud.js`, drawn in the main buffer so they're half the HUD size; display only, gameplay reads MediaPipe landmarks directly).
 
