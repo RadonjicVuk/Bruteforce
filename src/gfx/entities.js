@@ -20,7 +20,8 @@ function drawRot(b, img, x, y, a, k) {
 export function drawItem(b, it, V) {
   const s = SPR[it.v];
   if (it.st === 1 && it.crumble - it.age < 2 && Math.floor(G.t * 6) % 2) return; // treperi pred raspadanje
-  drawRot(b, it.sc > 1.25 ? s.w : s.n, it.x * V.Z + V.ox, it.y * V.Z + V.oy, it.a, V.ss * (it.size ?? 1) * it.r / it.t.r); // beli blic kad se zakači; sabijen je manji
+  const blink = it.st === 2 && Math.floor(G.t * JUICE.junkBlink) % 2 === 0; // ispaljen otpad treperi belo, kao na početnoj
+  drawRot(b, it.sc > 1.25 || blink ? s.w : s.n, it.x * V.Z + V.ox, it.y * V.Z + V.oy, it.a, V.ss * (it.size ?? 1) * it.r / it.t.r); // beli blic kad se zakači; sabijen je manji
 }
 
 export function drawEnemy(b, e, V) {

@@ -218,6 +218,7 @@ export const JUICE = {
   shakeDecay: 1.8,    // koliko traume nestane u sekundi
   shake: { hit: .05, bigHit: .2, kill: .1, bigKill: .4, boss: 1, hurt: .45, fire: .1, firePerMass: .0015, boom: .35, super: .85, bossIn: .6 },
   bigHit: 40,         // šteta od koje je pogodak "jak" (veća reč, jače tresenje, mali hit-stop)
+  junkBlink: 12,      // koliko puta u sekundi ispaljen otpad bljesne belo
   wordGap: .06,       // najmanji razmak između dve strip reči (s)
   wordMax: 6,         // najviše reči odjednom na ekranu
   wordChance: .4,     // šansa za reč pri običnom pogotku (jaki pogoci, ubistva i eksplozije uvek)
