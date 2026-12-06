@@ -28,6 +28,7 @@ function frame(now) {
   last = now;
   fpsT += raw; fpsN++;
   if (fpsT >= .5) { fps = Math.round(fpsN / fpsT); fpsT = 0; fpsN = 0; }
+  readHand(); // ruke pre update(): igra koristi najnoviji rezultat sa kamere, ne onaj iz prošlog frejma
 
   if (app.mode === 'play') {
     let dt = raw * app.timeScale;
@@ -39,7 +40,6 @@ function frame(now) {
   if (app.mode === 'play') updateNova(raw); // supernova: punjenje i prikaz teku u stvarnom vremenu (hit-stop ih ne zaustavlja)
   else if (app.mode === 'boot') tickBoot(raw); // uvodna tabla; čeka na sloganu dok se učitava (ui/loader.js)
 
-  readHand();
   updateHandPick(raw);
   updateCamera(raw);
   render();

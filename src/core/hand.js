@@ -90,7 +90,8 @@ export async function startHand() {
   try {
     if (!navigator.mediaDevices?.getUserMedia) throw new Error('nema kamere');
     const [cw, ch] = HAND.camera; // šire od 320x240, jer obe ruke moraju da stanu u kadar i da budu dovoljno krupne
-    stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: cw }, height: { ideal: ch }, facingMode: 'user' }, audio: false });
+    // frameRate: bez ovoga web kamera u slabom svetlu sama padne na 15 slika u sekundi (+33 ms kašnjenja ruku)
+    stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: cw }, height: { ideal: ch }, frameRate: { ideal: 30 }, facingMode: 'user' }, audio: false });
     const v = hand.video || document.createElement('video');
     v.muted = true; v.playsInline = true; v.srcObject = stream;
     await v.play();
