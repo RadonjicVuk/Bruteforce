@@ -21,6 +21,13 @@ function icon(b, rows, x, y, swap) {
 function waveText(b, txt, x, y, col, k, dy, shadow) {
   [...String(txt).toUpperCase()].forEach((c, i) => btext(b, c, x + i * 4 * k, y + dy(i), col, k, 'left', shadow));
 }
+// Oznaka LVL UP posle talasa: zelena strelica + natpis, poskakuje, pred kraj trepće. lu = sekunde od kraja talasa.
+function lvlUp(b, x, y, lu) {
+  if (lu > 2.1 && Math.floor(lu * 8) % 2) return;
+  y -= lu < .12 ? 3 : Math.floor(lu * 3) % 2;
+  ['..g..', '.ggg.', 'ggggg', '.ggg.', '.ggg.'].forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] !== '.') prect(b, x + i, y + j, 1, 1, PAL.g); });
+  btext(b, 'LVL UP', x + 7, y, lu < .12 ? PAL.w : PAL.g, 1, 'left', PAL.G);
+}
 const EB = { n: 0, popI: -1, popT: -9, full: false, fullT: -9 }; // stanje trake energije za bljesak segmenata
 const clock = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
 
@@ -30,11 +37,14 @@ export function drawHud(b, bw, bh) {
 
   // levo gore: srce + traka zdravlja, munja + traka energije, zupčanik + broj predmeta na gomili (bez brojki i natpisa)
   const segs = 16, bx = pad + 10, filled = Math.ceil(segs * Math.max(0, P.hp / P.mhp)), low = P.hp / P.mhp < .3 && Math.floor(G.t * 3.5) % 2;
+  // posle talasa sve tri statistike (zdravlje, energija, gomila) dobiju LVL UP: ikonica bljesne zeleno, pored iskoči oznaka
+  const lu = G.t - G.lvlUpAt, lvl = lu >= 0 && lu < 2.6, lvlBlink = lvl && Math.floor(lu * 4) % 2;
   // srce kuca (2 koraka), brže kad je zdravlje nisko; segmenti imaju svetliju gornju ivicu
   const beat = Math.floor(G.t * (P.hp / P.mhp < .3 ? 6 : 2.4)) % 2;
-  icon(b, HEART, pad - beat, pad - 1 - beat, low ? { r: PAL.y } : null);
+  icon(b, HEART, pad - beat, pad - 1 - beat, lvlBlink ? { r: PAL.g, R: PAL.G } : low ? { r: PAL.y } : null);
   for (let i = 0; i < segs; i++) { const on = i < filled; prect(b, bx + i * 3, pad, 2, 5, on ? (low ? PAL.y : PAL.r) : PAL.d); if (on) prect(b, bx + i * 3, pad, 2, 1, low ? '#fff6a8' : '#ff8a7a'); }
   if (G.god) btext(b, 'GOD', bx + 4 + segs * 3, pad, PAL.b);
+  else if (lvl) lvlUp(b, bx + 5 + segs * 3, pad, lu);
   // energija za super moć: svaki novi segment bljesne belo; kad se napuni, traka blesne cela i zadrhti,
   // pa dok je puna: okvir oko trake pulsira, beli sjaj trči kroz nju, iskre se dižu iz nje, munja poskakuje
   const ef = Math.min(1, G.energy / ENERGY.max), full = ef >= 1, blink = full && Math.floor(G.t * 3) % 2;
@@ -45,7 +55,7 @@ export function drawHud(b, bw, bh) {
   const since = G.t - EB.fullT, burst = full && since < .35, ey = pad + 8;
   const jx = burst ? (Math.floor(G.t * 40) % 3) - 1 : 0, jy = burst ? (Math.floor(G.t * 33) % 3) - 1 : 0;
   const hop = full ? (Math.floor(G.t * 3) % 2 ? -1 : 0) : 0;
-  icon(b, BOLT, pad + 1 + jx, pad + 7 + jy + hop, blink || burst ? { y: PAL.w } : null);
+  icon(b, BOLT, pad + 1 + jx, pad + 7 + jy + hop, blink || burst ? { y: PAL.w } : lvlBlink ? { y: PAL.g } : null);
   if (full) { // okvir od crtica koje stalno putuju oko trake (kao okviri tabli u css/juice-ui.css)
     const x0 = bx - 2 + jx, y0 = ey - 2 + jy, w = segs * 3 + 3, h = 9, per = 2 * (w + h - 2), off = Math.floor(G.t * 12);
     for (let q = 0; q < per; q++) {
@@ -70,18 +80,15 @@ export function drawHud(b, bw, bh) {
     const life = (G.t * 1.2 + i * .37) % 1, x = bx + ((i * 23 + Math.floor(G.t * 1.2 + i * .37) * 11) % (segs * 3)), y = ey - 1 - Math.round(life * 7);
     prect(b, x, y, 1, 1, life < .4 ? PAL.w : i % 2 ? PAL.b : PAL.y);
   }
-  if (full) waveText(b, hand.on ? 'DVE PESNICE!' : 'Q: SUPER!', bx + 5 + segs * 3 + jx, ey + jy, blink ? PAL.w : PAL.b, 1, i => Math.floor(G.t * 6 + i) % 4 === 0 ? -1 : 0);
+  const superTxt = hand.on ? 'DVE PESNICE!' : 'Q: SUPER!';
+  if (full) waveText(b, superTxt, bx + 5 + segs * 3 + jx, ey + jy, blink ? PAL.w : PAL.b, 1, i => Math.floor(G.t * 6 + i) % 4 === 0 ? -1 : 0);
+  if (lvl) lvlUp(b, bx + 5 + segs * 3 + (full ? textWidth(superTxt) + 5 : 0), ey, lu);
   // gomila: samo koliko predmeta nosiš (od koliko može), crveno kad je puna
-  // posle talasa gomila raste (+komad, +nosivost): zupčanik se zavrti, broj bljesne zeleno, a pored iskoči LVL UP sa strelicom
-  const lu = G.t - G.lvlUpAt, lvl = lu >= 0 && lu < 2.6;
-  icon(b, GEAR, pad, pad + 16 - (lvl && Math.floor(lu * 4) % 2 ? 1 : 0), lvl && Math.floor(lu * 4) % 2 ? { s: PAL.g, S: PAL.G } : null);
+  // gomila posle talasa raste (+komad, +nosivost): zupčanik i broj bljesnu zeleno, pored LVL UP
+  icon(b, GEAR, pad, pad + 16 - (lvlBlink ? 1 : 0), lvlBlink ? { s: PAL.g, S: PAL.G } : null);
   const ct = pile.length + '/' + G.capN;
-  btext(b, ct, bx, pad + 17, lvl && Math.floor(lu * 4) % 2 ? PAL.g : pile.length >= G.capN ? PAL.r : PAL.w);
-  if (lvl && !(lu > 2.1 && Math.floor(lu * 8) % 2)) {
-    const x = bx + textWidth(ct) + 5, y = pad + 17 - (lu < .12 ? 3 : Math.floor(lu * 3) % 2), up = ['..g..', '.ggg.', 'ggggg', '.ggg.', '.ggg.'];
-    up.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] !== '.') prect(b, x + i, y + j, 1, 1, PAL.g); });
-    btext(b, 'LVL UP', x + 7, y, lu < .12 ? PAL.w : PAL.g, 1, 'left', PAL.G);
-  }
+  btext(b, ct, bx, pad + 17, lvlBlink ? PAL.g : pile.length >= G.capN ? PAL.r : PAL.w);
+  if (lvl) lvlUp(b, bx + textWidth(ct) + 5, pad + 17, lu);
 
   // sredina: talas
   { const k = narrow ? 1 : 2, txt = 'TALAS ' + G.wave; // slova povremeno poskoče u talasu
