@@ -15,7 +15,9 @@ view.cv = document.getElementById('c');
 view.ctx = view.cv.getContext('2d');
 
 function resize() {
-  view.DPR = Math.min(2, devicePixelRatio || 1);
+  // Platno u CSS pikselima, bez devicePixelRatio: igra je pixel art (~480x270), a CSS je uvećava bez zamućenja
+  // (image-rendering: pixelated). Na skaliranju 150-200% puna rezolucija je bila 3-4x više piksela i obarala igru na 30 fps.
+  view.DPR = 1;
   view.W = innerWidth; view.H = innerHeight;
   view.cv.width = Math.round(view.W * view.DPR);
   view.cv.height = Math.round(view.H * view.DPR);
