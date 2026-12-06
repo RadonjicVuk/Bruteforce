@@ -46,8 +46,19 @@ export function drawHud(b, bw, bh) {
   const jx = burst ? (Math.floor(G.t * 40) % 3) - 1 : 0, jy = burst ? (Math.floor(G.t * 33) % 3) - 1 : 0;
   const hop = full ? (Math.floor(G.t * 3) % 2 ? -1 : 0) : 0;
   icon(b, BOLT, pad + 1 + jx, pad + 7 + jy + hop, blink || burst ? { y: PAL.w } : null);
-  if (full) { const c = burst ? PAL.w : Math.floor(G.t * 2.5) % 2 ? PAL.b : PAL.B, x0 = bx - 2 + jx, y0 = ey - 2 + jy, w = segs * 3 + 3, h = 9; // okvir
-    prect(b, x0, y0, w, 1, c); prect(b, x0, y0 + h - 1, w, 1, c); prect(b, x0, y0, 1, h, c); prect(b, x0 + w - 1, y0, 1, h, c); }
+  if (full) { // okvir od crtica koje stalno putuju oko trake (kao okviri tabli u css/juice-ui.css)
+    const x0 = bx - 2 + jx, y0 = ey - 2 + jy, w = segs * 3 + 3, h = 9, per = 2 * (w + h - 2), off = Math.floor(G.t * 12);
+    for (let q = 0; q < per; q++) {
+      const x = q < w ? x0 + q : q < w + h - 1 ? x0 + w - 1 : q < 2 * w + h - 2 ? x0 + w - 1 - (q - w - h + 2) : x0, y = q < w ? y0 : q < w + h - 1 ? y0 + q - w + 1 : q < 2 * w + h - 2 ? y0 + h - 1 : y0 + h - 1 - (q - 2 * w - h + 3);
+      const m = (q - off + per * 9) % 6; if (m < 3) prect(b, x, y, 1, 1, burst ? PAL.w : m === 0 ? PAL.w : PAL.b);
+    }
+    // sitne strujice: kratka cik-cak munja preskoči preko trake nekoliko puta u sekundi
+    const z = Math.floor(G.t * 7), zt = (G.t * 7) % 1;
+    if (zt < .5) { const r = q => { const v = Math.sin((z * 7 + q) * 127.1) * 43758.5; return v - Math.floor(v); };
+      let x = x0 + 2 + Math.floor(r(1) * (w - 12)), y = y0 + (r(2) < .5 ? 0 : h - 1);
+      for (let k = 0; k < 5; k++) { const nx = x + 1 + Math.floor(r(k + 3) * 3), ny = Math.max(y0 - 2, Math.min(y0 + h + 1, y + (y <= y0 + 1 ? 1 : -1) * (1 + Math.floor(r(k + 9) * 3)))); prect(b, x, Math.min(y, ny), 1, Math.abs(ny - y) + 1, k % 2 ? PAL.w : PAL.y); x = nx; y = ny; }
+    }
+  }
   const run = Math.floor(G.t * 18) % (segs + 6);
   for (let i = 0; i < segs; i++) {
     const on = i < nSeg, pop = i === EB.popI && G.t - EB.popT < .15;
