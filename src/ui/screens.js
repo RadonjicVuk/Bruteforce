@@ -14,9 +14,10 @@ import { MAPS } from '../data/maps.js';
 import { owns, selectedMap, buyMap, selectMap, syncMaps, shopProvider, handlePaymentReturn } from '../systems/maps.js';
 import { mapPreview } from '../gfx/ground.js';
 import { stopBootWorker } from './loader.js';
+import { openTip, closeTip, tipAfterWave } from './tip.js';
 
 const $ = id => document.getElementById(id);
-const SCREENS = ['menu', 'over', 'pick', 'pause', 'maps'];
+const SCREENS = ['menu', 'over', 'pick', 'pause', 'maps', 'tip'];
 let choices = [];
 
 export function hideAll() { for (const s of SCREENS) $(s).classList.add('hid'); }
@@ -102,7 +103,8 @@ export function choose(i) {
   $('pick').classList.add('hid');
   app.mode = 'play';
   SFX.up();
-  startWave();
+  if (tipAfterWave(G.wave)) openTip(); // posle 1. talasa: uputstvo za blaster, pa tek onda sledeći talas
+  else startWave();
 }
 
 // Kraj igre: statistika iskače jedna po jedna, a brojke se odbrojavaju od nule (ui/juice-ui.js).
@@ -124,6 +126,7 @@ export function bindScreens({ onStart, onResume, onMenu }) {
   $('resume').onclick = onResume;
   $('toMenu').onclick = onMenu;
   $('overMenu').onclick = onMenu;
+  $('tip').addEventListener('click', closeTip);
   $('cards').addEventListener('click', e => { const b = e.target.closest('.card'); if (b) choose(+b.dataset.i); });
   $('mapsBtn').onclick = openMaps;
   $('mapsBack').onclick = closeMaps;

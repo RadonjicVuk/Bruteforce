@@ -2,7 +2,7 @@
 // pa ih svaki modul može bezbedno da importuje.
 import { PLAYER, PILE } from '../config.js';
 
-export const app = { mode: 'boot', bootT: 0, loading: true, debug: false, hitboxes: false, timeScale: 1, muted: false, crt: true }; // mode: boot | menu | play | pick | pause | over; loading: još se učitava (ui/loader.js), uvodna tabla čeka
+export const app = { mode: 'boot', bootT: 0, loading: true, debug: false, hitboxes: false, timeScale: 1, muted: false, crt: true }; // mode: boot | menu | play | pick | tip | pause | over; loading: još se učitava (ui/loader.js), uvodna tabla čeka
 export const view = { cv: null, ctx: null, W: 0, H: 0, DPR: 1 };
 // ppu: CSS piksela po svetskoj jedinici, sx/sy: centar kamere na ekranu, viewW/H: koliko sveta se vidi (računa gfx/render.js)
 export const cam = { x: 0, y: 0, z: 1, ppu: 1, sx: 0, sy: 0, viewW: 640, viewH: 360 };

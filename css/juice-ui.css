@@ -196,3 +196,9 @@ button.big { font-size: 22px; padding: 18px 42px 20px; min-height: 64px }
   .march::after, .hazard, .rivet.on, .wave .ch, .drop .ch, .rainbow .ch, .tv-on, .deal, .bob, .shine > .gl, button.juicy, .shake, .glitch::before, .glitch::after,
   .stats.pop div, .keys2.press kbd, .swing, .scan::after, .segbar i, .card.lift::before, .card.lift::after, .card.lift .ico { animation: none !important }
 }
+
+/* uputstvo za blaster posle 1. talasa (ui/tip.js): dve kartice kao na početnoj, traka se puni dok držiš pištolj */
+#tip .ctl.tipc { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+#tip .ctl li { cursor: pointer }
+.tiphold { height: 6px; margin: 4px auto 0; width: 60%; background: var(--d); box-shadow: 0 0 0 2px var(--d) }
+.tiphold i { display: block; height: 100%; width: calc(var(--f, 0) * 100%); background: var(--y) }

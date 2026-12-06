@@ -5,6 +5,7 @@ import { clamp } from '../util/math.js';
 import { update } from './game.js';
 import { readHand } from './hand.js';
 import { updateHandPick } from '../systems/handpick.js';
+import { updateTip } from '../ui/tip.js';
 import { updateFx, updateFxReal } from '../systems/fx.js';
 import { render } from '../gfx/render.js';
 import { updateNova } from '../systems/super.js';
@@ -41,6 +42,7 @@ function frame(now) {
   else if (app.mode === 'boot') tickBoot(raw); // uvodna tabla; čeka na sloganu dok se učitava (ui/loader.js)
 
   updateHandPick(raw);
+  updateTip(raw);
   updateCamera(raw);
   render();
   updateDebugPanel(fps);
