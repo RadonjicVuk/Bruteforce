@@ -7,6 +7,7 @@ import { readHand } from './hand.js';
 import { updateHandPick } from '../systems/handpick.js';
 import { updateFx, updateFxReal } from '../systems/fx.js';
 import { render } from '../gfx/render.js';
+import { updateNova } from '../systems/super.js';
 import { updateDebugPanel } from '../debug/debug.js';
 import { endBoot } from '../ui/screens.js';
 
@@ -35,6 +36,7 @@ function frame(now) {
     if (dt > 0) { update(dt); updateFx(dt); }
   } else if (app.mode === 'over') updateFx(raw);
   if (app.mode === 'play' || app.mode === 'over') updateFxReal(raw);
+  if (app.mode === 'play') updateNova(raw); // supernova: punjenje i prikaz teku u stvarnom vremenu (hit-stop ih ne zaustavlja)
   else if (app.mode === 'boot') { app.bootT += raw; if (app.bootT >= JUICE.boot) endBoot(); }
 
   readHand();

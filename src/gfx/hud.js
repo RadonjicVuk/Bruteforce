@@ -17,6 +17,10 @@ const GEAR = ['..s.s..', '.sssss.', 'ssSSSss', '.sS.Ss.', 'ssSSSss', '.sssss.', 
 function icon(b, rows, x, y, swap) {
   rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const ch = r[i]; if (ch !== '.') prect(b, x + i, y + j, 1, 1, (swap && swap[ch]) || PAL[ch]); } });
 }
+// Tekst gde svako slovo ima svoj pomak po y (dy(i) u pikselima), za slova koja skakuću.
+function waveText(b, txt, x, y, col, k, dy, shadow) {
+  [...String(txt).toUpperCase()].forEach((c, i) => btext(b, c, x + i * 4 * k, y + dy(i), col, k, 'left', shadow));
+}
 const clock = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
 
 export function drawHud(b, bw, bh) {
@@ -25,20 +29,25 @@ export function drawHud(b, bw, bh) {
 
   // levo gore: srce + traka zdravlja, munja + traka energije, zupčanik + broj predmeta na gomili (bez brojki i natpisa)
   const segs = 16, bx = pad + 10, filled = Math.ceil(segs * Math.max(0, P.hp / P.mhp)), low = P.hp / P.mhp < .3 && Math.floor(G.t * 6) % 2;
-  icon(b, HEART, pad, pad - 1, low ? { r: PAL.y } : null);
-  for (let i = 0; i < segs; i++) prect(b, bx + i * 3, pad, 2, 5, i < filled ? (low ? PAL.y : PAL.r) : PAL.d);
+  // srce kuca (2 koraka), brže kad je zdravlje nisko; segmenti imaju svetliju gornju ivicu
+  const beat = Math.floor(G.t * (P.hp / P.mhp < .3 ? 6 : 2.4)) % 2;
+  icon(b, HEART, pad - beat, pad - 1 - beat, low ? { r: PAL.y } : null);
+  for (let i = 0; i < segs; i++) { const on = i < filled; prect(b, bx + i * 3, pad, 2, 5, on ? (low ? PAL.y : PAL.r) : PAL.d); if (on) prect(b, bx + i * 3, pad, 2, 1, low ? '#fff6a8' : '#ff8a7a'); }
   if (G.god) btext(b, 'GOD', bx + 4 + segs * 3, pad, PAL.b);
   // energija za super moć: puni se ubistvima, treperi kad je puna
   const ef = Math.min(1, G.energy / ENERGY.max), full = ef >= 1, blink = full && Math.floor(G.t * 6) % 2;
   icon(b, BOLT, pad + 1, pad + 7, blink ? { y: PAL.w } : null);
-  for (let i = 0; i < segs; i++) prect(b, bx + i * 3, pad + 8, 2, 5, i < Math.floor(segs * ef) ? (blink ? PAL.w : PAL.b) : PAL.d);
-  if (full) btext(b, hand.on ? 'DVE PESNICE!' : 'Q: SUPER!', bx + 4 + segs * 3, pad + 8, PAL.b);
+  // puna energija: beli sjaj trči kroz traku, a natpis skakuće slovo po slovo
+  const run = Math.floor(G.t * 30) % (segs + 6);
+  for (let i = 0; i < segs; i++) prect(b, bx + i * 3, pad + 8, 2, 5, i < Math.floor(segs * ef) ? (full && Math.abs(i - run) < 2 ? PAL.w : PAL.b) : PAL.d);
+  if (full) waveText(b, hand.on ? 'DVE PESNICE!' : 'Q: SUPER!', bx + 4 + segs * 3, pad + 8, blink ? PAL.w : PAL.b, 1, i => Math.floor(G.t * 10 + i) % 4 === 0 ? -1 : 0);
   // gomila: samo koliko predmeta nosiš (od koliko može), crveno kad je puna
   icon(b, GEAR, pad, pad + 16);
   btext(b, pile.length + '/' + G.capN, bx, pad + 17, pile.length >= G.capN ? PAL.r : PAL.w);
 
   // sredina: talas
-  btext(b, 'TALAS ' + G.wave, bw / 2, pad, PAL.w, narrow ? 1 : 2, 'center', PAL.R);
+  { const k = narrow ? 1 : 2, txt = 'TALAS ' + G.wave; // slova povremeno poskoče u talasu
+    waveText(b, txt, bw / 2 - textWidth(txt, k) / 2, pad, PAL.w, k, i => Math.floor(G.t * 8 - i) % 8 === 0 ? -1 : 0, PAL.R); }
   if (G.wState === 'fight') btext(b, 'NEPRIJATELJA ' + (enemies.length + G.toSpawn), bw / 2, pad + (narrow ? 8 : 13), PAL.S, 1, 'center');
 
   // desno: vreme i ubistva
@@ -48,7 +57,8 @@ export function drawHud(b, bw, bh) {
   if (G.combo >= JUICE.comboMin) {
     const pop = G.comboPop > .15 ? 2 : 1, y = pad + 17;
     btext(b, 'KOMBO', bw - pad - textWidth('X' + G.combo, 2) - 3, y + 5, PAL.o, 1, 'right');
-    btext(b, 'X' + G.combo, bw - pad, y + (pop > 1 ? -1 : 0), pop > 1 ? PAL.w : PAL.y, 2, 'right');
+    const j = pop > 1 ? (Math.floor(G.t * 60) % 3) - 1 : 0; // iskoči i zadrhti pri novom ubistvu
+    btext(b, 'X' + G.combo, bw - pad + j, y + (pop > 1 ? -2 : 0), pop > 1 ? PAL.w : PAL.y, 2, 'right', PAL.R);
     const w = 30, f = Math.max(0, G.comboT / JUICE.comboWindow);
     prect(b, bw - pad - w, y + 12, w, 1, PAL.d); prect(b, bw - pad - w, y + 12, w * f, 1, PAL.o);
   }

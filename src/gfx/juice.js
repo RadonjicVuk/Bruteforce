@@ -1,7 +1,7 @@
 // Crtanje "juice" efekata u baferu niske rezolucije: strip reči u oblačićima sa šiljcima, tragovi na podu,
 // blic ekrana, strip table na početku talasa i uvodna tabla pri pokretanju. Stanje je u systems/fx.js.
 import { G, words, decals } from '../core/state.js';
-import { JUICE } from '../config.js';
+import { JUICE, ENERGY } from '../config.js';
 import { PAL } from '../data/palette.js';
 import { HIT_WORDS } from '../data/hitwords.js';
 import { canvas, prect } from './pixel.js';
@@ -162,4 +162,67 @@ export function drawBoot(b, bw, bh, t) {
   // kraj: ekran se "zatvara" rešetkom
   const end = JUICE.boot - .35;
   if (t > end) { const f = (t - end) / .35, step = Math.max(1, Math.round(6 * (1 - f))); b.fillStyle = PAL.k; for (let y = 0; y < bh; y++) if (y % step === 0) b.fillRect(0, y, bw, 1); }
+}
+
+// --- SUPERNOVA (stanje G.nova iz systems/super.js; t u stvarnim sekundama, punjenje traje ENERGY.charge) ---
+// Pod igračem: ekran tamni, iskre se slivaju u igrača, prsten se skuplja, vatrena kugla raste iza njega.
+// Iznad svega: beli pa žuti blic, rotirajući zraci, tri debela talasa, iskre, natpis SUPERNOVA! slovo po slovo.
+const nrnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }; // isto u svakom frejmu
+const NOVA_WORD = 'SUPERNOVA!';
+
+export function drawNovaUnder(b, bw, bh, toB) {
+  const n = G.nova; if (!n || n.t >= ENERGY.charge) return;
+  const f = n.t / ENERGY.charge, [cx, cy0] = toB(n.x, n.y), cy = cy0 - 4;
+  b.fillStyle = 'rgba(0,0,20,' + (f * .55).toFixed(2) + ')'; b.fillRect(0, 0, bw, bh);
+  for (let i = 0; i < 48; i++) { // iskre teku ka centru, sa kratkim tragom
+    const a = nrnd(i) * TAU + i, q = (f * 2 + nrnd(i + 50)) % 1, r = (1 - q) * (90 + nrnd(i + 7) * 60);
+    const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * .7, c = i % 3 ? PAL.y : i % 2 ? PAL.w : PAL.o;
+    prect(b, x, y, 2, 2, c); prect(b, x + (cx - x) * .08, y + (cy - y) * .08, 1, 1, c);
+  }
+  const cr = Math.round((1 - f) * 50 / 3) * 3 + 8; // prsten se skuplja ka igraču
+  for (let i = 0; i < 40; i++) { const a = i / 40 * TAU - n.t * 4; prect(b, cx + Math.cos(a) * cr, cy + Math.sin(a) * cr * .7, 2, 1, PAL.y); }
+  const g = 5 + f * 10; // vatrena kugla iza igrača: narandžasta, žuta, bela
+  for (const [r, c] of [[g + 3, PAL.o], [g + 1.5, PAL.y], [g * .6, PAL.w]]) {
+    b.fillStyle = c;
+    for (let yy = -r; yy <= r; yy++) { const hw = Math.round(Math.sqrt(r * r - yy * yy) * 1.3); b.fillRect(Math.round(cx - hw), Math.round(cy - 2 + yy * .8), hw * 2, 1); }
+  }
+}
+
+export function drawNovaOver(b, bw, bh, toB) {
+  const n = G.nova; if (!n) return;
+  const [cx, cy0] = toB(n.x, n.y), cy = cy0 - 4, boom = n.t - ENERGY.charge;
+  if (boom < 0) { if (Math.floor(n.t * (8 + n.t / ENERGY.charge * 20)) % 2 === 0) { b.fillStyle = 'rgba(255,255,255,.18)'; b.fillRect(0, 0, bw, bh); } return; }
+  const big = Math.max(bw, bh);
+  if (boom < .06) { b.fillStyle = PAL.w; b.fillRect(0, 0, bw, bh); return; } // beli blic preko svega
+  if (boom < .12) { b.fillStyle = 'rgba(255,224,44,.6)'; b.fillRect(0, 0, bw, bh); }
+  if (boom < .9) { // zraci svetla
+    const L = 40 + boom * big * 1.4, fade = boom < .5 ? 1 : 1 - (boom - .5) / .4;
+    b.globalAlpha = Math.max(0, fade) * .75;
+    for (let i = 0; i < 14; i++) {
+      const a = i / 14 * TAU + boom * 1.2, w = .07; b.fillStyle = i % 2 ? PAL.y : PAL.w;
+      b.beginPath(); b.moveTo(cx, cy); b.lineTo(cx + Math.cos(a - w) * L, cy + Math.sin(a - w) * L * .7); b.lineTo(cx + Math.cos(a + w) * L, cy + Math.sin(a + w) * L * .7); b.fill();
+    }
+    b.globalAlpha = 1;
+  }
+  for (const [d, c, th] of [[0, PAL.w, 5], [.08, PAL.y, 4], [.16, PAL.o, 3]]) { // tri debela talasa u koracima
+    const a0 = boom - d; if (a0 < 0 || a0 > .8) continue;
+    const rr = Math.floor(a0 * big * 1.1 / 4) * 4, k = Math.max(24, rr | 0);
+    for (let i = 0; i < k; i++) { const a = i / k * TAU; prect(b, cx + Math.cos(a) * rr - th / 2, cy + Math.sin(a) * rr * .7 - th / 2, th, th, c); }
+  }
+  if (boom < .3) { const g = Math.round((.3 - boom) * 90); prect(b, cx - g / 2, cy - g * .3, g, g * .6, PAL.w); } // jezgro se raspadne
+  if (boom < .9) for (let i = 0; i < 50; i++) { // iskre na sve strane
+    const a = nrnd(i + 200) * TAU, sp = 90 + nrnd(i + 300) * 200, r = sp * Math.min(boom, .7) - 40 * boom * boom;
+    prect(b, cx + Math.cos(a) * r, cy + Math.sin(a) * r * .7, 2, 2, i % 4 ? PAL.y : PAL.w);
+  }
+  // SUPERNOVA! slova udaraju jedno po jedno, pa skakuću; pred kraj trepću i nestanu
+  if (boom > .05 && boom < ENERGY.show - .1) {
+    const k = Math.max(3, Math.min(6, Math.floor(bw / 70))) + (boom < .12 ? 1 : 0), x0 = Math.round(bw / 2 - textWidth(NOVA_WORD, k) / 2), y0 = Math.round(bh * .2);
+    if (boom > ENERGY.show - .4 && Math.floor(boom * 16) % 2) return;
+    [...NOVA_WORD].forEach((c, i) => {
+      const a0 = boom - .05 - i * .03; if (a0 < 0) return;
+      const dy = a0 < .05 ? -k * 3 : Math.floor(boom * 10 - i) % 5 === 0 ? -k : 0, x = x0 + i * 4 * k, col = a0 < .05 ? PAL.w : PAL.y;
+      for (let o = 1; o <= Math.max(1, k >> 1); o++) btext(b, c, x + o, y0 + dy + o, PAL.R, k); // senka
+      btext(b, c, x, y0 + dy, col, k);
+    });
+  }
 }

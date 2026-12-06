@@ -10,7 +10,7 @@ import { drawGround } from './ground.js';
 import { drawItem, drawEnemy, drawPlayer, drawCorpse } from './entities.js';
 import { drawHud, drawHandPreview, drawHandGloves } from './hud.js';
 import { drawCrt } from './crt.js';
-import { drawWords, drawDecals, drawFlash, drawSplash, drawBoot } from './juice.js';
+import { drawWords, drawDecals, drawFlash, drawSplash, drawBoot, drawNovaUnder, drawNovaOver } from './juice.js';
 
 const buf = canvas(1, 1), b = buf.getContext('2d');
 const hbuf = canvas(1, 1), hb = hbuf.getContext('2d'); // HUD u manjem baferu, pa uvećan (RETRO.hudScale)
@@ -63,9 +63,11 @@ export function render() {
   drawShots();
   for (const c of corpses) drawCorpse(b, c, V);
   for (const e of enemies) if (vis(e.x, e.y, e.r * 2.5)) drawEnemy(b, e, V);
+  if (playing) { b.setTransform(1, 0, 0, 1, 0, 0); drawNovaUnder(b, bw, bh, toB); } // supernova: tama i punjenje ispod igrača
   if (playing || pile.length) drawPileAndPlayer();
   b.setTransform(1, 0, 0, 1, 0, 0);
   drawEffects();
+  if (playing) drawNovaOver(b, bw, bh, toB); // zraci, talasi, natpis
   if (app.hitboxes) drawHitboxes();
   drawFlash(b, bw, bh);
   if (playing) drawSplash(b, bw, bh);
@@ -86,10 +88,9 @@ export function render() {
   drawCrt(ctx, V.PX);
 }
 
-// Polje magneta: tačkasti prstenovi koji putuju ka igraču i "mravlje" linije do komada koje vuče.
+// Polje magneta: "mravlje" linije do komada koje vuče (tačkasti prstenovi oko igrača su izbačeni, Vuk ih ne voli).
 function drawField() {
-  const [px, py] = toB(P.x, P.y), R0 = G.pileR * V.Z, R2 = (G.pileR + S.range) * V.Z;
-  if (G.hold) for (let i = 0; i < 3; i++) { const f = 1 - ((G.t * .55 + i / 3) % 1); pring(b, px, py, R0 + (R2 - R0) * f, f > .66 ? PAL.d : PAL.B, 5, G.t * .3); }
+  const [px, py] = toB(P.x, P.y);
   b.fillStyle = PAL.B;
   const off = Math.floor(G.t * 20) % 4;
   for (const it of junk) {

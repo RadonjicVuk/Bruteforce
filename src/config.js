@@ -129,6 +129,8 @@ export const ENERGY = {
   shardSpeed: 950,   // brzina otpada koji leti na sve strane
   inv: 1.5,          // sekunde neranjivosti posle
   confirm: 0.3,      // koliko dugo moraš držati dve pesnice da bi se aktivirala
+  charge: 0.75,      // punjenje pre eksplozije (stvarno vreme): svet stoji, energija se sliva u igrača (crta gfx/juice.js → drawNova*)
+  show: 1.6,         // koliko dugo traje prikaz eksplozije posle punjenja (zraci, talasi, natpis)
 };
 
 // Kontrola rukom preko kamere (taster F).

@@ -7,7 +7,8 @@ import { startWave } from '../systems/waves.js';
 import { TAGS } from '../data/upgrades.js';
 import { PAL } from '../data/palette.js';
 import { handImage, iconImage, FIST, PALM } from '../gfx/hands.js';
-import { startDemo } from './demo.js';
+import { startAttract } from './attract.js';
+import { splitLetters, countUp, addShine } from './juice-ui.js';
 import { MAPS } from '../data/maps.js';
 import { owns, selectedMap, buyMap, selectMap, syncMaps, shopProvider, handlePaymentReturn } from '../systems/maps.js';
 import { mapPreview } from '../gfx/ground.js';
@@ -17,19 +18,25 @@ const SCREENS = ['menu', 'over', 'pick', 'pause', 'maps'];
 let choices = [];
 
 export function hideAll() { for (const s of SCREENS) $(s).classList.add('hid'); }
-export function showPause(on) { $('pause').classList.toggle('hid', !on); }
-export function showMenu() { $('menu').classList.remove('hid'); $('play').focus(); }
+export function showPause(on) { $('pause').classList.toggle('hid', !on); if (on) replay($('pause')); }
+export function showMenu() { $('menu').classList.remove('hid'); replay($('menu')); $('play').focus(); }
 // Kraj uvodne strip table (gfx/juice.js → drawBoot): istekla je ili je igrač pritisnuo taster / kliknuo.
 export function endBoot() { if (app.mode !== 'boot') return; app.mode = 'menu'; if (!mapsOpen()) showMenu(); }
 
 export function openPick() {
   G.wState = 'pick';
   choices = rollChoices(3);
-  $('pickT').textContent = 'TALAS ' + G.wave + ' OČIŠĆEN';
+  $('pickT').dataset.t = 'TALAS ' + G.wave + ' OČIŠĆEN'; splitLetters($('pickT'));
   $('cards').innerHTML = choices.map(card).join('');
   app.mode = 'pick';
   setPickProgress(null, 0, '');
   $('pick').classList.remove('hid');
+  replay($('pick'));
+}
+
+// Ponovo pusti ulazne animacije table (tabla se pali, slova padaju, kartice se dele, drmanje).
+function replay(el) {
+  el.querySelectorAll('.tv-on, .drop .ch, .shake, .stats.pop div, #cards .card').forEach(n => { n.style.animation = 'none'; void n.offsetWidth; n.style.animation = ''; });
 }
 
 // Kartica nadogradnje (bez uputstva sa šakom; to je na početnoj strani): ikonica, kategorija, ime,
@@ -58,10 +65,10 @@ function renderMaps() {
     const own = owns(m.k), on = m.k === sel;
     const btn = on ? '<button class="pick on" disabled>✓ Izabrana</button>'
       : own ? '<button class="pick alt" data-sel="' + m.k + '">Izaberi</button>'
-      : '<button class="pick buy" data-buy="' + m.k + '">Kupi · ' + m.price + ' RSD</button>';
-    return '<div class="mapcard' + (on ? ' on' : '') + '" style="--mc:' + m.border + '">'
+      : '<button class="pick buy juicy" data-buy="' + m.k + '">Kupi · ' + m.price + ' RSD</button>';
+    return '<div class="mapcard deal' + (on ? ' on march' : '') + '" style="--i:' + MAPS.indexOf(m) + ';--mc:' + m.border + ';--mw:4px;--ml:8px">'
       + '<canvas width="168" height="84" data-prev="' + m.k + '"></canvas>'
-      + '<div class="mt"><span class="t">' + m.n + '</span>' + (own ? '' : '<span class="price">' + m.price + ' RSD</span>') + '</div>'
+      + '<div class="mt"><span class="t">' + m.n + '</span>' + (own ? '' : '<span class="price swing">' + m.price + ' RSD</span>') + '</div>'
       + '<span class="d">' + m.d + '</span>' + btn + '</div>';
   }).join('');
   $('mapcards').querySelectorAll('canvas').forEach(c => mapPreview(MAPS.find(m => m.k === c.dataset.prev), c));
@@ -90,11 +97,17 @@ export function choose(i) {
   startWave();
 }
 
+// Kraj igre: statistika iskače jedna po jedna, a brojke se odbrojavaju od nule (ui/juice-ui.js).
+const clock = n => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
 export function showOver() {
   const t = Math.floor(G.t);
-  $('ostats').innerHTML = [['Talas', G.wave], ['Ubistava', G.kills], ['Najveća gomila', G.best + ' kom'], ['Vreme', Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0')]]
-    .map(([a, b]) => '<div>' + a + '<b>' + b + '</b></div>').join('');
-  setTimeout(() => { if (app.mode === 'over') $('over').classList.remove('hid'); }, 700);
+  const rows = [['Talas', G.wave, String], ['Ubistava', G.kills, String], ['Najveća gomila', G.best, n => n + ' kom'], ['Vreme', t, clock]];
+  $('ostats').innerHTML = rows.map(([a], i) => '<div style="--i:' + i + '">' + a + '<b class="count">0</b></div>').join('');
+  setTimeout(() => {
+    if (app.mode !== 'over') return;
+    $('over').classList.remove('hid'); replay($('over'));
+    $('ostats').querySelectorAll('b').forEach((el, i) => { const [, v, f] = rows[i]; el.textContent = f(0); setTimeout(() => countUp(el, v, 700, f), 600 + i * 150); });
+  }, 700);
 }
 
 export function bindScreens({ onStart, onResume, onMenu }) {
@@ -122,5 +135,8 @@ export function bindScreens({ onStart, onResume, onMenu }) {
   // početna strana: male šake u legendi i animacija kako se igra rukama
   const img = { palm: PALM('y').toDataURL(), fist: FIST('b').toDataURL() };
   document.querySelectorAll('.legend img').forEach(el => { const h = el.dataset.h; el.src = img[h] || handImage(+h); });
-  startDemo($('demo'), document.querySelectorAll('.legend li'));
+  startAttract($('demo'), document.querySelectorAll('.legend li'));
+  // juice: naslovi razbijeni na slova (skakuću u css/juice-ui.css), odsjaj preko glavnih dugmadi
+  document.querySelectorAll('.split').forEach(splitLetters);
+  document.querySelectorAll('button.shine-on').forEach((el, i) => addShine(el, i * .5));
 }

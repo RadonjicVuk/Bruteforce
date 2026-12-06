@@ -2,10 +2,10 @@
 // dve pesnice (data/gestures.js) ili taster Q pokreće SUPERNOVU: udarni talas oko tebe, sav otpad
 // sa gomile leti na sve strane, a ti si kratko neranjiv.
 import { G, P, S, pile, enemies } from '../core/state.js';
-import { ENERGY, WAVES, JUICE } from '../config.js';
+import { ENERGY, WAVES } from '../config.js';
 import { rnd, TAU } from '../util/math.js';
 import { SFX } from '../data/sounds.js';
-import { part, ring, hitstop, banner, ftext, shake, flash, word, slowmo } from './fx.js';
+import { part, ring, hitstop, banner, shake, flash, slowmo, decal } from './fx.js';
 import { hurtE } from './combat.js';
 
 export const superReady = () => G.energy >= ENERGY.max;
@@ -18,9 +18,27 @@ export function gainEnergy(e) {
   if (!was && superReady()) { banner('SUPER MOĆ SPREMNA', 1.4, '#2cf0ff'); SFX.up(); }
 }
 
+// Dve pesnice / Q: prvo PUNJENJE (svet stoji ENERGY.charge sekundi, energija se sliva u igrača), pa EKSPLOZIJA (blast).
+// G.nova = { t, x, y, fired }: t teče u stvarnom vremenu (updateNova iz core/loop.js), crta ga gfx/juice.js.
 export function trySuper() {
-  if (!superReady()) return;
-  G.energy = 0; G.superT = ENERGY.inv;
+  if (!superReady() || G.nova) return;
+  G.energy = 0;
+  G.nova = { t: 0, x: P.x, y: P.y, fired: false };
+  P.inv = Math.max(P.inv, ENERGY.charge + ENERGY.inv);
+  hitstop(ENERGY.charge); // svet se zamrzne dok traje punjenje
+  SFX.charge();
+}
+
+export function updateNova(raw) {
+  const n = G.nova;
+  if (!n) return;
+  n.t += raw;
+  if (!n.fired && n.t >= ENERGY.charge) { n.fired = true; blast(); }
+  if (n.t >= ENERGY.charge + ENERGY.show) G.nova = null;
+}
+
+function blast() {
+  G.superT = ENERGY.inv;
   P.inv = Math.max(P.inv, ENERGY.inv);
   const R = ENERGY.radius + G.pileR;
   const dmg = ENERGY.dmg * S.dmg * (1 + (G.wave - 1) * WAVES.hpPerWave);
@@ -38,9 +56,9 @@ export function trySuper() {
   ring(P.x, P.y, R, '#2cf0ff', .5); ring(P.x, P.y, R * .7, '#ffffff', .35); ring(P.x, P.y, R * .4, '#ffe02c', .25);
   for (let i = 0; i < 60; i++) { const a = rnd(0, TAU), v = rnd(200, 1100); part(P.x, P.y, Math.cos(a) * v, Math.sin(a) * v, rnd(.3, .7), Math.random() < .5 ? '#2cf0ff' : '#ffe02c', rnd(2, 4), 0); }
   hitstop(.12); SFX.slam(); SFX.fire(300);
-  shake(JUICE.shake.super); flash(.06); slowmo(.35);
-  banner('SUPERNOVA', 1.4, '#2cf0ff');
-  ftext(P.x, P.y - 30, 'SUPERNOVA!', '#2cf0ff', 22);
+  shake(1); flash(.12, '#ffe02c'); slowmo(.35);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; decal(P.x + Math.cos(a) * 26, P.y + Math.sin(a) * 26, 24); } // garež oko igrača
+  decal(P.x, P.y, 30);
 }
 
 export function updateSuper(dt) {

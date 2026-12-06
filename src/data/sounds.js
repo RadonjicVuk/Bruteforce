@@ -15,6 +15,7 @@ export const SFX = {
   up() { [523, 659, 784, 1047].forEach((f, i) => tone(f, .08, 'square', .07, 0, i * .06)); tone(1047, .25, 'triangle', .12, 0, .24); },
   wave() { [392, 392, 523].forEach((f, i) => tone(f, .1, 'square', .07, 0, i * .12)); tone(784, .3, 'square', .06, 0, .36); },
   rip() { if (!thr('rip', 90)) return; tone(300, .25, 'square', .06, 1600); },
+  charge() { tone(110, .75, 'square', .05, 1400); tone(55, .75, 'triangle', .3, 440); nz(.7, .12, 6000, 'highpass'); }, // punjenje supernove (zvuk raste)
   slam() { nz(.6, .6, 1200, 'lowpass', 50); tone(90, .5, 'triangle', .5, 30); },
   over() { [523, 466, 392, 330, 262].forEach((f, i) => tone(f, .2, 'square', .08, 0, i * .2)); tone(131, .8, 'triangle', .3, 65, 1); },
   beat(f) { tone(f, .12, 'triangle', .28); tone(f * 2, .05, 'square', .025); },
