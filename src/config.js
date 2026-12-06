@@ -192,5 +192,5 @@ export const JUICE = {
   decals: 70,         // najviše tragova (gari i ulja) na podu
   decalLife: 16,      // sekundi pre nego što trag izbledi
   splash: 1.7,        // trajanje strip table na početku talasa (s)
-  boot: 3.4,          // trajanje uvodne strip table pri pokretanju igre (preskače se bilo kojim tasterom)
+  boot: 3.4,          // trajanje uvodne strip table pri pokretanju igre; posle ide sama na početnu (taster je i dalje preskače)
 };

@@ -93,8 +93,7 @@
 @keyframes gl { 0%, 55% { left: -40% } 100% { left: 130% } }
 
 /* ---------- dugmad: diše, na hover se klati, na klik se zgnječi ---------- */
-button.juicy { animation: breathe 2.38s steps(2) infinite }
-@keyframes breathe { 50% { box-shadow: inset 4px 4px 0 var(--hi), inset -4px -4px 0 var(--lo), 0 0 0 4px var(--k), 0 0 0 8px var(--bg) } }
+/* (bez okvira koji pulsira oko dugmeta: Vuk ga ne želi) */
 button.juicy:hover { animation: wiggle .3s steps(3) infinite; transform: translateY(-2px) }
 @keyframes wiggle { 0%, 100% { rotate: 0deg } 33% { rotate: -2deg } 66% { rotate: 2deg } }
 button.juicy:active { animation: none; scale: 1.06 .9 }

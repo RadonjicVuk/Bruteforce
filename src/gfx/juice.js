@@ -158,7 +158,6 @@ export function drawBoot(b, bw, bh, t) {
     const sk = Math.max(1, k >> 2);
     bold(b, 'SILA JE SADA U TVOJOJ RUCI', cx, cy + k * 5 / 2 + 22, PAL.b, sk + 1, PAL.B);
   }
-  if (t > landed + .8 && Math.floor(t * 3) % 2) btext(b, 'PRITISNI BILO ŠTA', cx, bh - 22, PAL.S, Math.max(1, k >> 2), 'center');
   // kraj: ekran se "zatvara" rešetkom
   const end = JUICE.boot - .35;
   if (t > end) { const f = (t - end) / .35, step = Math.max(1, Math.round(6 * (1 - f))); b.fillStyle = PAL.k; for (let y = 0; y < bh; y++) if (y % step === 0) b.fillRect(0, y, bw, 1); }
