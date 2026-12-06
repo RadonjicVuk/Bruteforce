@@ -9,7 +9,7 @@ import { updateFx, updateFxReal } from '../systems/fx.js';
 import { render } from '../gfx/render.js';
 import { updateNova } from '../systems/super.js';
 import { updateDebugPanel } from '../debug/debug.js';
-import { endBoot } from '../ui/screens.js';
+import { tickBoot } from '../ui/loader.js';
 
 let last = performance.now(), fps = 60, fpsT = 0, fpsN = 0;
 
@@ -37,7 +37,7 @@ function frame(now) {
   } else if (app.mode === 'over') updateFx(raw);
   if (app.mode === 'play' || app.mode === 'over') updateFxReal(raw);
   if (app.mode === 'play') updateNova(raw); // supernova: punjenje i prikaz teku u stvarnom vremenu (hit-stop ih ne zaustavlja)
-  else if (app.mode === 'boot') { app.bootT += raw; if (app.bootT >= JUICE.boot) endBoot(); }
+  else if (app.mode === 'boot') tickBoot(raw); // uvodna tabla; čeka na sloganu dok se učitava (ui/loader.js)
 
   readHand();
   updateHandPick(raw);

@@ -12,6 +12,7 @@ import { drawHud, drawStats, drawLvlMarks, drawHandPreview, drawHandGloves } fro
 import { drawCrt } from './crt.js';
 import { drawWords, drawDecals, drawFlash, drawSplash, drawBoot, drawNovaUnder, drawNovaOver, drawReadyAura } from './juice.js';
 import { superReady } from '../systems/super.js';
+import { LOAD } from '../ui/loader.js';
 import { drawRivalWorld, drawRivalPile, foeTrail } from './rival.js';
 
 const buf = canvas(1, 1), b = buf.getContext('2d');
@@ -32,6 +33,19 @@ function layout() {
   cam.viewW = bw / Z; cam.viewH = bh / Z;
 }
 
+// Uvodna strip tabla (i traka učitavanja na njoj). Ne treba joj ništa od sprajtova, pa se crta i pre nego što stignu.
+export function renderBoot() {
+  const { ctx, cv } = view;
+  layout();
+  const { bw, bh } = V;
+  b.setTransform(1, 0, 0, 1, 0, 0); b.imageSmoothingEnabled = false;
+  drawBoot(b, bw, bh, app.bootT, LOAD);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(buf, 0, 0, bw * V.PX, bh * V.PX);
+  drawCrt(ctx, V.PX);
+}
+
 export function render() {
   const { ctx, cv } = view;
   layout();
@@ -45,15 +59,7 @@ export function render() {
   }
   const vis = (x, y, r) => { const sx = x * Z + V.ox, sy = y * Z + V.oy, m = r * Z + 8; return sx > -m && sx < bw + m && sy > -m && sy < bh + m; };
   const playing = app.mode !== 'menu' && app.mode !== 'boot';
-  if (app.mode === 'boot') { // uvodna strip tabla, svet se još ne crta
-    b.setTransform(1, 0, 0, 1, 0, 0); b.imageSmoothingEnabled = false;
-    drawBoot(b, bw, bh, app.bootT);
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
-    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
-    ctx.drawImage(buf, 0, 0, bw * V.PX, bh * V.PX);
-    drawCrt(ctx, V.PX);
-    return;
-  }
+  if (app.mode === 'boot') return renderBoot(); // uvodna strip tabla, svet se još ne crta
 
   b.setTransform(1, 0, 0, 1, 0, 0);
   b.imageSmoothingEnabled = false;

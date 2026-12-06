@@ -18,7 +18,7 @@ export async function toggleHand() {
 export function autoStartHand() { if (!hand.on && !busy && !optOut) startHand(); }
 
 export async function startHand() {
-  busy = true; hand.status = 'UČITAVAM';
+  busy = true; hand.status = 'UČITAVAM'; hand.load = 'cam'; // hand.load prati ekran učitavanja (ui/loader.js)
   try {
     if (!navigator.mediaDevices?.getUserMedia) throw new Error('nema kamere');
     const [cw, ch] = HAND.camera; // šire od 320x240, jer obe ruke moraju da stanu u kadar i da budu dovoljno krupne
@@ -28,20 +28,24 @@ export async function startHand() {
     await v.play();
     hand.video = v;
     if (!landmarker) {
+      hand.load = 'lib';
       const { FilesetResolver, HandLandmarker } = await import(HAND.lib);
       const files = await FilesetResolver.forVisionTasks(HAND.wasm);
+      hand.load = 'model';
       landmarker = await HandLandmarker.createFromOptions(files, {
         baseOptions: { modelAssetPath: HAND.model, delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 2 });
       // Zagrevanje: prvo prepoznavanje traje dugo (GPU pravi šejdere i rezerviše memoriju) i zamrzne stranicu
       // na trenutak. Zato ga radimo odmah ovde (na početnoj strani), a ne u prvom frejmu igre.
+      hand.load = 'warm';
+      await new Promise(r => requestAnimationFrame(() => setTimeout(r))); // da ekran učitavanja stigne da pokaže ZAGREVANJE pre zamrzavanja
       lastTs = performance.now();
       landmarker.detectForVideo(v, lastTs);
     }
-    hand.on = true; hand.status = '';
+    hand.on = true; hand.status = ''; hand.load = 'ok';
   } catch (err) {
     console.warn('kamera:', err);
     stopHand();
-    hand.status = 'NEMA KAMERE';
+    hand.status = 'NEMA KAMERE'; hand.load = 'fail';
     optOut = true; // bez kamere se igra tastaturom; F pokušava ponovo
   }
   busy = false;

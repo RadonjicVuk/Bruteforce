@@ -119,48 +119,91 @@ export function drawSplash(b, bw, bh) {
   if (sp.sub) bold(b, sp.sub, bw / 2 + off * 1.3, ty + k * 5 + 4, PAL.w, ks, null);
 }
 
-// Uvodna tabla pri pokretanju (app.mode 'boot'): slova BRUTEFORCE padaju jedno po jedno i udaraju,
-// iza njih eksplodira strip oblačić, pa slogan. t = sekunde od početka.
-const LOGO = 'BRUTEFORCE';
-export function drawBoot(b, bw, bh, t) {
+// Uvodna tabla pri pokretanju (app.mode 'boot'): slova BRUTEFORCE padaju jedno po jedno i udaraju (beli blesak, prašina),
+// iza njih eksplodira strip oblačić, žuto-crne trake uleću gore i dole, pa se slogan otkuca slovo po slovo.
+// Dok se igra još učitava (ui/loader.js) tabla stoji na sloganu i ispod njega pokazuje traku učitavanja.
+// t = sekunde od početka (stoji dok se čeka), now = stvarno vreme za sitne animacije koje teku i dok tabla čeka.
+const LOGO = 'BRUTEFORCE', TAG = 'SILA JE SADA U TVOJOJ RUCI';
+export function drawBoot(b, bw, bh, t, load = null) {
+  const now = performance.now() / 1000;
   b.fillStyle = PAL.k; b.fillRect(0, 0, bw, bh);
-  const k = Math.max(3, Math.min(10, Math.floor(bw / 45))), lw = textWidth(LOGO, k), cx = bw >> 1, cy = Math.round(bh * .42);
-  const landed = .25 + LOGO.length * .09 + .12;
+  const k = Math.max(3, Math.min(10, Math.floor(bw / 45))), lw = textWidth(LOGO, k), cx = bw >> 1, cy = Math.round(bh * .4);
+  const hitAt = i => .25 + i * .09 + .12, landed = hitAt(LOGO.length - 1);
   let sx = 0, sy = 0;
   // tresenje kad slovo udari i kad pukne oblačić
   for (let i = 0; i <= LOGO.length; i++) {
-    const hit = i < LOGO.length ? .25 + i * .09 + .12 : landed;
+    const hit = i < LOGO.length ? hitAt(i) : landed;
     const d = t - hit; if (d > 0 && d < .12) { const a = (i < LOGO.length ? 2 : 6) * (1 - d / .12); sx += Math.round((Math.random() * 2 - 1) * a); sy += Math.round((Math.random() * 2 - 1) * a); }
   }
-  // brze linije iz centra
+  const pop = Math.min(1, Math.max(0, (t - landed) / .12)), rx = (lw / 2 + 14) * (.4 + .6 * pop), ry = (k * 5 / 2 + 14) * (.4 + .6 * pop);
   if (t > landed) {
-    const n = 28, rot = t * .4;
+    // brze linije iz centra (vrte se i dok tabla čeka)
+    const n = 28, rot = now * .4;
     for (let i = 0; i < n; i++) {
       const a = i / n * TAU + rot, r0 = lw * .45 + ((i * 17) % 20), r1 = Math.max(bw, bh);
       for (let r = r0; r < r1; r += 2) prect(b, cx + Math.cos(a) * r + sx, cy + Math.sin(a) * r * .6 + sy, 1, 1, i % 2 ? PAL.d : PAL.B);
     }
-    const pop = Math.min(1, (t - landed) / .12), rx = (lw / 2 + 14) * (.4 + .6 * pop), ry = (k * 5 / 2 + 14) * (.4 + .6 * pop);
+    // oblačić diše u koracima
+    const br = pop < 1 ? 0 : Math.floor(now * 3) % 2;
     for (const [grow, c] of [[3, PAL.k], [2, PAL.o], [-1, PAL.y]]) {
-      b.fillStyle = c; burstRows(cx + sx, cy + sy, rx + grow, ry + grow, 16, .28, .13, (x, y, w) => b.fillRect(x, y, w, 1));
+      b.fillStyle = c; burstRows(cx + sx, cy + sy, rx + grow + br, ry + grow + br, 16, .28, .13, (x, y, w) => b.fillRect(x, y, w, 1));
     }
   }
+  // žuto-crne trake uleću gore i dole kad pukne oblačić i klize
+  if (t > landed) {
+    const th = Math.max(4, k), q = Math.min(1, (t - landed) / .2), off = Math.round((1 - q) * th * 2), sh = Math.floor(now * 8) % 8;
+    for (const [y0, dir] of [[-off, 1], [bh - th + off, -1]]) {
+      prect(b, 0, y0, bw, th, PAL.y);
+      for (let x = -16 + ((sh * dir * 2) % 16 + 16) % 16; x < bw + th; x += 16) for (let r = 0; r < th; r++) prect(b, x + r - th, y0 + r, 8, 1, PAL.k);
+    }
+  }
+  // slova: padaju, udare (beli blesak + prašina), posle skakuću u talasu kao naslovi u meniju
   let x = cx - lw / 2;
   for (let i = 0; i < LOGO.length; i++) {
-    const t0 = .25 + i * .09, q = Math.min(1, Math.max(0, (t - t0) / .12));
+    const t0 = .25 + i * .09, q = Math.min(1, Math.max(0, (t - t0) / .12)), lx = x + (4 * k - k) / 2;
     if (t >= t0) {
-      const y = cy - (k * 5 >> 1) - (1 - q) ** 2 * bh * .6;
-      const lx = x + (4 * k - k) / 2;
-      bold(b, LOGO[i], lx + sx, y + sy, PAL.r, k, PAL.R);
+      const hop = t > landed + .3 ? [0, -2, -1, 0, 0, 0, 0, 0][((Math.floor(now * 6 - i * .7) % 8) + 8) % 8] * Math.max(1, k >> 2) : 0;
+      const y = cy - (k * 5 >> 1) - (1 - q) ** 2 * bh * .6 + hop, d = t - hitAt(i);
+      bold(b, LOGO[i], lx + sx, y + sy, d >= 0 && d < .07 ? PAL.w : PAL.r, k, PAL.R);
+      if (d >= 0 && d < .25) { const f = d / .25; // prašina levo i desno od slova
+        for (let j = 0; j < 3; j++) { const px = (2 + j * 3 + f * 10) * Math.max(1, k >> 2); prect(b, lx + sx - px, cy + (k * 5 >> 1) + 1 - j - f * 4, 1, 1, PAL.s); prect(b, lx + sx + px, cy + (k * 5 >> 1) + 1 - j - f * 4, 1, 1, PAL.s); }
+      }
     }
     x += 4 * k;
   }
-  if (t > landed + .35) {
-    const sk = Math.max(1, k >> 2);
-    bold(b, 'SILA JE SADA U TVOJOJ RUCI', cx, cy + k * 5 / 2 + 22, PAL.b, sk + 1, PAL.B);
+  // slogan se otkuca ispod oblačića, sa crnom podlogom da se lepo čita
+  const sk = Math.max(1, k >> 2) + 1, ty = Math.round(cy + ry * 1.28 + 12);
+  if (t > landed + .2) {
+    const nch = Math.min(TAG.length, Math.floor((t - landed - .2) * 60)), s = TAG.slice(0, nch), tw = textWidth(TAG, sk);
+    prect(b, cx - tw / 2 - 3, ty - 3, tw + 6, 5 * sk + 6, PAL.k);
+    btext(b, s, cx - tw / 2 + sk, ty + sk, PAL.B, sk); btext(b, s, cx - tw / 2, ty, PAL.b, sk);
+    if (nch < TAG.length && Math.floor(now * 8) % 2) prect(b, cx - tw / 2 + nch * 4 * sk, ty, 3 * sk, 5 * sk, PAL.b);
   }
+  // traka učitavanja: samo ako je tabla morala da stane i čeka
+  if (load && load.held) drawLoadBar(b, cx, ty + 5 * sk + 12, Math.round(Math.min(lw * .8, bw * .6)), load, now, sk);
   // kraj: ekran se "zatvara" rešetkom
   const end = JUICE.boot - .35;
   if (t > end) { const f = (t - end) / .35, step = Math.max(1, Math.round(6 * (1 - f))); b.fillStyle = PAL.k; for (let y = 0; y < bh; y++) if (y % step === 0) b.fillRect(0, y, bw, 1); }
+}
+
+// Traka učitavanja na uvodnoj tabli: segmenti se pune u koracima (poslednji trepće belo), procenat desno,
+// ispod šta se učitava. Kad čeka dozvolu za kameru: DOZVOLI KAMERU GORE trepće; posle ENTER: BEZ KAMERE.
+function drawLoadBar(b, cx, y, w, L, now, s) {
+  const n = 20, gap = 1, sw = Math.max(2, Math.floor((w - (n - 1) * gap) / n)), bw = n * sw + (n - 1) * gap, x0 = Math.round(cx - bw / 2), h = 3 * s;
+  const on = Math.round(L.p * n), done = L.done, c = done ? PAL.g : PAL.y;
+  prect(b, x0 - 3, y - 3, bw + 6, h + 6, PAL.k); prect(b, x0 - 2, y - 2, bw + 4, 1, PAL.d); prect(b, x0 - 2, y + h + 1, bw + 4, 1, PAL.d);
+  prect(b, x0 - 2, y - 2, 1, h + 4, PAL.d); prect(b, x0 + bw + 1, y - 2, 1, h + 4, PAL.d);
+  for (let i = 0; i < n; i++) {
+    const lit = i < on, head = lit && i === on - 1 && !done && Math.floor(now * 6) % 2;
+    prect(b, x0 + i * (sw + gap), y, sw, h, lit ? (head ? PAL.w : c) : PAL.d);
+    if (lit) prect(b, x0 + i * (sw + gap), y, sw, 1, PAL.w); // svetla ivica gore
+  }
+  btext(b, Math.floor(L.p * 100) + '%', x0 + bw + 6, y + ((h - 5 * s) >> 1), c, s);
+  const blink = Math.floor(now * 2) % 2;
+  let msg = done ? 'SPREMNO' : L.msg ? L.msg + '.'.repeat(1 + Math.floor(now * 3) % 3) : '', mc = done ? PAL.g : PAL.S;
+  if (!done && L.camAsk) { msg = 'DOZVOLI KAMERU GORE'; mc = blink ? PAL.y : PAL.o; }
+  if (msg) btext(b, msg, cx, y + h + 4 + 2 * s, mc, s, 'center');
+  if (!done && L.canSkip) btext(b, 'ENTER: BEZ KAMERE', cx, y + h + 4 + 9 * s, blink ? PAL.w : PAL.s, s, 'center');
 }
 
 // --- SUPERNOVA (stanje G.nova iz systems/super.js; t u stvarnim sekundama, punjenje traje ENERGY.charge) ---

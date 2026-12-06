@@ -8,6 +8,8 @@ import { buildGround } from './gfx/ground.js';
 import { loadSheets } from './gfx/sheets.js';
 import { bindScreens } from './ui/screens.js';
 import { autoStartHand } from './core/hand.js';
+import { trackLoad, tickBoot } from './ui/loader.js';
+import { renderBoot } from './gfx/render.js';
 
 view.cv = document.getElementById('c');
 view.ctx = view.cv.getContext('2d');
@@ -21,11 +23,22 @@ function resize() {
 addEventListener('resize', resize);
 resize();
 
-try { await Promise.all([buildSprites(),loadSheets(),buildGround()]); } catch (err) { document.getElementById('play').disabled=true; document.getElementById('play').textContent='Nedostaju spriteovi'; throw err; }
+// Uvodna strip tabla kreće odmah, dok se sprajtovi još učitavaju (crta je ova mala petlja dok ne krene glavna).
+// Na sloganu tabla čeka dok se sve ne učita i pokazuje traku (ui/loader.js, gfx/juice.js → drawBoot).
+let early = true, last = performance.now();
+requestAnimationFrame(function pre(now) {
+  if (!early) return;
+  tickBoot(Math.min(.05, (now - last) / 1000)); last = now;
+  renderBoot();
+  requestAnimationFrame(pre);
+});
+// Kamera i model za ruke se učitavaju odmah, paralelno sa sprajtovima (dozvola se traži dok je uvodna tabla),
+// a ne kad krene partija: učitavanje biblioteke i modela i prvo prepoznavanje inače zakoče prve sekunde igre.
+autoStartHand();
+trackLoad('font', document.fonts.ready);
+try { await Promise.all([trackLoad('spr', Promise.all([buildSprites(), loadSheets()])), trackLoad('arena', buildGround())]); } catch (err) { document.getElementById('play').disabled=true; document.getElementById('play').textContent='Nedostaju spriteovi'; throw err; }
 setupInput();
 bindScreens({ onStart: start, onResume: () => setPause(false), onMenu: toMenu });
 newGame(); // svet iza menija
+early = false;
 startLoop();
-// Kamera i model za ruke se učitavaju odmah (dok je početna strana), a ne kad krene partija:
-// učitavanje biblioteke i modela i prvo prepoznavanje inače zakoče prve sekunde igre.
-autoStartHand();

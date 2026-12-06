@@ -5,6 +5,7 @@ import { start, setPause } from './game.js';
 import { choose, mapsOpen, closeMaps, endBoot } from '../ui/screens.js';
 import { toggleDebug, handleDebugKey } from '../debug/debug.js';
 import { toggleHand } from './hand.js';
+import { skipCamera } from '../ui/loader.js';
 
 const NO_SCROLL = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'F2'];
 
@@ -14,6 +15,7 @@ function onKey(c) {
   if (c === 'KeyV') { app.crt = !app.crt; return; }
   if (c === 'KeyF') { toggleHand(); return; }
   const m = app.mode;
+  if (app.loading) { if (c === 'Enter') skipCamera(); return; } // dok se učitava: Enter = ne čekaj kameru (ui/loader.js)
   if (m === 'boot') return endBoot(); // bilo koji taster preskače uvodnu tablu
   if (mapsOpen()) { if (c === 'Escape') closeMaps(); return; } // u prodavnici mapa rade samo miš i Esc
   if (m === 'menu' && (c === 'Enter' || c === 'Space')) return start();
@@ -39,6 +41,7 @@ export function setupInput() {
   addEventListener('mousedown', e => {
     initAudio();
     input.mx = e.clientX; input.my = e.clientY;
+    if (app.loading) return skipCamera();
     if (app.mode === 'boot') return endBoot();
     if (e.button === 2 && app.mode === 'play') input.fire = 1;
   });
