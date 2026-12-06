@@ -5,6 +5,8 @@
 import { app } from '../core/state.js';
 import { drawSheet, hasSheet } from './sheets.js';
 import { SPR } from './sprites.js';
+import { drawNovaUnder, drawNovaOver, drawReadyAura } from './juice.js';
+import { ENERGY } from '../config.js';
 
 export const SCENE_W = 128, SCENE_H = 80;
 const SS = .95; // veličina sprajtova (kao igra kad je kamera malo odmaknuta)
@@ -31,6 +33,8 @@ function ground() {
 }
 const ring = (x, y, r, c, n = 28) => { for (let a = 0; a < n; a++) { const q = a / n * 6.283; R(x + Math.cos(q) * r, y + Math.sin(q) * r * .8, 2, 2, c); } };
 const sparks = (x, y, t, c) => { for (let i = 0; i < 6; i++) { const q = i * 1.05 + t * 3, d = 4 + (t * 40 % 8); R(x + Math.cos(q) * d, y + Math.sin(q) * d, 1, 1, c); } };
+const scorch = (x, y, r) => { for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) if (xx * xx + yy * yy * 2 <= r * r && (xx + yy) & 1) R(x + xx, y + yy, 1, 1, '#0008'); }; // garež na podu
+const shot = (x, y) => { R(x - 9, y, 9, 1, '#2c5cff'); R(x - 7, y + 1, 7, 1, C.p); R(x, y, 2, 2, C.w); }; // kao metak u igri
 const plus = (x, y, c) => { R(x - 2, y, 5, 1, c); R(x, y - 2, 1, 5, c); };
 // komad otpada (pravi sprajt iz assets/objects), okrenut u koracima od 90° kao u igri
 function junk(x, y, i, a = 0, k = .42) {
@@ -79,15 +83,28 @@ const SCENES = {
     hero(14, 40, t, k < .15 ? 'attack' : 'idle'); },
   blast(t, lv) { const ey = lv >= 2 ? 24 + 12 * Math.sin(t * 1.5) : 50;
     foe(100, ey, t, lv >= 3 && (t * 5 | 0) % 2); foe(116, ey + 8, t, lv >= 3 && (t * 5 | 0) % 3 === 1, 'super_battle_droid');
-    for (let i = 0; i < 6; i++) { const ph = (t + i * .18) % 1, x = 22 + ph * 112; let y = 52; if (lv >= 2) y = 52 + (ey - 4 - 52) * ease(ph * 1.6); if (lv >= 3 || x < 98) R(x, y, 6, 2, C.p); }
+    for (let i = 0; i < 6; i++) { const ph = (t + i * .18) % 1, x = 22 + ph * 112; let y = 52; if (lv >= 2) y = 52 + (ey - 4 - 52) * ease(ph * 1.6); if (lv >= 3 || x < 98) shot(x, y); }
     hero(16, 52, t, 'attack'); },
-  nova(t, lv) { const k = t % 2 / 2, px = 64, py = 40, hit = k > .28 && k < .5;
-    foe(16, 20, t, hit); foe(112, 62, t, hit, 'super_battle_droid'); foe(108, 18, t, hit); foe(20, 64, t, hit);
-    if (k < .2) { orbit(px, py, 6, 14, 4, t); for (let i = 0; i < Math.round(k * 60); i++) R(4 + i * 2, 75, 1, 3, C.m); }
-    else { const s = ease((k - .2) * 2.2); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; junk(px + Math.cos(a) * s * 70, py + Math.sin(a) * s * 55, i, t * 12); } }
-    const r = (k - .2) * (lv >= 2 ? 120 : 96); if (k > .2 && r < 70) { ring(px, py, r, C.p, 40); ring(px, py, r * .7, C.w, 30); ring(px, py, r * .4, C.y, 20); }
-    if (lv >= 3 && k > .5) { const r2 = (k - .5) * 100; if (r2 < 60) ring(px, py, r2, C.y, 36); }
-    hero(px, py, t, k > .18 && k < .3 ? 'attack' : 'idle'); },
+  // Ista supernova kao u igri (gfx/juice.js): aura spremne energije, punjenje (tama, iskre se slivaju, lik treperi belo),
+  // pa blic, zraci, tri talasa i SUPERNOVA! natpis; droidi odleću u luku, ostaje garež. Nivo 3: eho, drugi talas, otpad se vraća.
+  nova(t, lv) { const T = 3.4, ch = ENERGY.charge, k = t % T, px = 64, py = 42, ct = k - .7, boom = ct - ch, id = (x, y) => [x, y];
+    const far = lv >= 2 ? 1.25 : 1, D = [[18, 18, 0], [110, 20, 1], [16, 66, 0], [112, 66, 0]]; // droidi: x, y, super
+    if (boom > 0) for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; scorch(px + Math.cos(a) * 14, py + Math.sin(a) * 10, 3); } // garež
+    if (boom > 0) scorch(px, py, 6);
+    if (ct < 0) drawReadyAura(X, px, py, .8, t);
+    if (ct >= 0 && ct < ch) drawNovaUnder(X, SCENE_W, SCENE_H, id, { t: ct, x: px, y: py });
+    D.forEach(([x, y, sup], i) => { // prilaze dok se puni, pa odlete u luku
+      const dx = x - px, dy = y - py, d = Math.hypot(dx, dy), come = ease(k / .7) * .35, ex = px + dx * (1.35 - come) / far, ey = py + dy * (1.35 - come) / far;
+      if (boom < 0) return foe(ex, ey, t, false, sup ? 'super_battle_droid' : 'battle_droid');
+      const f = ease(boom / .7), fx = ex + dx / d * f * 90, fy = ey + dy / d * f * 50 - Math.sin(f * 3.14) * 16;
+      if (fx > -20 && fx < SCENE_W + 20 && fy < SCENE_H + 20) foe(fx, fy, t, boom < .5, sup ? 'super_battle_droid' : 'battle_droid'); });
+    if (boom < 0) orbit(px, py, 6, 14, ct < 0 ? 2 : 6, t);
+    else { const back = lv >= 3 && boom > 1 ? ease((boom - 1) / .5) : 0; // eho: otpad se vraća
+      for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + .3, s = ease(boom / .5) * 70 * (1 - back) + 14 * back; junk(px + Math.cos(a) * s, py + Math.sin(a) * s * .75, i, t * 12); } }
+    if (ct >= 0 && ct < ch) { if (hasSheet('player')) drawSheet(X, 'player', 'idle', t, px, py + 4, SS, false, Math.floor(ct * (8 + ct / ch * 20)) % 2 ? 'white' : 'n'); }
+    else hero(px, py, t, boom > 0 && boom < .3 ? 'attack' : 'idle');
+    if (ct >= 0 && boom < ENERGY.show) drawNovaOver(X, SCENE_W, SCENE_H, id, { t: ct, x: px, y: py }, 2);
+    if (lv >= 3 && boom > ENERGY.echoDelay && boom < ENERGY.echoDelay + .6) { const r = (boom - ENERGY.echoDelay) * 160; ring(px, py - 4, r, C.y, 44); ring(px, py - 4, r * .6, C.m, 30); } },
   heal(t, lv) { const px = 48, py = 42, k = t % 1.6 / 1.6, s = ease(k / .45);
     orbit(px, py, 4, 16, 1, t * .5);
     if (k < .45) junk(116 - (116 - px - 16) * s, 14 + (py - 14) * s, 2, t * 8); // komad leti ka gomili...

@@ -169,8 +169,9 @@ export function drawBoot(b, bw, bh, t) {
 const nrnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }; // isto u svakom frejmu
 const NOVA_WORD = 'SUPERNOVA!';
 
-export function drawNovaUnder(b, bw, bh, toB) {
-  const n = G.nova; if (!n || n.t >= ENERGY.charge) return;
+// n i kMax: kartica nadogradnje (gfx/cardscenes.js) crta istu animaciju u maloj sceni sa svojim stanjem i manjim natpisom.
+export function drawNovaUnder(b, bw, bh, toB, n = G.nova) {
+  if (!n || n.t >= ENERGY.charge) return;
   const f = n.t / ENERGY.charge, [cx, cy0] = toB(n.x, n.y), cy = cy0 - 4;
   b.fillStyle = 'rgba(0,0,20,' + (f * .55).toFixed(2) + ')'; b.fillRect(0, 0, bw, bh);
   for (let i = 0; i < 48; i++) { // iskre teku ka centru, sa kratkim tragom
@@ -187,8 +188,8 @@ export function drawNovaUnder(b, bw, bh, toB) {
   }
 }
 
-export function drawNovaOver(b, bw, bh, toB) {
-  const n = G.nova; if (!n) return;
+export function drawNovaOver(b, bw, bh, toB, n = G.nova, kMax = 6) {
+  if (!n) return;
   const [cx, cy0] = toB(n.x, n.y), cy = cy0 - 4, boom = n.t - ENERGY.charge;
   if (boom < 0) { if (Math.floor(n.t * (8 + n.t / ENERGY.charge * 20)) % 2 === 0) { b.fillStyle = 'rgba(255,255,255,.18)'; b.fillRect(0, 0, bw, bh); } return; }
   const big = Math.max(bw, bh);
@@ -215,7 +216,7 @@ export function drawNovaOver(b, bw, bh, toB) {
   }
   // SUPERNOVA! slova udaraju jedno po jedno, pa skakuću; pred kraj trepću i nestanu
   if (boom > .05 && boom < ENERGY.show - .1) {
-    const k = Math.max(3, Math.min(6, Math.floor(bw / 70))) + (boom < .12 ? 1 : 0), x0 = Math.round(bw / 2 - textWidth(NOVA_WORD, k) / 2), y0 = Math.round(bh * .2);
+    const k = Math.min(kMax, Math.max(3, Math.min(6, Math.floor(bw / 70)))) + (boom < .12 ? 1 : 0), x0 = Math.round(bw / 2 - textWidth(NOVA_WORD, k) / 2), y0 = Math.round(bh * .2);
     if (boom > ENERGY.show - .4 && Math.floor(boom * 16) % 2) return;
     [...NOVA_WORD].forEach((c, i) => {
       const a0 = boom - .05 - i * .03; if (a0 < 0) return;
