@@ -13,6 +13,7 @@ import { splitLetters, countUp, addShine } from './juice-ui.js';
 import { MAPS } from '../data/maps.js';
 import { owns, selectedMap, buyMap, selectMap, syncMaps, shopProvider, handlePaymentReturn } from '../systems/maps.js';
 import { mapPreview } from '../gfx/ground.js';
+import { stopBootWorker } from './loader.js';
 
 const $ = id => document.getElementById(id);
 const SCREENS = ['menu', 'over', 'pick', 'pause', 'maps'];
@@ -22,7 +23,7 @@ export function hideAll() { for (const s of SCREENS) $(s).classList.add('hid'); 
 export function showPause(on) { $('pause').classList.toggle('hid', !on); if (on) replay($('pause')); }
 export function showMenu() { $('menu').classList.remove('hid'); replay($('menu')); $('play').focus(); }
 // Kraj uvodne strip table (gfx/juice.js → drawBoot): istekla je ili je igrač pritisnuo taster / kliknuo.
-export function endBoot() { if (app.mode !== 'boot') return; app.mode = 'menu'; if (!mapsOpen()) showMenu(); }
+export function endBoot() { if (app.mode !== 'boot') return; stopBootWorker(); app.mode = 'menu'; if (!mapsOpen()) showMenu(); }
 
 export function openPick() {
   G.wState = 'pick';

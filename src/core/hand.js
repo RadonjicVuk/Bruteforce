@@ -24,7 +24,7 @@ export async function toggleHand() {
 // Kamera i model se učitavaju dok si na početnoj strani, da partija ne zakoči na početku.
 export function autoStartHand() { if (!hand.on && !busy && !optOut) startHand(); }
 
-const OPTS = () => ({ lib: HAND.lib, wasm: HAND.wasm, model: HAND.model, numHands: 2 });
+const OPTS = () => ({ lib: HAND.lib, wasm: HAND.wasm, model: HAND.model, numHands: 2, delegate: HAND.delegate });
 
 // Worker: učita biblioteku i model (javlja korake za ekran učitavanja), pa jednom prepozna sliku da se zagreje.
 async function startWorker(v) {
@@ -38,7 +38,7 @@ async function initWorker(w, v) {
     w.onerror = e => { e.preventDefault(); bad(new Error(e.message || 'worker')); };
     w.postMessage({ init: OPTS() });
   });
-  // Zagrevanje: prvo prepoznavanje traje dugo (GPU pravi šejdere), ali sada u Workeru, pa se stranica ne zamrzne.
+  // Zagrevanje: prvo prepoznavanje traje dugo (na GPU se prave šejderi).
   hand.load = 'warm';
   const bmp = await createImageBitmap(v);
   await new Promise((ok, bad) => { w.onmessage = ({ data }) => data.error ? bad(new Error(data.error)) : ok(); w.postMessage({ frame: bmp, ts: lastTs = performance.now() }, [bmp]); });
@@ -57,9 +57,9 @@ async function startMain(v) {
   const files = await FilesetResolver.forVisionTasks(HAND.wasm);
   hand.load = 'model';
   const lm = await HandLandmarker.createFromOptions(files, {
-    baseOptions: { modelAssetPath: HAND.model, delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 2 });
+    baseOptions: { modelAssetPath: HAND.model, delegate: HAND.delegate }, runningMode: 'VIDEO', numHands: 2 });
   hand.load = 'warm';
-  await new Promise(r => requestAnimationFrame(() => setTimeout(r))); // da ekran učitavanja stigne da pokaže ZAGREVANJE pre zamrzavanja
+  await new Promise(r => requestAnimationFrame(() => setTimeout(r))); // da tabla stigne da pokaže ZAGREVAM (sa GPU se ovde sve zamrzne)
   lm.detectForVideo(v, lastTs = performance.now());
   det = { lm };
   return det;

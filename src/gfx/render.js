@@ -12,7 +12,7 @@ import { drawHud, drawStats, drawLvlMarks, drawHandPreview, drawHandGloves } fro
 import { drawCrt } from './crt.js';
 import { drawWords, drawDecals, drawFlash, drawSplash, drawBoot, drawNovaUnder, drawNovaOver, drawReadyAura } from './juice.js';
 import { superReady } from '../systems/super.js';
-import { LOAD } from '../ui/loader.js';
+import { LOAD, bootInWorker } from '../ui/loader.js';
 import { drawRivalWorld, drawRivalPile, foeTrail } from './rival.js';
 
 const buf = canvas(1, 1), b = buf.getContext('2d');
@@ -38,6 +38,7 @@ export function renderBoot() {
   const { ctx, cv } = view;
   layout();
   const { bw, bh } = V;
+  if (bootInWorker()) return drawCrt(ctx, V.PX); // tablu crta njen Worker na svom platnu (ui/boot-worker.js)
   b.setTransform(1, 0, 0, 1, 0, 0); b.imageSmoothingEnabled = false;
   drawBoot(b, bw, bh, app.bootT, LOAD);
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;

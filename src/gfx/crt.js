@@ -12,7 +12,7 @@ function layer() {
   el = document.createElement('div');
   el.id = 'crt';
   el.style.cssText = 'position:fixed;inset:0;pointer-events:none';
-  view.cv.after(el); // odmah iza platna: ispod menija i ekrana (oni su kasnije u HTML-u)
+  (document.getElementById('boot') || view.cv).after(el); // iza platna (i table, dok je ima): ispod menija i ekrana (oni su kasnije u HTML-u)
   return el;
 }
 

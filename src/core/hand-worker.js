@@ -14,7 +14,7 @@ self.onmessage = async ({ data }) => {
       const { FilesetResolver, HandLandmarker } = await import(o.lib);
       const files = await FilesetResolver.forVisionTasks(o.wasm);
       self.postMessage({ load: 'model' });
-      lm = await HandLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: o.model, delegate: 'GPU' }, runningMode: 'VIDEO', numHands: o.numHands });
+      lm = await HandLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: o.model, delegate: o.delegate || 'GPU' }, runningMode: 'VIDEO', numHands: o.numHands });
       self.postMessage({ ready: true });
     } catch (err) { self.postMessage({ error: String(err && err.message || err) }); }
     return;

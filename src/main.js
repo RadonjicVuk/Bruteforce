@@ -8,7 +8,7 @@ import { buildGround } from './gfx/ground.js';
 import { loadSheets } from './gfx/sheets.js';
 import { bindScreens } from './ui/screens.js';
 import { autoStartHand } from './core/hand.js';
-import { trackLoad, tickBoot } from './ui/loader.js';
+import { trackLoad, tickBoot, startBootWorker } from './ui/loader.js';
 import { renderBoot } from './gfx/render.js';
 
 view.cv = document.getElementById('c');
@@ -27,6 +27,8 @@ resize();
 
 // Uvodna strip tabla kreće odmah, dok se sprajtovi još učitavaju (crta je ova mala petlja dok ne krene glavna).
 // Na sloganu tabla čeka dok se sve ne učita i pokazuje traku (ui/loader.js, gfx/juice.js → drawBoot).
+// Tabla ide u svoj Worker na svom platnu (ui/loader.js → startBootWorker), da se pomera i dok se model za ruke priprema.
+startBootWorker();
 let early = true, last = performance.now();
 requestAnimationFrame(function pre(now) {
   if (!early) return;
