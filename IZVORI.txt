@@ -1,0 +1,39 @@
+﻿BRUTEFORCE - IZVORI GRAFIKE I OSTALIH MATERIJALA
+================================================
+
+GRAFIKA LIKOVA (assets/sprites/)
+Izvor: https://spritedatabase.net
+Igra: Star Wars Episode III: Revenge of the Sith (GBA). Prava pripadaju vlasnicima igre.
+
+  player.png              Anakin Skywalker (junak)      ripovao: Grim
+  battle_droid.png        Battle Droid                  ripovali: Grim & United_Snakes
+  super_battle_droid.png  Super Battle Droid            ripovali: Grim & United_Snakes
+  assault_droid.png       Assault Droid                 ripovao: Grim
+  destroyer_droid.png     Destroyer Droid (Droideka)    ripovao: Grim
+  neimoidian_guard.png    Neimoidian Guard              ripovao: United_Snakes53
+  magnaguard.png          Magnaguard                    ripovao: United_Snakes53
+  hailfire_droid.png      Hailfire Droid (boss)         ripovao: United_Snakes53
+  vulture_droid.png       Vulture Droid                 ripovao: United_Snakes53
+
+Skinovi junaka (Sit, Zlatni, Otrovni, Ledeni) su prefarbana ista slika player.png, prave se u kodu.
+
+DELOVI NEPRIJATELJA I OTPAD (assets/objects/)
+Izvor: https://spritedatabase.net
+
+  *_droid_0/1/2.png, magnaguard_*, neimoidian_guard_*   isečci iz istih slika neprijatelja (gore)
+  barrel, cargo_crate, engine_block, fuel_canister, gear, heavy_cargo,
+  metal_panel, pipe, power_cell, spike_ball             predmeti po uzoru na nivoe sa
+                                                        https://spritedatabase.net (Kimono: file/32326, file/32335)
+
+POZADINA (assets/backgrounds/)
+  hangar_floor.png        nema izvora
+
+FONTOVI (assets/fonts/)
+  Press Start 2P, VT323, Tiny5 - Google Fonts (https://fonts.google.com), licenca SIL Open Font License
+
+PREPOZNAVANJE RUKU (assets/mediapipe/)
+  Google MediaPipe Tasks Vision, Hand Landmarker (https://ai.google.dev/edge/mediapipe), licenca Apache 2.0
+
+NAPOMENA
+Navođenje izvora nije dozvola za korišćenje. Grafika iz Star Wars igre nema licencu i služi samo
+za privatni prototip; pre javne objave treba je zameniti.
