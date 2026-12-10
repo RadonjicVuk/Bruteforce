@@ -1,4 +1,4 @@
-MAGNETKO — eight-enemy sprite roster
+BRUTEFORCE — eight-enemy sprite roster
 
 Run: npm start (Node.js; no npm install required)
 Open http://localhost:5173. Press F for webcam, V to toggle CRT.
