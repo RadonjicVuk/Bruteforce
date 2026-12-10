@@ -1,4 +1,4 @@
-# MAGNETKO: arhitektura
+# BRUTEFORCE: arhitektura
 
 Igra je napisana u običnom JS-u kroz ES module. Nema build koraka ni zavisnosti, samo canvas i Web Audio.
 
@@ -25,6 +25,7 @@ src/
     loop.js           requestAnimationFrame, hit-stop, kamera
     input.js          tastatura i miš
     hand.js           kamera + MediaPipe: čita šaku i broji ispružene prste
+    hand-worker.js    MediaPipe u Web Workeru (prepoznavanje ne blokira frejm igre)
     audio.js          sintisajzer (tone, nz)
 
   data/               SADRŽAJ: ovde dodaješ nove stvari
@@ -47,8 +48,8 @@ src/
     waves.js          talasi i prelaz na izbor nadogradnje
     upgrades.js       računa statistike i poziva kuke nadogradnji
     gestures.js       pretvara ruku u pokrete, G.hold
-    fx.js             čestice, prstenovi, tekst, natpisi + juice: tresenje, blic, strip reči, kombo, usporenje, gar, strip table
-    music.js          bas ritam koji ubrzava sa brojem neprijatelja
+    fx.js             čestice, prstenovi, tekst, natpisi + juice: blic, strip reči, kombo, usporenje, gar, strip table
+    music.js          muzika kroz celu igru: bira pesmu iz data/music.js po stanju igre i zakazuje note na audio satu
 
   gfx/                samo crtanje, bez logike
     render.js         bafer ~320x180, slojevi sveta, celobrojno uvećanje
@@ -59,7 +60,7 @@ src/
     pixel.js          alati: mreža → slika, bela/otrovna verzija, pixel linije i krugovi
     ground.js         tlo, mreža tačaka, granica
     crt.js            linije skeniranja i tamne ivice
-    juice.js          strip reči u oblačićima, gar na podu, blic, strip tabla talasa/bosa, uvodna tabla MAGNETKO
+    juice.js          strip reči u oblačićima, gar na podu, blic, strip tabla talasa/bosa, uvodna tabla BRUTEFORCE
     sheets.js         učitava PNG sheetove i crta frejm animacije
 
   ui/screens.js       HTML ekrani (izbor nadogradnje, kraj igre)
@@ -128,8 +129,8 @@ Dodaj unos u `src/data/junk.js` na mesto po težini, sa pixel mrežom u `art` (o
 Za više boja dodaj `variants: ['r', 'b']` i napiši `art` kao funkciju koja od slova boje pravi redove (pogledaj `carArt`). Bela verzija za blic se pravi sama.
 
 ### Juice (sočnost)
-Svi brojevi su u `JUICE` u `src/config.js` (tresenje, koliko reči, kombo, usporenje, trajanje tabli). Nova strip reč: dopiši string u `src/data/hitwords.js`.
-U sistemu pozovi nešto iz `systems/fx.js`: `shake(trauma)`, `flash(t)`, `word(x, y, 'hit'|'big'|'kill'|'boss')` (reči samo za pogodak neprijatelja), `impact(x, y, big)`, `puff(...)`, `decal(...)`, `splash(naslov, podnaslov, 'wave'|'boss')`, `slowmo(t)`.
+Svi brojevi su u `JUICE` u `src/config.js` (koliko reči, kombo, usporenje, trajanje tabli). Nova strip reč: dopiši string u `src/data/hitwords.js`.
+U sistemu pozovi nešto iz `systems/fx.js` (tresenja ekrana nema, izbačeno je namerno): `flash(t)`, `word(x, y, 'hit'|'big'|'kill'|'boss')` (reči samo za pogodak neprijatelja), `impact(x, y, big)`, `puff(...)`, `decal(...)`, `splash(naslov, podnaslov, 'wave'|'boss')`, `slowmo(t)`.
 Pri pokretanju igra je u `app.mode = 'boot'` (uvodna tabla) dok ne istekne `JUICE.boot` ili igrač ne pritisne taster/klikne; tada `endBoot()` prikazuje meni.
 
 ### Nov zvuk
@@ -139,7 +140,7 @@ Dodaj funkciju u `src/data/sounds.js` i pozovi je sa `SFX.ime()`.
 Dodaj red u `DEBUG_KEYS` u `src/debug/debug.js`. Panel se sam ažurira.
 
 ### Balans i izgled
-Sve je u `src/config.js`: brzina, domet magneta, nosivost, ispaljivanje, talasi, kamera, a tu su i `RETRO` (koliko piksela ima ekran, svetskih jedinica po pikselu, jačina CRT linija) i `MUSIC` (note i tempo bas ritma).
+Sve je u `src/config.js`: brzina, domet magneta, nosivost, ispaljivanje, talasi, kamera, a tu su i `RETRO` (koliko piksela ima ekran, svetskih jedinica po pikselu, jačina CRT linija) i `MUSIC` (jačina muzike i ubrzanje tokom talasa; same pesme su u `src/data/music.js`).
 
 ### Nova boja
 Dodaj slovo u `PAL` u `src/data/palette.js`. Odmah je dostupna u svim pixel mrežama.

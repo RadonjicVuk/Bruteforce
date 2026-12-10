@@ -4,7 +4,8 @@ import { rnd } from '../util/math.js';
 import { SFX } from './sounds.js';
 import { PAL } from './palette.js';
 import { part, ring } from '../systems/fx.js';
-import { knockOff } from '../systems/pile.js';
+import { rivalThrow } from '../systems/rival.js';
+import { RIVAL } from '../config.js';
 import { spawnEnemy } from '../systems/enemies.js';
 import { SHEETS } from './sheets.js';
 
@@ -66,15 +67,16 @@ export const ENEMIES = {
       e.cd-=dt;
       if(e.cd<=0 && i.d<G.pileR+e.r+45 && playAction(e,'heavy')) { e.cd=3; ring(e.x,e.y,65,PAL.r,.25); }
     } },
-  boss: { role:'hailfire_droid',name:'HAILFIRE DROID',r:62,hp:1100,s:46,d:35,bite:4,drop:30,bar:1,boss:1,c:PAL.o,c2:PAL.p,
+  // Rivalski magnet (systems/rival.js): mračna verzija tebe sa svojom gomilom otpada. Prilazi dovoljno blizu da ti otima komade,
+  // baca svoju gomilu na tebe (bez gomile puca kao nekad) i zove B1 pojačanje. Sakuplja otpad kao ti, bez supernove.
+  boss: { role:'hailfire_droid',name:'HAILFIRE DROID',r:62,hp:1100,s:46,d:35,bite:4,drop:30,bar:1,boss:1,rival:1,c:PAL.o,c2:PAL.p,
     behavior(e,dt,i) {
       e.cd-=dt;
-      if(i.d<390+G.pileR*.25){i.tx=0;i.ty=0; if(e.moving && e.at<=0) playAction(e,'stop'); e.moving=false;}
+      if(i.d<RIVAL.keepDist+G.pileR*.25){i.tx=0;i.ty=0; if(e.moving && e.at<=0) playAction(e,'stop'); e.moving=false;}
       else e.moving=true;
       if(e.cd<=0 && i.d<520 && playAction(e,'attack')) {
-        e.cd=5; SFX.slam(); ring(e.x,e.y,180,PAL.o,.4);
-        for(let k=0;k<5;k++) shoot(e,i,235,PAL.p,12,(k-2)*.19);
-        for(const it of pile.slice().sort(()=>Math.random()-.5).slice(0,8)) if(i.d<320) knockOff(it,P.x,P.y,380);
+        e.cd=5; SFX.slam(); ring(e.x,e.y,180,PAL.p,.4);
+        if(!rivalThrow(e)) for(let k=0;k<5;k++) shoot(e,i,235,PAL.p,12,(k-2)*.19);
         for(let k=0;k<2;k++) spawnEnemy('battle',e.x+rnd(-80,80),e.y+rnd(-80,80));
       }
     } },

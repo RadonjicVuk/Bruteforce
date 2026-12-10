@@ -29,7 +29,6 @@ export const PILE = {
   slowMassDiv: 220,  // koliko masa usporava kretanje
   minSlow: 0.36,
   capBase: 32,       // početna ukupna masa
-  capPerLevel: 3,    // po nivou jače telekineze
   hitCooldown: 0.22, // koliko često jedan komad može da udari
   shieldReach: 14,   // metak koji stigne do gomile zaustavi komad udaljen najviše r + ovoliko
   resist: 0.55,      // aura usporava neprijatelja na ovoliki deo brzine guranja nazad (< 1 = probije se)
@@ -53,9 +52,9 @@ export const JUNK = {
   // Veličine ambijentalnog otpada: faktor i relativna učestalost.
   sizes: [{ pixels: 8, w: 25 }, { pixels: 12, w: 40 }, { pixels: 16, w: 25 }, { pixels: 21, w: 10 }],
   giantPixels: 44, // tačno jedan početni kontejner; Anakin je visok oko 26 px
-  ambientEvery: 0.7, // jedan novi objekat na 0.7–1.1 s
-  ambientJitter: 0.4,
-  ambientMaxLoose: 32, // ne stvara nove ako je već ovoliko slobodnih u krugu localRadius
+  ambientEvery: 0.38, // jedan novi objekat na 0.38–0.61 s (Vuk: više otpada)
+  ambientJitter: 0.23,
+  ambientMaxLoose: 52, // ne stvara nove ako je već ovoliko slobodnih u krugu localRadius
   ambientMin: 160,
   ambientMax: 360,
   localRadius: 500,
@@ -106,6 +105,20 @@ export const CAMERA = {
   zoomPileDiv: 500,  // što veće, to se kamera manje odmiče kad gomila raste
 };
 
+// Blaster: ruka kao pištolj (palac i kažiprst gore, ostali prsti savijeni) puca u pravcu u kom gledaš.
+// Bez kamere: drži X. Logika je u systems/blaster.js, crtanje u gfx/render.js.
+export const BLASTER = {
+  rate: 5,           // metaka u sekundi dok držiš pištolj
+  damage: 8,         // šteta po metku (B1 droid ima 28 HP)
+  speed: 620,        // brzina metka
+  life: 0.7,         // koliko sekundi metak leti
+  knock: 40,         // odbacivanje pogođenog neprijatelja
+  spread: 0.05,      // nasumično rasipanje (radijani)
+  confirm: 0.08,     // koliko sekundi poza pištolja mora da traje pre prvog metka (protiv treperenja)
+  homeRange: 320,    // navođenje (nadogradnja Pametni blaster): meta najdalje ovoliko od metka...
+  homeCone: 0.5,     // ... i ispred njega (kosinus ugla, 0.5 = do 60°)
+};
+
 // Energija za super moć (systems/super.js). Puni se ubistvima, troši se znakom V ili tasterom Q.
 export const ENERGY = {
   max: 100,
@@ -117,17 +130,53 @@ export const ENERGY = {
   shardSpeed: 950,   // brzina otpada koji leti na sve strane
   inv: 1.5,          // sekunde neranjivosti posle
   confirm: 0.3,      // koliko dugo moraš držati dve pesnice da bi se aktivirala
+  charge: 0.75,      // punjenje pre eksplozije (stvarno vreme): svet stoji, energija se sliva u igrača (crta gfx/juice.js → drawNova*)
+  echoDelay: 0.6,    // eho (nadogradnja Jača supernova, nivo 3): drugi talas posle eksplozije...
+  echoDmg: 0.5,      // ... sa ovolikim delom štete
+  show: 1.6,         // koliko dugo traje prikaz eksplozije posle punjenja (zraci, talasi, natpis)
+};
+
+// Rivalski magnet (bos svakog 5. talasa, systems/rival.js): mračna verzija tebe sa svojom gomilom otpada.
+// Isti komad vučete kao konopac (it.tug: +1 = njegov, -1 = tvoj). Nema supernovu, samo sakuplja otpad kao ti.
+export const RIVAL = {
+  keepDist: 140,     // na ovoliko staje od tebe (plus četvrtina tvoje gomile), dovoljno blizu za otimanje
+  range: 190,        // domet njegovog magneta izvan sopstvenog tela
+  pullBase: 300,     // privlačenje slobodnog otpada (kao MAGNET, malo slabije od tvog)
+  pullStrength: 1300,
+  maxSpeed: 700,
+  maxN: 16,          // najviše komada na njegovoj gomili...
+  capMass: 70,       // ... i najveća ukupna masa
+  steal: 3,          // koliko brzo otima komad sa tvoje gomile (po sekundi, kad je komad tik uz njega)
+  holdFist: 1,       // koliko brzo ti vraćaš komad dok držiš pesnicu (bez kamere uvek), puta jačina telekineze
+  holdIdle: 0.35,    // ... a koliko kad ne držiš pesnicu
+  reclaim: 2.6,      // koliko brzo ti otimaš komad sa njegove gomile (tik uz tebe, pesnica)
+  rivalHold: 0.6,    // koliko on drži svoje komade
+  spin: -1.8,        // njegova gomila se vrti na drugu stranu
+  armorDiv: 140,     // gomila je oklop: upija masa/armorDiv štete...
+  armorMax: 0.5,     // ... najviše ovoliko
+  chip: 1.0,         // pogodak oštećuje komad njegove gomile za ovoliko puta štete; kad mu hp padne na 0, otpadne
+  throwMin: 3,       // napad: baca gomilu na tebe ako ima bar ovoliko komada
+  throwSpeed: 520,
+  throwDmg: 0.8,     // šteta od bačenog komada = d komada * ovo
 };
 
 // Kontrola rukom preko kamere (taster F).
 export const HAND = {
-  wasm: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm',
-  lib: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/vision_bundle.mjs',
-  model: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
+  // MediaPipe biblioteka i model su u assets/mediapipe/ (radi i bez interneta), putanje su u odnosu na ovaj fajl.
+  wasm: new URL('../assets/mediapipe/wasm', import.meta.url).href,
+  lib: new URL('../assets/mediapipe/vision_bundle.mjs', import.meta.url).href,
+  model: new URL('../assets/mediapipe/hand_landmarker.task', import.meta.url).href,
   pickHold: 0.7,      // koliko sekundi držiš 1, 2 ili 3 prsta da izabereš nadogradnju
   pickGrace: 0.3,    // kraće treperenje od ovoga (u sekundama) ne poništava brojanje izbora
   // Ruke: pesnica = najviše fistMax ispruženih prstiju, otvoren dlan = bar openMin.
   camera: [640, 480], // rezolucija kamere (obe ruke moraju da stanu u kadar)
+  // Prepoznavanje u Web Workeru (core/hand-worker.js): ne koči frejm igre, ali ruke kasne više (slika putuje do Workera
+  // i nazad, a nova se šalje tek kad stari rezultat stigne). Vuk: sa Workerom pokreti kasne, zato je isključeno.
+  worker: false,
+  // Gde radi model: 'GPU' (grafička) ili 'CPU' (procesor). GPU pri učitavanju par sekundi priprema šejdere i za to vreme
+  // zaustavi crtanje CELE stranice (i tablu u njenom Workeru i CSS animacije), jer je grafička zauzeta. CPU se učita za tren,
+  // ali je u igri mnogo sporiji (Vuk: cela igra uspori), pa ostaje GPU. Debug panel (F2) pokazuje ms po slici kamere.
+  delegate: 'GPU',
   fistMax: 1,
   openMin: 4,
   // Kretanje: pravac od otvorene šake ka pesnici, uvek punom brzinom (razmak ruku ne utiče).
@@ -142,29 +191,40 @@ export const HAND = {
 };
 
 // Arkadni izgled: igra se crta u malom baferu (~320x180) i uvećava celim brojem.
+// Živ pod arene (gfx/floorfx.js): LED ćelije koje reaguju na igru.
+export const FLOOR = {
+  cell: 16,          // veličina ćelije u pikselima igre (pločica poda je 320x256, panel 64)
+  waveSpeed: 260,    // brzina talasa od ubistva (svetskih jedinica u sekundi)
+  waveLife: 0.55,
+  waveAlpha: 0.4,
+  maxWaves: 6,       // najviše talasa istovremeno
+  novaLife: 1.6,     // talas supernove
+  comboMax: 0.06,    // najjača providnost "disko" poda pri velikom kombou
+};
+
 export const RETRO = {
   rows: 270,         // koliko piksela igre ima kraća strana ekrana (veće = kamera dalje od karaktera)
   hudScale: 2,       // HUD se crta ovoliko puta krupnije od sveta, da ostane čitljiv
   unitsPerPx: 2,     // svetskih jedinica po pikselu igre kad je zoom 1
+  charScale: 1.6,    // igrač i neprijatelji se crtaju ovoliko krupnije (samo izgled, hitboksovi i balans isti)
+  statScale: 1.4,    // statistike levo gore (zdravlje, energija, gomila) su ovoliko krupnije od ostatka HUD-a
   halfBelow: 0.75,   // ispod ovog zooma sprajtovi se crtaju u pola veličine
   scanline: 0.22,    // jačina CRT linija (V uključuje/isključuje)
 };
 
-// Bas ritam tokom talasa (frekvencije u Hz). Ubrzava sa brojem neprijatelja.
+// Muzika kroz celu igru (systems/music.js, pesme u data/music.js). M uključuje/isključuje sav zvuk.
 export const MUSIC = {
-  notes: [110, 165, 110, 98, 110, 165, 131, 123],
-  slow: 0.42,
-  fast: 0.16,
-  perEnemy: 0.004,
+  volume: 0.55,       // jačina muzike u odnosu na zvučne efekte
+  pauseVol: 0.35,     // u pauzi muzika svira ovoliko tiše
+  lookahead: 0.15,    // koliko sekundi unapred se zakazuju note
+  rushPerEnemy: 0.004, // pesma talasa ubrzava ovoliko po živom neprijatelju...
+  rushMax: 0.25,      // ... najviše ovoliko (+25%)
 };
 
-// Sočnost (juice): tresenje ekrana, strip reči, blic, kombo, usporenje, tragovi na podu, strip table.
-// Tresenje radi kao "trauma" 0..1: udarci je dodaju, ona opada, a pomeraj ekrana je trauma² * shakeMax.
+// Sočnost (juice): strip reči, blic, kombo, usporenje, tragovi na podu, strip table.
 export const JUICE = {
-  shakeMax: 7,        // najveće tresenje u pikselima igre (trauma 1)
-  shakeDecay: 1.8,    // koliko traume nestane u sekundi
-  shake: { hit: .05, bigHit: .2, kill: .1, bigKill: .4, boss: 1, hurt: .45, fire: .1, firePerMass: .0015, boom: .35, super: .85, bossIn: .6 },
   bigHit: 40,         // šteta od koje je pogodak "jak" (veća reč, jače tresenje, mali hit-stop)
+  junkBlink: 12,      // koliko puta u sekundi ispaljen otpad bljesne belo
   wordGap: .06,       // najmanji razmak između dve strip reči (s)
   wordMax: 6,         // najviše reči odjednom na ekranu
   wordChance: .4,     // šansa za reč pri običnom pogotku (jaki pogoci, ubistva i eksplozije uvek)
@@ -177,5 +237,5 @@ export const JUICE = {
   decals: 70,         // najviše tragova (gari i ulja) na podu
   decalLife: 16,      // sekundi pre nego što trag izbledi
   splash: 1.7,        // trajanje strip table na početku talasa (s)
-  boot: 3.4,          // trajanje uvodne strip table pri pokretanju igre (preskače se bilo kojim tasterom)
+  boot: 3.4,          // trajanje uvodne strip table pri pokretanju igre; posle ide sama na početnu (taster je i dalje preskače)
 };

@@ -3,6 +3,7 @@
 import { app, hand } from '../core/state.js';
 import { HAND } from '../config.js';
 import { choose, setPickProgress } from '../ui/screens.js';
+import { isGun } from './blaster.js';
 
 let cur = null, t = 0, miss = 0;
 
@@ -14,7 +15,8 @@ export function updateHandPick(dt) {
   if (!hand.on) { resetHandPick(); setPickProgress(null, 0, ''); return; }
   // bira ruka koja pokazuje 1, 2 ili 3 prsta (druga može biti pesnica, dlan ili van kadra);
   // ako obe pokazuju različit broj od 1 do 3, ne bira se ništa
-  const ns = [...new Set(hand.hands.map(h => h.fingers).filter(f => f >= 1 && f <= 3))];
+  // ruka u pozi pištolja (palac + kažiprst) se ne broji, da blaster na kraju talasa ne izabere karticu 2 sam od sebe
+  const ns = [...new Set(hand.hands.filter(h => !isGun(h)).map(h => h.fingers).filter(f => f >= 1 && f <= 3))];
   const n = ns.length === 1 ? ns[0] : 0;
   const raw = n ? n - 1 : null;
   if (raw === cur) { miss = 0; if (cur !== null) t += dt; }

@@ -50,3 +50,21 @@ export function iconImage(rows) {
   if (!icons.has(rows)) icons.set(rows, gridCanvas(rows).toDataURL());
   return icons.get(rows);
 }
+
+// Rukavica na kartici nadogradnje: poza iz igre koju kartica jača (data/upgrades.js → glove), manžetna u boji kategorije.
+//   fist = pesnica (telekineza), palm = otvoren dlan (ispaljivanje), gun = pištolj (blaster), two = dve pesnice (supernova), heart = pasivno
+const HEART = ['.rr.rr.', 'rwrrrrr', 'rrrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'];
+const gloves = {};
+export function gloveImage(g, cuff = 'b') {
+  const k = g + cuff;
+  if (gloves[k]) return gloves[k];
+  let c;
+  if (g === 'palm') c = gridCanvas(handRows(4, cuff, true));
+  else if (g === 'gun') c = gridCanvas(handRows(1, cuff, true));
+  else if (g === 'heart') c = gridCanvas(HEART);
+  else if (g === 'two') { // dve pesnice jedna do druge
+    const f = gridCanvas(handRows(0, cuff)); c = document.createElement('canvas'); c.width = f.width * 2 + 1; c.height = f.height;
+    const x = c.getContext('2d'); x.drawImage(f, 0, 0); x.drawImage(f, f.width + 1, 0);
+  } else c = gridCanvas(handRows(0, cuff));
+  return (gloves[k] = { src: c.toDataURL(), w: c.width, h: c.height });
+}

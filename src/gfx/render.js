@@ -1,18 +1,22 @@
 // Crta svet u mali bafer (~320x180 piksela igre), pa ga uvećava CELIM brojem, bez zamućenja i polu-piksela.
 // Slojevi: tlo → polje magneta → otpad → neprijatelji → gomila i igrač → efekti → HUD → CRT.
-import { app, view, cam, G, P, S, junk, pile, enemies, bullets, parts, texts, bolts, corpses } from '../core/state.js';
-import { RETRO, JUNK, JUICE } from '../config.js';
+import { app, view, cam, G, P, S, junk, pile, enemies, bullets, shots, parts, texts, bolts, corpses } from '../core/state.js';
+import { RETRO, JUNK } from '../config.js';
 import { PAL } from '../data/palette.js';
 import { rnd } from '../util/math.js';
 import { canvas, prect, pring, pline } from './pixel.js';
 import { btext } from './font.js';
 import { drawGround } from './ground.js';
 import { drawItem, drawEnemy, drawPlayer, drawCorpse } from './entities.js';
-import { drawHud, drawHandPreview } from './hud.js';
+import { drawHud, drawStats, drawLvlMarks, drawHandPreview, drawHandGloves } from './hud.js';
 import { drawCrt } from './crt.js';
-import { drawWords, drawDecals, drawFlash, drawSplash, drawBoot } from './juice.js';
+import { drawWords, drawDecals, drawFlash, drawSplash, drawBoot, drawNovaUnder, drawNovaOver, drawReadyAura } from './juice.js';
+import { superReady } from '../systems/super.js';
+import { LOAD, bootInWorker } from '../ui/loader.js';
+import { drawRivalWorld, drawRivalPile, foeTrail } from './rival.js';
 
 const buf = canvas(1, 1), b = buf.getContext('2d');
+const sbuf = canvas(200, 34), sb = sbuf.getContext('2d'), lbuf = canvas(1, 1), lb = lbuf.getContext('2d'); // lbuf: LVL UP oznake preko statistika // statistike levo gore, uvećavaju se posebno (RETRO.statScale)
 const hbuf = canvas(1, 1), hb = hbuf.getContext('2d'); // HUD u manjem baferu, pa uvećan (RETRO.hudScale)
 const V = { Z: 1, ox: 0, oy: 0, bw: 1, bh: 1, ss: 1, PX: 1 };
 const toB = (x, y) => [Math.round(x * V.Z + V.ox), Math.round(y * V.Z + V.oy)];
@@ -29,28 +33,28 @@ function layout() {
   cam.viewW = bw / Z; cam.viewH = bh / Z;
 }
 
+// Uvodna strip tabla (i traka učitavanja na njoj). Ne treba joj ništa od sprajtova, pa se crta i pre nego što stignu.
+export function renderBoot() {
+  const { ctx, cv } = view;
+  layout();
+  const { bw, bh } = V;
+  if (bootInWorker()) return drawCrt(ctx, V.PX); // tablu crta njen Worker na svom platnu (ui/boot-worker.js)
+  b.setTransform(1, 0, 0, 1, 0, 0); b.imageSmoothingEnabled = false;
+  drawBoot(b, bw, bh, app.bootT, LOAD);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(buf, 0, 0, bw * V.PX, bh * V.PX); // bafer pokriva ceo ekran, crna podloga ispod nije potrebna
+  drawCrt(ctx, V.PX);
+}
+
 export function render() {
   const { ctx, cv } = view;
   layout();
   const { bw, bh, Z } = V;
   V.ox = (bw >> 1) - Math.round(cam.x * Z);
   V.oy = (bh >> 1) - Math.round(cam.y * Z);
-  // tresenje ekrana: ceo svet se pomeri za ceo broj piksela (trauma² * shakeMax)
-  if ((app.mode === 'play' || app.mode === 'over') && G.shake > 0) {
-    const a = JUICE.shakeMax * G.shake * G.shake;
-    V.ox += Math.round(rnd(-a, a)); V.oy += Math.round(rnd(-a, a));
-  }
   const vis = (x, y, r) => { const sx = x * Z + V.ox, sy = y * Z + V.oy, m = r * Z + 8; return sx > -m && sx < bw + m && sy > -m && sy < bh + m; };
   const playing = app.mode !== 'menu' && app.mode !== 'boot';
-  if (app.mode === 'boot') { // uvodna strip tabla, svet se još ne crta
-    b.setTransform(1, 0, 0, 1, 0, 0); b.imageSmoothingEnabled = false;
-    drawBoot(b, bw, bh, app.bootT);
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
-    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
-    ctx.drawImage(buf, 0, 0, bw * V.PX, bh * V.PX);
-    drawCrt(ctx, V.PX);
-    return;
-  }
+  if (app.mode === 'boot') return renderBoot(); // uvodna strip tabla, svet se još ne crta
 
   b.setTransform(1, 0, 0, 1, 0, 0);
   b.imageSmoothingEnabled = false;
@@ -60,11 +64,16 @@ export function render() {
   drawLooseJunk(vis);
   b.setTransform(1, 0, 0, 1, 0, 0);
   drawBullets();
+  drawShots();
   for (const c of corpses) drawCorpse(b, c, V);
+  if (playing) drawRivalWorld(b, toB, Z); // rivalski magnet: polje, vuča, konopci
   for (const e of enemies) if (vis(e.x, e.y, e.r * 2.5)) drawEnemy(b, e, V);
+  drawRivalPile(b, V, vis);
+  if (playing) { b.setTransform(1, 0, 0, 1, 0, 0); drawNovaUnder(b, bw, bh, toB); } // supernova: tama i punjenje ispod igrača
   if (playing || pile.length) drawPileAndPlayer();
   b.setTransform(1, 0, 0, 1, 0, 0);
   drawEffects();
+  if (playing) drawNovaOver(b, bw, bh, toB); // zraci, talasi, natpis
   if (app.hitboxes) drawHitboxes();
   drawFlash(b, bw, bh);
   if (playing) drawSplash(b, bw, bh);
@@ -72,22 +81,27 @@ export function render() {
   const hs = RETRO.hudScale, hw = Math.ceil(bw / hs), hh = Math.ceil(bh / hs);
   if (hbuf.width !== hw || hbuf.height !== hh) { hbuf.width = hw; hbuf.height = hh; } else { hb.setTransform(1, 0, 0, 1, 0, 0); hb.clearRect(0, 0, hw, hh); }
   hb.imageSmoothingEnabled = false;
+  const S = Math.max(1, Math.round(hs * V.PX * RETRO.statScale)); // statistike: celobrojno uvećanje da pikseli ostanu oštri
+  if (playing) { sb.setTransform(1, 0, 0, 1, 0, 0); sb.clearRect(0, 0, sbuf.width, sbuf.height); sb.imageSmoothingEnabled = false; drawStats(sb); }
   if (playing) drawHud(hb, hw, hh);
+  if (lbuf.width !== hw || lbuf.height !== hh) { lbuf.width = hw; lbuf.height = hh; } else lb.clearRect(0, 0, hw, hh);
+  let lvlN = 0; // LVL UP oznake: sloj se prenosi na ekran samo dok ih ima (inače je prazan prelaz preko celog ekrana)
+  if (playing) { lb.setTransform(1, 0, 0, 1, 0, 0); lb.imageSmoothingEnabled = false; lvlN = drawLvlMarks(lb, S / (hs * V.PX)); }
   drawHandPreview(hb, hw, hh);
   b.setTransform(1, 0, 0, 1, 0, 0); b.imageSmoothingEnabled = false;
   b.drawImage(hbuf, 0, 0, hw * hs, hh * hs);
+  drawHandGloves(b, bw, bh);
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
-  ctx.drawImage(buf, 0, 0, bw * V.PX, bh * V.PX);
+  ctx.drawImage(buf, 0, 0, bw * V.PX, bh * V.PX); // bafer pokriva ceo ekran, crna podloga ispod nije potrebna
+  if (playing) { ctx.drawImage(sbuf, 0, 0, sbuf.width * S, sbuf.height * S); if (lvlN) ctx.drawImage(lbuf, 0, 0, hw * hs * V.PX, hh * hs * V.PX); }
   drawCrt(ctx, V.PX);
 }
 
-// Polje magneta: tačkasti prstenovi koji putuju ka igraču i "mravlje" linije do komada koje vuče.
+// Polje magneta: "mravlje" linije do komada koje vuče (tačkasti prstenovi oko igrača su izbačeni, Vuk ih ne voli).
 function drawField() {
-  const [px, py] = toB(P.x, P.y), R0 = G.pileR * V.Z, R2 = (G.pileR + S.range) * V.Z;
-  if (G.hold) for (let i = 0; i < 3; i++) { const f = 1 - ((G.t * .55 + i / 3) % 1); pring(b, px, py, R0 + (R2 - R0) * f, f > .66 ? PAL.d : PAL.B, 5, G.t * .3); }
+  const [px, py] = toB(P.x, P.y);
   b.fillStyle = PAL.B;
   const off = Math.floor(G.t * 20) % 4;
   for (const it of junk) {
@@ -99,13 +113,25 @@ function drawField() {
 
 function drawLooseJunk(vis) {
   for (const it of junk) {
-    if (it.st === 1 || !vis(it.x, it.y, it.r * 2)) continue;
+    if (it.st === 1 || it.st === 3 || !vis(it.x, it.y, it.r * 2)) continue; // st 3 (gomila rivala) se crta preko njega
     const [x, y] = toB(it.x, it.y);
     b.setTransform(1, 0, 0, 1, 0, 0);
-    if (it.st === 0 && it.hv === 2 && Math.floor(G.t * 4) % 2) pring(b, x, y, (it.r + 5) * V.Z, PAL.R, 3); // preteško
-    if (it.st === 2) { b.fillStyle = PAL.o; for (let k = 1; k < 4; k++) b.fillRect(Math.round(x - it.vx * .012 * k * V.Z), Math.round(y - it.vy * .012 * k * V.Z), 1, 1); }
-    if(it.st===0 && it.life<JUNK.warnTime && Math.floor(G.t*8)%2) continue;
+    if (it.st === 0 && it.hv === 2 && Math.floor(G.t * 2.5) % 2) pring(b, x, y, (it.r + 5) * V.Z, PAL.R, 3); // preteško
+    if (it.st === 2 && !foeTrail(b, it, x, y, V.Z)) { b.fillStyle = PAL.o; for (let k = 1; k < 4; k++) b.fillRect(Math.round(x - it.vx * .012 * k * V.Z), Math.round(y - it.vy * .012 * k * V.Z), 1, 1); }
+    if(it.st===0 && it.life<JUNK.warnTime && Math.floor(G.t*5)%2) continue;
     drawItem(b, it, V);
+  }
+}
+
+// Metci igračevog blastera: debeo "chunky" plazma metak: tamnoplavi omotač koji se sužava ka repu, cijan jezgro, glava 4x4 koja treperi belo.
+function drawShots() {
+  b.setTransform(1, 0, 0, 1, 0, 0);
+  const f = Math.floor(G.t * 20) % 2;
+  for (const s of shots) {
+    const [x, y] = toB(s.x, s.y), d = Math.hypot(s.vx, s.vy) || 1, dx = s.vx / d, dy = s.vy / d;
+    for (let k = 14; k >= 0; k--) { const w = k > 10 ? 2 : k > 5 ? 3 : 4; prect(b, Math.round(x - dx * k - w / 2), Math.round(y - dy * k - w / 2), w, w, PAL.B); } // omotač
+    for (let k = 10; k >= 0; k--) { const w = k > 6 ? 1 : 2; prect(b, Math.round(x - dx * k - w / 2), Math.round(y - dy * k - w / 2), w, w, PAL.b); } // jezgro
+    prect(b, x - 2, y - 2, 5, 5, PAL.b); prect(b, x - 1, y - 1, 3, 3, f ? PAL.w : '#a8faff'); // glava
   }
 }
 
@@ -122,6 +148,7 @@ function drawBullets() {
 function drawPileAndPlayer() {
   const [px, py] = toB(P.x, P.y);
   b.setTransform(1, 0, 0, 1, 0, 0);
+  if (app.mode === 'play' && superReady() && !G.nova) drawReadyAura(b, px, py, V.Z, G.t); // supernova spremna
   pring(b, px, py, (G.pileR + 5) * V.Z, PAL.d, 4, -G.spin);
   for (const it of pile) drawItem(b, it, V);
   b.setTransform(1, 0, 0, 1, 0, 0);

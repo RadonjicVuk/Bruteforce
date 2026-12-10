@@ -3,51 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MAGNETKO</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Tiny5&family=VT323&display=swap" rel="stylesheet">
+<title>BRUTEFORCE</title>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/juice-ui.css">
 </head>
 <body>
 <canvas id="c"></canvas>
 
-<div id="menu" class="scr hid"><div class="box menu">
-  <h1>MAGNETKO</h1>
-  <p class="lead">Ti si svemirski mistik bez oružja. Silom podižeš otpad, vrtiš ga oko sebe i melješ robote koji ti priđu. Igra se <b>obema rukama ispred kamere</b>.</p>
-  <div class="howto">
-    <canvas id="demo" aria-label="Animacija: pesnica kruži oko dlana, a lik hoda u pravcu od dlana ka pesnici"></canvas>
-    <ul class="legend">
-      <li data-phase="move"><span class="hs"><img alt="" data-h="palm"><img alt="" data-h="fist"></span><span><b>Pesnica + dlan</b>Ideš od dlana ka pesnici i skupljaš otpad. Ruke bliže = sporije.</span></li>
-      <li data-phase="fire"><span class="hs"><img alt="" data-h="palm"><img alt="" data-h="palm"></span><span><b>Otvori pesnicu</b>Ispališ sav otpad u pravcu kretanja.</span></li>
-      <li data-phase="super"><span class="hs"><img alt="" data-h="fist"><img alt="" data-h="fist"></span><span><b>Dve pesnice</b>Supernova, kad je energija puna.</span></li>
-      <li data-phase="pick"><span class="hs"><img alt="" data-h="1"><img alt="" data-h="2"><img alt="" data-h="3"></span><span><b>1, 2 ili 3 prsta</b>Biraš nadogradnju posle talasa.</span></li>
-    </ul>
+<!-- početna: arkadni ekran (logo, živa scena iz igre u ui/attract.js, veliko dugme, kontrole); animacije su u css/juice-ui.css -->
+<div id="menu" class="scr hid"><div class="box menu2 march slow tv-on">
+  <i class="rivet tl on"></i><i class="rivet tr on"></i><i class="rivet bl on"></i><i class="rivet br on"></i>
+  <header class="hero">
+    <h1 class="split rainbow drop logo" style="--d0:.35s">BRUTEFORCE</h1>
+    <div class="hazard"></div>
+    <p class="tagline">Silom podiži otpad. Vrti ga oko sebe. <b>Melji droide.</b></p>
+  </header>
+  <div class="screen march" style="--mc:var(--d);--mk:#000;--mw:4px;--ml:6px">
+    <canvas id="demo" aria-label="Scena iz igre: skupljanje otpada, ispaljivanje, supernova i izbor nadogradnje"></canvas>
   </div>
-  <div class="go"><button id="play">Igraj</button><button id="mapsBtn" class="alt">Mape</button><span class="note">Kamera se uključuje sama kad počne igra.</span></div>
-  <div class="keys2"><span><kbd>Enter</kbd> igraj</span><span><kbd>F</kbd> kamera uklj./isklj.</span><span><kbd>Esc</kbd> pauza</span><span><kbd>M</kbd> zvuk</span></div>
+  <div class="go2">
+    <button id="play" class="juicy shine-on big">▶ Igraj</button>
+    <button id="mapsBtn" class="alt juicy">Prodavnica</button>
+    <span class="press">PRITISNI ENTER</span>
+  </div>
+  <ul class="ctl legend">
+    <li data-phase="move"><span class="hs"><img alt="" data-h="palm"><img alt="" data-h="fist"></span><b>Pesnica + dlan</b><span>Hodaš od dlana ka pesnici i skupljaš otpad. Ruke bliže = sporije.</span></li>
+    <li data-phase="fire"><span class="hs"><img alt="" data-h="palm"><img alt="" data-h="palm"></span><b>Otvori pesnicu</b><span>Ispališ sav otpad u pravcu kretanja.</span></li>
+    <li data-phase="super"><span class="hs"><img alt="" data-h="fist"><img alt="" data-h="fist"></span><b>Dve pesnice</b><span>Supernova, kad je energija puna.</span></li>
+    <li data-phase="pick"><span class="hs"><img alt="" data-h="1"><img alt="" data-h="2"><img alt="" data-h="3"></span><b>1, 2 ili 3 prsta</b><span>Biraš nadogradnju posle talasa.</span></li>
+  </ul>
+  <div class="foot"><span class="keys2"><span><kbd>Enter</kbd> Igraj</span><span><kbd>F</kbd> Kamera</span><span><kbd>Esc</kbd> Pauza</span></span></div>
 </div></div>
 
-<div id="maps" class="scr hid"><div class="box shop">
-  <h2>MAPE</h2>
-  <p>Izaberi izgled arene. Izabrana mapa se odmah vidi iza menija.</p>
-  <div class="mapcards" id="mapcards"></div>
+<div id="maps" class="scr hid"><div class="box shop march slow tv-on">
+  <i class="rivet tl on"></i><i class="rivet tr on"></i>
+  <h2 class="split wave">PRODAVNICA</h2>
+  <div class="hazard under"></div>
   <p id="mapsMsg" class="small"></p>
+  <!-- skroluje se samo sadržaj; okvir, naslov i dugme Nazad stoje (pokretni okvir .march bi inače klizio sa sadržajem) -->
+  <div class="shopin">
+    <h3 class="shoph">MAPE</h3>
+    <p>Izgled arene. Izabrana mapa se odmah vidi iza menija.</p>
+    <div class="mapcards" id="mapcards"></div>
+    <h3 class="shoph">SKINOVI</h3>
+    <p>Izgled junaka u igri.</p>
+    <div class="mapcards skins" id="skincards"></div>
+  </div>
   <p id="mapsNote" class="small"></p>
-  <button id="mapsBack">Nazad</button>
+  <button id="mapsBack" class="juicy">Nazad</button>
 </div></div>
 
-<div id="pick" class="scr hid"><div class="box">
-  <h2 id="pickT">TALAS OČIŠĆEN</h2>
+<div id="pick" class="scr hid"><div class="box march tv-on">
+  <i class="rivet tl on"></i><i class="rivet tr on"></i><i class="rivet bl on"></i><i class="rivet br on"></i>
+  <h2 id="pickT" class="drop wave" style="--d0:.3s">TALAS OČIŠĆEN</h2>
+  <div class="hazard under"></div>
   <div class="cards" id="cards"></div>
   <p id="pickHand" class="small"></p>
 </div></div>
 
-<div id="pause" class="scr hid"><div class="box"><h2>PAUZA</h2><p>Esc ili P za nastavak.</p><button id="resume">Nastavi</button><button id="toMenu" class="alt">Početna strana</button></div></div>
+<div id="tip" class="scr hid"><div class="box march tv-on" style="width:min(620px,100%)">
+  <i class="rivet tl on"></i><i class="rivet tr on"></i><i class="rivet bl on"></i><i class="rivet br on"></i>
+  <h2 id="tipT" class="drop wave" style="--d0:.3s" data-t="NOVO: BLASTER">NOVO: BLASTER</h2>
+  <div class="hazard under"></div>
+  <ul class="ctl tipc">
+    <li class="on"><span class="hs"><img alt="" data-h="gun"></span><b>Ruka kao pištolj</b><span>Palac i kažiprst gore, ostali prsti savijeni. Blaster puca u pravcu u kom gledaš.</span></li>
+    <li class="on"><span class="hs"><img alt="" data-h="palm"><img alt="" data-h="gun"></span><b>Pištolj + dlan</b><span>Hodaš od dlana ka pištolju i pucaš u hodu.</span></li>
+  </ul>
+  <div id="tipHold" class="tiphold"><i></i></div>
+  <p id="tipKeys" class="small"></p>
+</div></div>
 
-<div id="over" class="scr hid"><div class="box">
-  <h2>PAO SI</h2>
-  <div class="stats" id="ostats"></div>
-  <button id="again">Ponovo (R)</button><button id="overMenu" class="alt">Početna strana</button>
+<div id="pause" class="scr hid"><div class="box march slow tv-on" style="width:min(480px,100%)">
+  <i class="rivet tl on"></i><i class="rivet tr on"></i>
+  <h2 class="split wave big">PAUZA</h2>
+  <p class="blink-arrow">Esc ili P za nastavak.</p>
+  <button id="resume" class="juicy shine-on">Nastavi</button><button id="toMenu" class="alt juicy">Početna strana</button>
+</div></div>
+
+<div id="over" class="scr hid"><div class="box march fast" style="--mc: var(--r)">
+  <i class="rivet tl on"></i><i class="rivet tr on"></i><i class="rivet bl on"></i><i class="rivet br on"></i>
+  <h2><span id="overT" class="glitch split drop" data-t="PAO SI" style="color:var(--r);font-size:1.4em">PAO SI</span></h2>
+  <div class="stats pop" id="ostats"></div>
+  <button id="again" class="juicy shine-on">Ponovo</button><button id="overMenu" class="alt juicy">Početna strana</button>
 </div></div>
 
 <!-- id ne sme biti "dbg": MediaPipe tada pukne jer je window.dbg element umesto funkcije -->

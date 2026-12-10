@@ -5,10 +5,13 @@ import { clamp } from '../util/math.js';
 import { update } from './game.js';
 import { readHand } from './hand.js';
 import { updateHandPick } from '../systems/handpick.js';
+import { updateTip } from '../ui/tip.js';
 import { updateFx, updateFxReal } from '../systems/fx.js';
 import { render } from '../gfx/render.js';
+import { updateNova } from '../systems/super.js';
 import { updateDebugPanel } from '../debug/debug.js';
-import { endBoot } from '../ui/screens.js';
+import { tickBoot } from '../ui/loader.js';
+import { updateMusic } from '../systems/music.js';
 
 let last = performance.now(), fps = 60, fpsT = 0, fpsN = 0;
 
@@ -27,6 +30,7 @@ function frame(now) {
   last = now;
   fpsT += raw; fpsN++;
   if (fpsT >= .5) { fps = Math.round(fpsN / fpsT); fpsT = 0; fpsN = 0; }
+  readHand(); // ruke pre update(): igra koristi najnoviji rezultat sa kamere, ne onaj iz prošlog frejma
 
   if (app.mode === 'play') {
     let dt = raw * app.timeScale;
@@ -35,10 +39,12 @@ function frame(now) {
     if (dt > 0) { update(dt); updateFx(dt); }
   } else if (app.mode === 'over') updateFx(raw);
   if (app.mode === 'play' || app.mode === 'over') updateFxReal(raw);
-  else if (app.mode === 'boot') { app.bootT += raw; if (app.bootT >= JUICE.boot) endBoot(); }
+  if (app.mode === 'play') updateNova(raw); // supernova: punjenje i prikaz teku u stvarnom vremenu (hit-stop ih ne zaustavlja)
+  else if (app.mode === 'boot') tickBoot(raw); // uvodna tabla; čeka na sloganu dok se učitava (ui/loader.js)
 
-  readHand();
   updateHandPick(raw);
+  updateTip(raw);
+  updateMusic(); // u svakom modu, po audio satu
   updateCamera(raw);
   render();
   updateDebugPanel(fps);

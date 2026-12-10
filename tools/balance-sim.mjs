@@ -1,10 +1,11 @@
 // Simulacija za balans: bot igra igru bez pregledača i meri tok partije.
 // Pokreni: node tools/balance-sim.mjs [broj partija=12] [max minuta=12]
 // Bot igra tastaturom (bez kamere, pa telekineza uvek vuče): skuplja otpad dok gomila nije puna, onda nabija
-// najbliže neprijatelje, ispaljuje kad mu je grupa ispred, beži kad je opkoljen, a nadogradnje bira nasumično.
+// najbliže neprijatelje, ispaljuje kad mu je grupa ispred, puca blasterom kad je neko ispred, beži kad je opkoljen,
+// a nadogradnje bira nasumično.
 
 // Najmanji lažni DOM: ekrani igre samo upisuju u elemente, simulaciji to ne treba.
-const el = () => new Proxy(function () {}, { get: (t, k) => (k === 'classList' ? { add() {}, remove() {}, toggle() {} } : k === 'style' ? { setProperty() {} } : k === 'querySelectorAll' ? () => [] : el()), set: () => true, apply: () => el() });
+const el = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : k === 'classList' ? { add() {}, remove() {}, toggle() {} } : k === 'style' ? { setProperty() {} } : k === 'querySelectorAll' ? () => [] : el()), set: () => true, apply: () => el() });
 globalThis.document = { getElementById: () => el(), createElement: () => el() };
 globalThis.setTimeout = () => 0;
 
@@ -44,6 +45,8 @@ function bot() {
 }
 
 function fireAndSuper() {
+  // blaster (X): kad je neprijatelj ispred, u dometu metka
+  { const fx = Math.cos(P.face), fy = Math.sin(P.face); input.keys.KeyX = enemies.some(e => { const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy); return d < 400 && (dx * fx + dy * fy) / d > .9; }) ? 1 : 0; }
   // ispali kad je bar 2 neprijatelja u kupi ispred i gomila nije prazna
   if (pile.length >= Math.max(4, G.capN * .75) && G.fireCd <= 0) {
     let n = 0; const fx = Math.cos(P.face), fy = Math.sin(P.face);
@@ -58,7 +61,7 @@ for (let r = 0; r < RUNS; r++) {
   start();
   const waves = []; let w = { wave: 1, t0: 0, minHp: P.hp, fires: 0, supers: 0, pileSum: 0, ticks: 0, mhp: P.mhp }; let fired = 0, lastE = 0;
   while (G.t < MAXMIN * 60) {
-    if (app.mode === 'pick') { choose(Math.floor(Math.random() * 3)); continue; }
+    if (app.mode === 'pick') { choose(Math.floor(Math.random() * 3)); if (process.env.NOUP || process.env.FORCE) { const n = Object.values(G.lv).reduce((a, b) => a + b, 0); for (const k in G.lv) delete G.lv[k]; if (process.env.FORCE) G.lv[process.env.FORCE] = Math.min(3, n); } continue; }
     if (app.mode === 'over') break;
     bot();
     if (G.wave !== w.wave) { waves.push({ ...w, dur: G.t - w.t0 }); w = { wave: G.wave, t0: G.t, minHp: P.hp, fires: 0, supers: 0, pileSum: 0, ticks: 0, mhp: P.mhp }; }

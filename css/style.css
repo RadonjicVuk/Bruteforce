@@ -24,7 +24,7 @@ h2 { font: clamp(24px, 5vw, 38px)/1.2 var(--head); letter-spacing: 2px; margin: 
 p { margin: 0 0 12px; color: var(--s) }
 .keys { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 16px 0 22px }
 .keys b { font: 10px/2 var(--pix); color: var(--b); white-space: nowrap }
-.blink { font: 12px var(--pix); color: var(--y); margin: 0 0 16px; animation: blink 1s steps(1) infinite }
+.blink { font: 12px var(--pix); color: var(--y); margin: 0 0 16px; animation: blink 1.7s steps(1) infinite }
 @keyframes blink { 50% { opacity: 0 } }
 @media (prefers-reduced-motion: reduce) { .blink { animation: none } }
 
@@ -79,11 +79,21 @@ button:focus-visible { outline: none; filter: brightness(1.15) } /* fokus tastat
 .tag { display: inline-block; font: 8px/1 var(--pix); color: var(--k); background: var(--tag); padding: 4px 6px; margin-bottom: 6px }
 .card .t { display: block; color: var(--w) }
 .lvl { display: flex; align-items: center; justify-content: space-between; gap: 8px }
-.pips i.nx { background: var(--tag); animation: blink 1s steps(1) infinite }
+.pips i.nx { background: var(--tag); animation: blink 1.7s steps(1) infinite }
 @media (prefers-reduced-motion: reduce) { .pips i.nx { animation: none } }
 .card .d { color: var(--s) }
 .fx { margin-top: auto; font: 20px/1.1 var(--txt); color: var(--S); background: #0c0c16; padding: 8px 10px; box-shadow: inset 4px 0 0 var(--tag) }
 .fx b { color: var(--tag); font-weight: normal }
+/* nove kartice: ime fontom sa našim slovima, mini scena sa sprajtovima (gfx/cardscenes.js), jedan red za sledeći nivo */
+.card .t { font: 15px/1.3 var(--head); letter-spacing: 1px; text-transform: uppercase }
+.card .pips i.on { background: var(--tag) }
+.card .scrn { background: var(--k); box-shadow: 0 0 0 2px var(--d) }
+.card .scrn canvas { display: block; width: 100%; height: auto; aspect-ratio: 128 / 80; image-rendering: pixelated; cursor: inherit }
+.card .fx { font-size: 22px }
+.card.evo, .card.evo:hover, .card.evo:focus-visible { box-shadow: 0 0 0 4px var(--y) }
+.card.evo .fx { background: var(--y); color: var(--k); box-shadow: none }
+.card.evo .fx b { color: var(--k) }
+.card .ribbon { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); font: 8px/1 var(--pix); background: var(--y); color: var(--k); padding: 5px 8px; white-space: nowrap; z-index: 4; box-shadow: 0 0 0 4px var(--k) }
 
 /* početna strana: animacija kako se igra (ui/demo.js) + legenda pokreta; red trenutne faze svetli */
 .box.menu { width: min(1000px, 100%) }
@@ -106,8 +116,11 @@ button:focus-visible { outline: none; filter: brightness(1.15) } /* fokus tastat
 kbd { font: 9px/1 var(--pix); color: var(--k); background: var(--s); padding: 5px 7px; margin-right: 6px; box-shadow: 0 3px 0 var(--S); display: inline-block; transform: translateY(-2px) }
 
 /* prodavnica mapa: pregled poda, ime, cena, dugme; izabrana mapa ima okvir u boji mape (--mc) */
-.box.shop { width: min(900px, 100%) }
-.mapcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 4px; margin-bottom: 8px }
+.box.shop { width: min(900px, 100%); display: flex; flex-direction: column; overflow: hidden }
+.box.shop > * { flex: none }
+.box.shop > button { align-self: flex-start }
+.box.shop > .shopin { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0 8px 0 4px; margin: 0 -8px 0 -4px }
+.mapcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 4px; margin-bottom: 8px }
 @media (max-width: 720px) { .mapcards { grid-template-columns: 1fr } }
 .mapcard { display: flex; flex-direction: column; gap: 8px; padding: 12px; box-shadow: 0 0 0 4px var(--d); position: relative }
 .mapcard:before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--mc) }
@@ -120,6 +133,11 @@ kbd { font: 9px/1 var(--pix); color: var(--k); background: var(--s); padding: 5p
 .mapcard .pick { margin: 6px 0 4px; width: 100%; font-size: 12px }
 .mapcard .pick.buy { --bg: var(--mc); --hi: rgba(255,255,255,.45); --lo: rgba(0,0,0,.35); color: var(--k); text-shadow: none }
 .mapcard .pick.on { --bg: var(--d); color: var(--s); box-shadow: 0 0 0 4px var(--k); cursor: default; transform: none; text-shadow: none }
+/* skinovi: manje kartice, tri u redu; pregled je živ junak u tom skinu na podu izabrane mape */
+.mapcards.skins { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+@media (max-width: 720px) { .mapcards.skins { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+.mapcards.skins canvas { aspect-ratio: 4 / 3 }
+.shoph { font: 13px/1.5 var(--pix); color: var(--y, #ffd84a); margin: 14px 0 0; letter-spacing: 2px }
 #mapsMsg { min-height: 1.2em; margin: 0 }
 #mapsMsg.ok { color: var(--g, #3cf04a) }
 #mapsMsg.err { color: var(--r) }

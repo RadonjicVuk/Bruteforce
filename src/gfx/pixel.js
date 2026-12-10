@@ -24,6 +24,28 @@ function recolor(src, fn) {
   return c;
 }
 export const whiteOf = c => recolor(c, () => [255, 255, 255]);
+// Mračna verzija (rivalski magnet): tamno ljubičasto, najsvetlija mesta svetle magentom.
+export const darkOf = c => recolor(c, (r, g, b) => { const l = (r * .3 + g * .59 + b * .11) / 255; return l < .1 ? [0, 0, 0] : l < .35 ? [26, 11, 46] : l < .55 ? [59, 20, 102] : l < .75 ? [122, 31, 168] : hex(PAL.p); });
+// Skin (data/skins.js → paint): piksel se svrsta u grupu po nijansi (warm/cool/blade) i dobije novu nijansu,
+// a zasićenje i svetlina se samo pomnože, pa senke i odsjaji ostanu. Senka ispod lika, obrisi i belo se ne diraju.
+// Čista funkcija (bez DOM-a), da je mogu koristiti i alati u Node-u.
+export function skinPixel(r, g, b, paint) {
+  const R = r / 255, Gn = g / 255, B = b / 255, mx = Math.max(R, Gn, B), mn = Math.min(R, Gn, B), l = (mx + mn) / 2, dl = mx - mn;
+  if (dl < .06) return [r, g, b]; // sivo (senka, obris, belo)
+  const s = dl / (1 - Math.abs(2 * l - 1));
+  let h = mx === R ? ((Gn - B) / dl) % 6 : mx === Gn ? (B - R) / dl + 2 : (R - Gn) / dl + 4;
+  h = (h * 60 + 360) % 360;
+  const grp = h >= 160 && h < 215 && l > .4 && s > .35 ? 'blade' : h < 70 || h >= 330 ? 'warm' : h >= 190 && h < 300 ? 'cool' : null;
+  const p = grp && paint[grp];
+  if (!p) return [r, g, b];
+  return hslRgb(p.h, Math.min(1, s * p.s), Math.min(1, l * p.l));
+}
+function hslRgb(h, s, l) {
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+  const [a, bb, cc] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return [Math.round((a + m) * 255), Math.round((bb + m) * 255), Math.round((cc + m) * 255)];
+}
+export const skinOf = (c, paint) => recolor(c, (r, g, b) => skinPixel(r, g, b, paint));
 export const poisonOf = c => recolor(c, (r, g, b) => { const l = (r * .3 + g * .59 + b * .11) / 255; return l < .1 ? [0, 0, 0] : l < .45 ? hex(PAL.G) : hex(PAL.g); });
 
 // --- crtanje u baferu niske rezolucije (koordinate su pikseli bafera) ---

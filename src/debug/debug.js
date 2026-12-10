@@ -1,5 +1,5 @@
 // Debug meni (` ili F2). Nova debug komanda = nov red u DEBUG_KEYS, panel se sam ažurira.
-import { app, G, P, S, junk, pile, enemies, parts, cam } from '../core/state.js';
+import { app, G, P, S, junk, pile, enemies, parts, cam, hand } from '../core/state.js';
 import { JUNK_TYPES as JT, junkIndex } from '../data/junk.js';
 import { UPGRADES } from '../data/upgrades.js';
 import { PLAYER, HAND } from '../config.js';
@@ -21,7 +21,7 @@ export const DEBUG_KEYS = [
   { code: 'KeyN', label: () => 'preskoči talas', run: skipWave },
   { code: 'KeyK', label: () => 'ubij sve', run() { for (const e of enemies.slice()) killE(e); } },
   { code: 'KeyU', label: () => 'odmah nadogradnja', run() { if (G.wState === 'fight') openPick(); } },
-  { code: 'KeyL', label: () => '+1 nivo svih nadogradnji', run() { for (const u of UPGRADES) G.lv[u.k] = Math.min(u.max, (G.lv[u.k] || 0) + 1); P.mhp = PLAYER.hp + PLAYER.hpPerWave * Math.max(0, G.wave - 1) + 30 * (G.lv.hp || 0); P.hp = P.mhp; } },
+  { code: 'KeyL', label: () => '+1 nivo svih nadogradnji', run() { for (const u of UPGRADES) G.lv[u.k] = Math.min(u.max, (G.lv[u.k] || 0) + 1); P.mhp = PLAYER.hp + PLAYER.hpPerWave * Math.max(0, G.wave - 1) + UPGRADES.reduce((s, u) => s + (u.hp ? u.hp(G.lv[u.k] || 0) : 0), 0); P.hp = P.mhp; computeStats(); } },
   { code: 'KeyB', label: () => 'pozovi bosa', run() { spawnAround('boss', 1); } },
   { code: 'KeyY', label: () => 'test svih 8 neprijatelja', run() { Object.keys(ENEMIES).forEach((k,i) => { const a=i/8*TAU; spawnEnemy(k,P.x+Math.cos(a)*145,P.y+Math.sin(a)*145); }); } },
   { code: 'KeyH', label: () => 'izleči', run() { P.hp = P.mhp; } },
@@ -48,6 +48,6 @@ export function updateDebugPanel(fps) {
   panel().textContent = 'DEBUG (' + fps + ' fps)\n'
     + DEBUG_KEYS.map(d => d.code.replace('Key', '') + '  ' + d.label()).join('\n')
     + '\n\nneprijatelji ' + enemies.length + '  otpad ' + junk.length + '  gomila ' + pile.length + '/' + G.capN
-    + '\nčestice ' + parts.length + '  zoom ' + cam.z.toFixed(2) + '  nosivost ' + G.capM.toFixed(1)
+    + '\nčestice ' + parts.length + '  zoom ' + cam.z.toFixed(2) + (hand.on ? '  ruke ' + hand.detMs.toFixed(1) + ' ms' : '') + '  nosivost ' + G.capM.toFixed(1)
     + '\nnivoi ' + JSON.stringify(G.lv);
 }
