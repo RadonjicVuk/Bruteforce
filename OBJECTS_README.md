@@ -1,6 +1,6 @@
 # Objects / salvage update
 
-Based on `Magnetko_8_animated_enemies.zip`. All eight enemy types and Anakin remain. Hand tracking, gestures and core movement are unchanged.
+Based on the 8 animated enemies sprite pack. All eight enemy types and Anakin remain. Hand tracking, gestures and core movement are unchanged.
 
 ## Graphics
 - `assets/objects/`: 5 environmental props (power cell, metal panel, barrel, crate, heavy cargo) plus 24 salvage images (3 variants for each enemy).

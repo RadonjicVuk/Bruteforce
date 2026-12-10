@@ -30,7 +30,7 @@ Cenu određuje server iz `data/maps.js` i `data/skins.js`, ne pregledač.
 | `PAYTEN_MERCHANT_PASSWORD` | API šifra (MERCHANTPASSWORD) |
 | `PAYTEN_API_URL` | `https://entegrasyon.asseco-see.com.tr/msu/api/v2` (test) |
 | `PAYTEN_PAY_URL` | `https://entegrasyon.asseco-see.com.tr/chipcard/pay3d/{token}` (test) |
-| `PUBLIC_URL` | javna adresa igre, npr. `https://bruteforce.onrender.com` (bez `/` na kraju). Payten vraća igrača na `PUBLIC_URL/api/shop/return` |
+| `PUBLIC_URL` | javna adresa igre, `https://bruteforce.page` (bez `/` na kraju). Payten vraća igrača na `PUBLIC_URL/api/shop/return` |
 | `HOST` | `0.0.0.0` |
 | `DATA_DIR` | fascikla na trajnom disku, npr. `/var/data` (ako hosting ima disk) |
 
@@ -42,7 +42,7 @@ Cenu određuje server iz `data/maps.js` i `data/skins.js`, ne pregledač.
 2. Na render.com: **New → Web Service**, poveži repo.
 3. Podešavanja: Runtime **Node**, Build command prazno (ili `true`), Start command `node tools/serve.mjs`.
 4. **Environment**: unesi promenljive iz tabele iznad. Šifra ide samo ovde, ne u kod.
-   `PUBLIC_URL` upiši kad Render da adresu (`https://ime.onrender.com`), pa uradi redeploy.
+   `PUBLIC_URL=https://bruteforce.page` (domen je povezan preko Render Custom Domains). Bez njega server koristi Render-ovu adresu `*.onrender.com`, pa bi Payten vraćao igrača tamo.
 5. Kupovine se čuvaju u fajlu. Na besplatnom planu disk se briše pri svakom deploy-u i restartu, pa kupljeni artikli nestanu sa servera
    (igrač ih i dalje ima u svom pregledaču). Ako to smeta: plaćeni plan + **Disk** montiran na `/var/data` i `DATA_DIR=/var/data`.
 6. Besplatan servis "zaspi" posle neaktivnosti: prvo otvaranje traje ~30 s.
