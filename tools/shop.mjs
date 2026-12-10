@@ -18,7 +18,7 @@ const CFG = {
   user: () => env('PAYTEN_MERCHANT_USER'),
   password: () => env('PAYTEN_MERCHANT_PASSWORD'),
   secret: () => env('PAYTEN_SECRET_KEY'), // nije obavezan: ako postoji, proverava se i potpis (sdSha512) na povratku
-  // PUBLIC_URL ako je zadat; na Render-u sam od sebe RENDER_EXTERNAL_URL (Render-ova *.onrender.com adresa; za bruteforce.page mora PUBLIC_URL); lokalno localhost
+  // PUBLIC_URL ako je zadat; na Render-u sam od sebe RENDER_EXTERNAL_URL (npr. https://zahosting.onrender.com); lokalno localhost
   publicUrl: () => (env('PUBLIC_URL') || env('RENDER_EXTERNAL_URL') || 'http://localhost:' + (process.env.PORT || 5173)).replace(/\/$/, ''),
 };
 const ready = () => !!(CFG.merchant() && CFG.user() && CFG.password());
